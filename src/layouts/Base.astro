@@ -1,6 +1,5 @@
 ---
 import '../styles/global.css';
-import '../styles/labs.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { profile } from '../data/profile';
@@ -9,13 +8,13 @@ interface Props {
   title: string;
   description?: string;
   jsonLd?: Record<string, unknown>;
-  scene?: number;
+  image?: string;
 }
 
-const { title, description = profile.description, jsonLd, scene } = Astro.props;
+const { title, description = profile.description, jsonLd, image = '/og.png' } = Astro.props;
 const path = Astro.url.pathname.replace(/(index)?\.html$/, '');
 const canonical = new URL(path, Astro.site).href;
-const ogImage = new URL('/og.png', Astro.site).href;
+const ogImage = new URL(image, Astro.site).href;
 ---
 
 <!doctype html>
@@ -25,14 +24,15 @@ const ogImage = new URL('/og.png', Astro.site).href;
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#08090b" />
+    <meta name="theme-color" content="#0d0c0a" />
     <meta name="author" content={profile.name} />
+    <script is:inline>try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={profile.name} />
     <meta property="og:title" content={title} />
@@ -45,7 +45,6 @@ const ogImage = new URL('/og.png', Astro.site).href;
     {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
   <body>
-    <canvas class="field" data-field data-scene={scene} aria-hidden="true"></canvas>
     <a class="skip" href="#main">Skip to content</a>
     <Header />
     <main id="main">

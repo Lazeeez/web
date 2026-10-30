@@ -1,0 +1,314 @@
+---
+import type { Flow } from '../data/flows';
+
+interface Props {
+  flow: Flow;
+}
+
+const { flow } = Astro.props;
+
+// Every diagram shares one frame, so nothing changes size between projects.
+const FRAME = { width: 880, height: 430 };
+const top = -(FRAME.height - flow.height) / 2;
+
+const byId = new Map(flow.nodes.map((node) => [node.id, node]));
+const centre = (id: string) => {
+  const node = byId.get(id)!;
+  return { x: node.x + node.w / 2, y: node.y + node.h / 2 };
+};
+const payload = JSON.stringify({
+  steps: flow.scenarios.map((scenario) => scenario.steps.map(({ from, to, fail }) => ({ from, to, fail }))),
+  centres: Object.fromEntries(flow.nodes.map((node) => [node.id, centre(node.id)])),
+});
+---
+
+<div class="flow" data-exhibit="flow">
+  <div class="fd-tabs" role="group" aria-label="Scenarios">
+    {flow.scenarios.map((scenario, index) => <button class="chip" type="button" data-scenario={index} aria-pressed={String(index === 0)}>{scenario.name}</button>)}
+  </div>
+  <div class="fd-main">
+    <div class="fd-stage" data-stage>
+      <svg viewBox={`0 ${top} ${FRAME.width} ${FRAME.height}`} role="group" aria-label="Architecture diagram">
+        {
+          flow.zones.map((zone) => (
+            <g class="zone">
+              <rect x={zone.x} y={zone.y} width={zone.w} height={zone.h} />
+              <text x={zone.x + 10} y={zone.y + 15}>{zone.label}</text>
+            </g>
+          ))
+        }
+        {
+          flow.links.map(([a, b]) => {
+            const p = centre(a);
+            const q = centre(b);
+            return <line class="link" x1={p.x} y1={p.y} x2={q.x} y2={q.y} />;
+          })
+        }
+        <line class="trace" data-trace x1="0" y1="0" x2="0" y2="0" />
+        {
+          flow.nodes.map((node) => (
+            <g class:list={['node', node.tone]} data-node={node.id} tabindex="0" role="button">
+              <rect x={node.x} y={node.y} width={node.w} height={node.h} />
+              <text x={node.x + node.w / 2} y={node.y + node.h / 2 - (node.sub ? 3 : -5)} text-anchor="middle" class="label">{node.label}</text>
+              {node.sub && <text x={node.x + node.w / 2} y={node.y + node.h / 2 + 15} text-anchor="middle" class="sub">{node.sub}</text>}
+            </g>
+          ))
+        }
+        <circle class="packet" data-packet r="8" cx="0" cy="0" />
+      </svg>
+    </div>
+    <div class="fd-side">
+      <div class="fd-text" aria-live="polite">
+        {
+          flow.scenarios.map((scenario, s) => (
+            <>
+              <div class:list={['fd-item', { on: s === 0 }]} data-text={`i-${s}`}>
+                <p class="fd-count">{scenario.steps.length} steps</p>
+                <h3>{scenario.name}</h3>
+                <p class="fd-body">{scenario.intro}</p>
+              </div>
+              {scenario.steps.map((step, i) => (
+                <div class="fd-item" data-text={`s-${s}-${i}`}>
+                  <p class="fd-count">Step {i + 1} of {scenario.steps.length}</p>
+                  <h3>{step.title}</h3>
+                  <p class="fd-body">{step.body}</p>
+                </div>
+              ))}
+            </>
+          ))
+        }
+        {
+          flow.nodes.map((node) => (
+            <div class="fd-item" data-text={`n-${node.id}`}>
+              <p class="fd-count">Component</p>
+              <h3>{node.label}</h3>
+              <p class="fd-body">{node.info}</p>
+            </div>
+          ))
+        }
+      </div>
+      <div class="fd-bar">
+        <span class="fd-meter"><i data-meter></i></span>
+        <div class="fd-controls">
+          <button class="chip" type="button" data-prev>Back</button>
+          <button class="chip fd-play" type="button" data-play>Play</button>
+          <button class="chip" type="button" data-next>Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="application/json" data-flow-data set:html={payload} />
+</div>
+
+<style is:global>
+  .flow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    min-width: 0;
+    width: 100%;
+  }
+  .fd-tabs {
+    display: flex;
+    gap: 0.35rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+  }
+  .fd-tabs .chip {
+    flex: none;
+  }
+  .fd-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    align-items: stretch;
+    border: 1px solid var(--line);
+  }
+  .fd-stage {
+    aspect-ratio: 880 / 430;
+    background: var(--paper-2);
+  }
+  .flow svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .flow .zone rect {
+    fill: none;
+    stroke: var(--line);
+    stroke-dasharray: 3 4;
+  }
+  .flow .zone text {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    fill: var(--muted);
+  }
+  .flow .link {
+    stroke: var(--line-strong);
+    stroke-width: 1.25;
+  }
+  .flow .trace {
+    stroke: var(--accent);
+    stroke-width: 3;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .flow .trace.on {
+    opacity: 1;
+  }
+  .flow .trace.fail {
+    stroke-dasharray: 7 6;
+  }
+  .flow .node {
+    cursor: pointer;
+    outline: none;
+  }
+  .flow .node rect {
+    fill: var(--paper);
+    stroke: var(--line-strong);
+    stroke-width: 1.25;
+    transition: fill 0.2s ease, stroke 0.2s ease;
+  }
+  .flow .node .label {
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 600;
+    fill: var(--ink);
+    transition: fill 0.2s ease;
+  }
+  .flow .node .sub {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    fill: var(--muted);
+    transition: fill 0.2s ease;
+  }
+  .flow .node.store rect {
+    fill: var(--panel);
+  }
+  .flow .node.store .label {
+    fill: var(--panel-fg);
+  }
+  .flow .node.store .sub {
+    fill: var(--panel-muted);
+  }
+  .flow .node.hot rect {
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+  .flow .node:hover rect,
+  .flow .node:focus-visible rect,
+  .flow .node.source rect {
+    stroke: var(--accent);
+  }
+  .flow .node.lit rect {
+    fill: var(--accent);
+    stroke: var(--accent);
+  }
+  .flow .node.lit .label,
+  .flow .node.lit .sub {
+    fill: var(--on-accent);
+  }
+  .flow .packet,
+  .flow .trace {
+    pointer-events: none;
+  }
+  .flow .packet {
+    fill: var(--accent);
+    stroke: var(--paper);
+    stroke-width: 3;
+    opacity: 0;
+  }
+  .fd-side {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 1.1rem;
+    border-left: 1px solid var(--line);
+  }
+  /* Every text shares one grid cell, so the panel is always as tall as its longest text. */
+  .fd-text {
+    display: grid;
+    min-width: 0;
+  }
+  .fd-item {
+    grid-area: 1 / 1;
+    min-width: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.22s ease;
+  }
+  .fd-item.on {
+    opacity: 1;
+    visibility: visible;
+  }
+  .fd-count {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--accent);
+  }
+  .fd-item h3 {
+    margin-top: 0.2rem;
+    font-family: var(--serif);
+    font-size: clamp(1.5rem, 2vw, 1.875rem);
+    font-weight: 400;
+    line-height: 1.1;
+  }
+  .fd-body {
+    margin-top: 0.4rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .fd-bar {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .fd-meter {
+    display: block;
+    height: 2px;
+    background: var(--line);
+  }
+  .fd-meter i {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s var(--ease);
+  }
+  .fd-controls {
+    display: flex;
+    gap: 0.35rem;
+  }
+  .fd-controls .chip {
+    flex: 1;
+  }
+  .fd-play {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+  @media (max-width: 1080px) {
+    .fd-main {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .fd-side {
+      border-top: 1px solid var(--line);
+      border-left: 0;
+    }
+  }
+  @media (max-width: 720px) {
+    .fd-stage {
+      aspect-ratio: auto;
+      height: 352px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+    .flow svg {
+      width: 720px;
+      max-width: none;
+      height: 352px;
+    }
+  }
+</style>

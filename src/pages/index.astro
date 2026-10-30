@@ -1,9 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
-import Contact from '../components/Contact.astro';
 import Icon from '../components/Icon.astro';
+import FlowDiagram from '../components/FlowDiagram.astro';
 import { projects } from '../data/projects';
-import { earlierWork, education, experience, openSource, principles, profile, skills } from '../data/profile';
+import { flows } from '../data/flows';
+import { earlierWork, education, experience, openSource, principles, profile, skills, workstreams } from '../data/profile';
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -16,494 +17,644 @@ const jsonLd = {
   address: { '@type': 'PostalAddress', addressLocality: 'Tokyo', addressCountry: 'JP' },
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'Vishwakarma Institute of Technology' },
 };
-
-const proof = [
-  { value: '1.12×', label: 'FAISS throughput', href: '#epzero' },
-  { value: '1/2,300', label: 'the cost of an AI agent', href: '#allfather' },
-  { value: '1.3 ns', label: 'to fork 64 MiB of state', href: '#khonsu' },
-  { value: '¥0', label: 'lost across 13 verified runs', href: '#maat' },
-];
 ---
 
-<Base title={`${profile.name} · Backend and AI engineer`} jsonLd={jsonLd} scene={undefined}>
-  <section class="hero" data-scene-at>
-    <div class="wrap hero-body">
-      <p class="eyebrow status"><span></span>Tokyo · NEC HYDRAstor · NEC Generative AI Service · Georgia Tech MS in AI</p>
-      <h1>I build the systems everything else <em>trusts.</em></h1>
-      <p class="sub">
-        I’m Lajat Manekar, a backend and AI engineer. By day I engineer the backend of NEC HYDRAstor, a 350 PB storage grid, and NEC’s in-house generative AI platform. On my own,
-        I built a vector database that beats FAISS, a code search engine, a debugger for AI agents and a payment core that refuses to lose money.
+<Base title={`${profile.name} · Backend and AI engineer`} jsonLd={jsonLd}>
+  <section class="hello wrap">
+    <p class="place rise">Backend and AI engineer · Tokyo</p>
+    <h1><span class="mask"><span class="rise">Lajat</span></span> <span class="mask"><span class="rise" style="--at: 90ms">Manekar</span></span></h1>
+    <p class="lead rise" style="--at: 240ms">
+      I work on the backend of <b>NEC HYDRAstor</b>, a storage grid rated to 350 petabytes, and on NEC’s in-house generative AI platform. Outside work, I build
+      infrastructure from first principles and measure it against the best in the field.
+    </p>
+    <dl class="facts rise" style="--at: 300ms">
+      <div><dt>Now</dt><dd>Backend engineer, NEC HYDRAstor and NGS</dd></div>
+      <div><dt>Studying</dt><dd>MS Computer Science, Georgia Tech</dd></div>
+      <div><dt>Based in</dt><dd>Tokyo, Japanese at N3</dd></div>
+      <div><dt>Looking for</dt><dd>AI and backend roles</dd></div>
+    </dl>
+    <p class="cta rise" style="--at: 380ms">
+      <a class="btn btn-primary" href="#work">See my projects <Icon name="arrow" /></a>
+      <a class="btn" href={profile.resume}>Résumé <Icon name="arrow" /></a>
+      <a class="btn" href="#contact">Get in touch</a>
+    </p>
+  </section>
+
+  <section class="band wrap" id="about">
+    <h2>About</h2>
+    <div class="text">
+      <p>
+        I grew up in Nagpur and studied computer science at Vishwakarma Institute of Technology in Pune, where I spent a lot of my time on competitive programming and
+        open source. I started my career at ElasticRun, migrating an in-house product from Angular to Flutter and designing the team’s cloud development environment.
       </p>
-      <div class="actions">
-        <a class="btn btn-primary" href="#epzero">See the proof <Icon name="arrow" /></a>
-        <a class="btn" href={profile.resume} target="_blank" rel="noopener">Résumé <Icon name="download" /></a>
-      </div>
-    </div>
-    <div class="wrap">
-      <ul class="proof">
-        {
-          proof.map((item) => (
-            <li>
-              <a href={item.href}>
-                <b>{item.value}</b>
-                <span>{item.label}</span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
+      <p>
+        In 2023 MariaDB selected me as a Google Summer of Code contributor for its ColumnStore engine. The same year I took an offer from a company in Japan, and I
+        began learning Japanese from scratch so I could take it. I moved to Tokyo in February 2024, and I’ve been working here ever since.
+      </p>
+      <p>
+        In January 2026 I began a Master’s in Computer Science at Georgia Tech, specialising in artificial intelligence. I’m drawn to the layer where systems meet
+        machine learning: storage engines, retrieval, and the infrastructure that makes AI dependable.
+      </p>
     </div>
   </section>
 
-  {
-    projects.map((project, index) => (
-      <section class="chapter" id={project.slug} data-scene-at>
-        <div class="wrap">
-          <div class="chapter-body reveal">
-            <p class="eyebrow">{String(index + 1).padStart(2, '0')} · {project.name} · {project.kicker}</p>
-            <h2>{project.claim}</h2>
-            <p class="pitch">{project.pitch}</p>
-            <dl class="numbers">
-              {[project.headline, ...project.stats.slice(0, 2)].map((stat) => (
-                <div>
-                  <dt>{stat.value}</dt>
-                  <dd>{stat.label}</dd>
-                </div>
-              ))}
-            </dl>
-            <div class="actions">
-              <button class="btn btn-primary" type="button" data-open-lab={project.slug}>{project.labCta}</button>
-              <a class="btn" href={`/work/${project.slug}`}>Case study <Icon name="arrow" /></a>
-              <a class="text-link" href={project.live.url} target="_blank" rel="noopener">{project.live.label} <Icon name="external" /></a>
-            </div>
-          </div>
-        </div>
-      </section>
-    ))
-  }
-
-  <section class="chapter" id="experience" data-scene-at>
-    <div class="wrap">
-      <div class="chapter-body reveal">
-        <p class="eyebrow">05 · Day job · NEC HYDRAstor · Tokyo</p>
-        <h2>The backend of a 350 PB storage grid.</h2>
-        <p class="pitch">
-          NEC HYDRAstor holds enterprise backups, where losing data isn’t an option. I optimized its backend, shipped new features and rebuilt the entire backend CI/CD testing pipeline. I also engineer on NGS, NEC’s in-house LLM platform.
-        </p>
-        <dl class="numbers">
-          <div><dt>350 PB</dt><dd>HYDRAstor effective capacity, NEC’s HS8-50S spec</dd></div>
-          <div><dt>5 PB/hr</dt><dd>HYDRAstor backup throughput, NEC’s HS8-50S spec</dd></div>
-          <div><dt>20,000</dt><dd>users on NGS, as reported by NEC</dd></div>
-        </dl>
-      </div>
-    </div>
-  </section>
-
-  <section class="section plate">
-    <div class="wrap columns">
-      <div class="side">
-        <p class="eyebrow">Experience</p>
-        <h2 class="section-title">From Pune to <em>Tokyo.</em></h2>
-      </div>
-      <div>
-        <ol class="timeline">
-          {
-            experience.map((job) => (
-              <li>
-                <p class="period">{job.period}</p>
-                <div>
-                  <h3>{job.title}</h3>
-                  <p class="org">{job.org} · {job.place}</p>
-                  <ul class="points">{job.points.map((point) => <li>{point}</li>)}</ul>
-                  {job.stack && <p class="stack">{job.stack}</p>}
-                </div>
-              </li>
-            ))
-          }
-        </ol>
-        <ul class="education">
-          {
-            education.map((item) => (
-              <li>
-                <p class="period">{item.period}</p>
-                <div>
-                  <h3>{item.title}</h3>
-                  <p class="org">{item.org}</p>
-                </div>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section class="section plate">
-    <div class="wrap">
-      <p class="eyebrow">Operating principles</p>
-      <ol class="principles">
-        {
-          principles.map((item) => (
-            <li>
+  <section class="work-band wrap" id="now">
+    <p class="section-kicker">Day job</p>
+    <h2 class="big">Inside a 350 PB storage grid.</h2>
+    <p class="intro">
+      Since February 2024 I’ve been a backend engineer in Tokyo on NEC HYDRAstor, the scale-out backup system enterprises trust with their data, and on NGS, NEC’s
+      generative AI platform. The specifics are confidential, so this is what I can tell you.
+    </p>
+    <ol class="streams">
+      {
+        workstreams.map((item) => (
+          <li class="reveal">
+            <div class="stat"><b data-count>{item.stat}</b><small>{item.statLabel}</small></div>
+            <div>
               <h3>{item.title}</h3>
               <p>{item.body}</p>
-            </li>
-          ))
-        }
-      </ol>
-    </div>
-  </section>
-
-  <section class="section plate" id="skills">
-    <div class="wrap">
-      <p class="eyebrow">Stack</p>
-      <div class="skills">
-        {
-          skills.map((group) => (
-            <div>
-              <h3>{group.area}</h3>
-              <ul class="tags">{group.items.map((item) => <li>{item}</li>)}</ul>
-              <p class="used">
-                {group.proof.map((link) => <a class="text-link" href={link.href}>{link.label}</a>)}
-              </p>
             </div>
-          ))
-        }
-      </div>
-      <div class="two-up">
-        <div>
-          <p class="eyebrow">Open source</p>
-          <ul class="list">
-            {
-              openSource.map((item) => (
-                <li>
-                  <h3>{item.title}</h3>
-                  <p>{item.body}</p>
-                  <p class="list-links">
-                    {item.links.map((link) => (
-                      <a class="text-link" href={link.href} target="_blank" rel="noopener">{link.label} <Icon name="external" /></a>
-                    ))}
-                  </p>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-        <div>
-          <p class="eyebrow">Earlier</p>
-          <ul class="list">
-            {
-              earlierWork.map((item) => (
-                <li>
-                  <h3><a href={item.href} target="_blank" rel="noopener">{item.title} <Icon name="external" /></a></h3>
-                  <p>{item.body} <span>{item.year}</span></p>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-      </div>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="specs-note">HYDRAstor is rated to 350 PB of effective capacity and 5 PB/hr of backup throughput on NEC’s published HS8-50S specification.</p>
+  </section>
+
+  <section class="band wrap" id="work">
+    <h2>What I’ve built</h2>
+    <ol class="projects">
+      {
+        projects.map((project) => (
+          <li>
+            <a class="reveal" href={`/work/${project.slug}`}>
+              <span class="p-name" style={`view-transition-name: p-${project.slug}`}>{project.name}</span>
+              <span class="p-text">
+                <b>{project.claim}</b>
+                <small>{project.kicker}</small>
+              </span>
+              <span class="p-num">
+                <b>{project.headline.value}</b>
+                <small>{project.headline.label}</small>
+              </span>
+              <span class="p-go"><Icon name="arrow" /></span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="inside wrap" id="inside" data-inside>
+    <p class="section-kicker">Look inside</p>
+    <h2 class="big">Watch one of my systems work.</h2>
+    <p class="intro">Pick a system, then watch a real request move through it, including what happens when things go wrong.</p>
+    <div class="picker" role="group" aria-label="Choose a system">
+      {projects.slice().reverse().map((project, index) => <button class="chip" type="button" data-pick aria-pressed={String(index === 0)}>{project.name}</button>)}
+    </div>
+    <div class="panels">
+      {
+        projects.slice().reverse().map((project, index) => (
+          <div data-panel class:list={{ on: index === 0 }}>
+            <FlowDiagram flow={flows[project.slug]} />
+            <a class="text-link" href={`/work/${project.slug}`}>Read about {project.name} <Icon name="arrow" /></a>
+          </div>
+        ))
+      }
     </div>
   </section>
 
-  <div data-scene-at>
-    <Contact />
-  </div>
+  <section class="band wrap" id="principles">
+    <h2>How I work</h2>
+    <ol class="principles">
+      {principles.map((item) => <li class="reveal"><h3>{item.title}</h3><p>{item.body}</p></li>)}
+    </ol>
+  </section>
+
+  <section class="band wrap" id="experience">
+    <h2>Experience</h2>
+    <ol class="timeline">
+      {
+        experience.map((job) => (
+          <li>
+            <span>{job.period}</span>
+            <div>
+              <h3>{job.title}</h3>
+              <p class="org">{job.org} · {job.place}</p>
+              <ul>{job.points.map((point) => <li>{point}</li>)}</ul>
+            </div>
+          </li>
+        ))
+      }
+      {
+        education.map((item) => (
+          <li>
+            <span>{item.period}</span>
+            <div>
+              <h3>{item.title}</h3>
+              <p class="org">{item.org}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="band wrap" id="skills">
+    <h2>Skills</h2>
+    <div class="skills">
+      {
+        skills.map((group) => (
+          <div>
+            <h3>{group.area}</h3>
+            <p>{group.items.join(', ')}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="band wrap" id="also">
+    <h2>Also</h2>
+    <ul class="also">
+      {
+        openSource.map((item) => (
+          <li>
+            <a href={item.links[0].href} target="_blank" rel="noopener">{item.title}</a>
+            <p>{item.body}</p>
+          </li>
+        ))
+      }
+      {
+        earlierWork.map((item) => (
+          <li>
+            <a href={item.href} target="_blank" rel="noopener">{item.title}</a>
+            <p>{item.body} {item.year}.</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="close wrap" id="contact">
+    <h2>Let’s talk.</h2>
+    <p class="open">Open to AI and backend engineering roles.</p>
+    <a class="email" href={`mailto:${profile.email}`}>{profile.email}</a>
+    <p class="links">
+      <button class="text-link copy" type="button" data-copy={profile.email}>Copy email</button>
+      <a class="text-link" href={profile.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+      <a class="text-link" href={profile.github} target="_blank" rel="noopener">GitHub</a>
+      <a class="text-link" href={profile.resume}>Résumé</a>
+    </p>
+  </section>
 </Base>
 
 <style>
-  .hero {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    min-height: 100svh;
-    padding-top: 5rem;
-  }
-  .hero-body {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding-block: 2rem;
-  }
-  .status {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    margin-bottom: 1.5rem;
-    color: var(--muted);
-  }
-  .status span {
-    width: 0.5rem;
-    height: 0.5rem;
-    flex: none;
-    background: var(--accent);
-  }
-  h1 {
-    max-width: 11.5em;
-    font-size: clamp(3.25rem, 8.6vw, 8.25rem);
-    font-weight: 500;
-    line-height: 0.96;
-    letter-spacing: -0.052em;
-  }
-  h1 em {
-    font-family: var(--serif);
-    font-weight: 400;
-    letter-spacing: -0.02em;
-    color: var(--accent);
-  }
-  .sub {
-    max-width: 35rem;
-    margin-top: 1.75rem;
-    font-size: clamp(1.0625rem, 1.45vw, 1.25rem);
-    line-height: 1.5;
-    color: var(--muted);
-    text-wrap: pretty;
-  }
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.75rem 1rem;
-    margin-top: 2rem;
-  }
-  .proof {
+  .hello {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    border-top: 1px solid var(--line-strong);
+    align-content: center;
+    min-height: 88svh;
+    padding-block: 6rem 3rem;
   }
-  .proof a {
-    display: grid;
-    gap: 0.15rem;
-    padding-block: 1.25rem 1.5rem;
-  }
-  .proof b {
-    font-size: clamp(1.75rem, 3.3vw, 3rem);
-    font-weight: 500;
-    line-height: 1.05;
-    letter-spacing: -0.035em;
-    font-variant-numeric: tabular-nums;
-    transition: color 0.15s ease;
-  }
-  .proof a:hover b {
-    color: var(--accent);
-  }
-  .proof span {
-    font-size: 0.875rem;
-    color: var(--muted);
-  }
-  .chapter {
-    display: flex;
-    align-items: center;
-    min-height: 135svh;
-    padding-block: 6rem;
-  }
-  .chapter-body {
-    max-width: 42rem;
-  }
-  .chapter h2 {
-    margin-top: 1.25rem;
-    font-size: clamp(2.75rem, 6vw, 6rem);
-    font-weight: 500;
-    line-height: 0.98;
-    letter-spacing: -0.05em;
-    text-wrap: balance;
-  }
-  .pitch {
-    max-width: 36rem;
-    margin-top: 1.5rem;
-    font-size: clamp(1.0625rem, 1.5vw, 1.3125rem);
-    line-height: 1.5;
-    color: var(--muted);
-    text-wrap: pretty;
-  }
-  .numbers {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.25rem;
-    margin-top: 1.75rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--line-strong);
-  }
-  .numbers dt {
-    font-size: 1.5rem;
-    font-weight: 500;
-    letter-spacing: -0.025em;
-    color: var(--accent);
-    font-variant-numeric: tabular-nums;
-  }
-  .numbers dd {
-    font-size: 0.875rem;
-    line-height: 1.45;
-    color: var(--muted);
-  }
-  .plate {
-    background: var(--ink);
-  }
-  .columns {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
-    gap: clamp(2rem, 6vw, 6rem);
-  }
-  .side {
-    display: grid;
-    align-content: start;
-    gap: 1.25rem;
-  }
-  .timeline > li,
-  .education > li {
-    display: grid;
-    grid-template-columns: 9.5rem minmax(0, 1fr);
-    gap: 1.5rem;
-    padding-block: 1.6rem;
-    border-top: 1px solid var(--line);
-  }
-  .period {
-    padding-top: 0.25rem;
+  .place {
     font-family: var(--mono);
     font-size: 0.8125rem;
-    color: var(--faint);
+    color: var(--accent);
   }
-  .timeline h3,
-  .education h3 {
-    font-size: 1.25rem;
-    font-weight: 500;
-    line-height: 1.3;
-    letter-spacing: -0.015em;
-  }
-  .org {
-    margin-top: 0.15rem;
-    font-size: 0.9375rem;
-    color: var(--muted);
-  }
-  .points {
-    display: grid;
-    gap: 0.45rem;
-    margin-top: 0.8rem;
-    font-size: 0.9875rem;
-    color: var(--muted);
-  }
-  .points li:first-child {
-    color: var(--fg);
-  }
-  .stack {
+  h1 {
     margin-top: 0.75rem;
+    font-size: clamp(4.5rem, 15.5vw, 15rem);
+    line-height: 0.9;
+    letter-spacing: -0.035em;
+  }
+  .lead {
+    max-width: 50rem;
+    margin-top: 2rem;
+    font-family: var(--serif);
+    font-size: clamp(1.625rem, 3.2vw, 2.75rem);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    text-wrap: pretty;
+  }
+  .lead b {
+    font-weight: 400;
+    color: var(--accent);
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem 1.5rem;
+    max-width: 62rem;
+    margin-top: 2.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+  .facts dt {
     font-family: var(--mono);
     font-size: 0.75rem;
-    color: var(--faint);
+    color: var(--muted);
+  }
+  .facts dd {
+    margin-top: 0.15rem;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 2.25rem;
+  }
+  .mask {
+    display: inline-block;
+    overflow: hidden;
+    padding-bottom: 0.14em;
+    margin-bottom: -0.14em;
+    vertical-align: bottom;
+  }
+  .mask span {
+    display: inline-block;
+  }
+  .work-band {
+    padding-block: clamp(4rem, 8vw, 7rem);
+    border-top: 1px solid var(--line);
+  }
+  .section-kicker {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .big {
+    max-width: 14em;
+    margin-top: 0.75rem;
+    font-size: clamp(3rem, 8vw, 7.5rem);
+    line-height: 0.95;
+  }
+  .intro {
+    max-width: 46rem;
+    margin-top: 1.5rem;
+    font-size: 1.1875rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .streams {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 clamp(2rem, 5vw, 4.5rem);
+    margin-top: 3rem;
+  }
+  .streams li {
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    gap: 1.25rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .stat {
+    display: grid;
+    align-content: start;
+    gap: 0.2rem;
+  }
+  .stat b {
+    font-family: var(--serif);
+    font-size: 2.5rem;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat small {
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: var(--muted);
+  }
+  .streams h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .streams p {
+    margin-top: 0.35rem;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .specs-note {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+  .inside {
+    padding-block: clamp(4rem, 8vw, 7rem);
+    border-top: 1px solid var(--line);
+  }
+  .picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-block: 2rem 1.25rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+  /* All four systems share one cell, so switching between them can't move the page. */
+  .panels {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .inside [data-panel] {
+    grid-area: 1 / 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    justify-items: start;
+    align-content: start;
+    min-width: 0;
+    opacity: 0;
+    transition: opacity 0.22s ease;
+  }
+  .inside [data-panel].on {
+    opacity: 1;
+  }
+  .inside [data-panel]:not(.on),
+  .inside [data-panel]:not(.on) :global(*) {
+    visibility: hidden !important;
+  }
+  .inside .flow {
+    width: 100%;
+  }
+  .band {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr);
+    gap: 1.5rem clamp(2rem, 5vw, 5rem);
+    padding-block: clamp(3rem, 6vw, 5rem);
+    border-top: 1px solid var(--line);
+  }
+  .band > h2 {
+    font-size: clamp(2.25rem, 3.8vw, 3.25rem);
+    line-height: 1;
+  }
+  .text {
+    display: grid;
+    gap: 1.1rem;
+    max-width: 46rem;
+    font-size: 1.1875rem;
+    line-height: 1.6;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+  .text b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .specs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 0.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+  .specs dt {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 3.4vw, 2.875rem);
+    line-height: 1.05;
+    color: var(--accent);
+  }
+  .specs dd {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+  .projects {
+    border-top: 1px solid var(--ink);
+  }
+  .projects a {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.6fr) minmax(0, 1.3fr) 1.5rem;
+    gap: 1.25rem;
+    align-items: baseline;
+    padding-block: 1.4rem;
+    border-bottom: 1px solid var(--line);
+    transition: padding 0.25s var(--ease), background-color 0.2s ease;
+  }
+  .projects a:hover {
+    padding-inline: 0.75rem;
+    background: var(--paper-2);
+  }
+  .p-name {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 3.8vw, 3.25rem);
+    line-height: 1;
+    letter-spacing: -0.015em;
+    transition: color 0.15s ease;
+  }
+  .projects a:hover .p-name,
+  .projects a:hover .p-go {
+    color: var(--accent);
+  }
+  .p-text,
+  .p-num {
+    display: grid;
+    gap: 0.15rem;
+  }
+  .p-text b {
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .p-text small {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .p-num b {
+    font-family: var(--serif);
+    font-size: 1.625rem;
+    font-weight: 400;
+    line-height: 1.05;
+    color: var(--accent);
+  }
+  .p-num small {
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    color: var(--muted);
+  }
+  .p-go {
+    align-self: center;
+    color: var(--muted);
+    transition: transform 0.2s var(--ease), color 0.15s ease;
+  }
+  .projects a:hover .p-go {
+    transform: translateX(6px);
   }
   .principles {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: clamp(1.5rem, 4vw, 3.5rem);
-    margin-top: 1.5rem;
+    gap: 1.5rem;
+    max-width: 46rem;
   }
   .principles h3 {
-    font-size: clamp(1.625rem, 2.6vw, 2.375rem);
-    font-weight: 500;
-    line-height: 1.08;
-    letter-spacing: -0.03em;
-    text-wrap: balance;
+    font-family: var(--serif);
+    font-size: clamp(1.625rem, 2.6vw, 2.125rem);
+    font-weight: 400;
+    line-height: 1.1;
   }
   .principles p {
-    margin-top: 0.9rem;
-    font-size: 1rem;
+    margin-top: 0.3rem;
+    font-size: 1.0625rem;
+    line-height: 1.55;
     color: var(--muted);
   }
-  .skills {
+  .timeline > li {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 2rem;
-    margin-top: 1.5rem;
-  }
-  .skills h3 {
-    margin-bottom: 0.9rem;
-    font-size: 1.0625rem;
-    font-weight: 500;
-  }
-  .used {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1rem;
-    margin-top: 0.9rem;
-  }
-  .two-up {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(2.5rem, 7vw, 7rem);
-    margin-top: clamp(3.5rem, 7vw, 6rem);
-  }
-  .list {
-    margin-top: 0.75rem;
-  }
-  .list li {
+    grid-template-columns: 10rem minmax(0, 1fr);
+    gap: 1.25rem;
     padding-block: 1.1rem;
-    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
   }
-  .list h3 {
-    font-size: 1.0625rem;
-    font-weight: 500;
+  .timeline > li:first-child {
+    padding-top: 0;
   }
-  .list h3 a {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    min-height: 2rem;
+  .timeline > li > span {
+    padding-top: 0.2rem;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--muted);
   }
-  .list h3 a:hover {
-    color: var(--accent);
+  .timeline h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
   }
-  .list p {
-    margin-top: 0.2rem;
+  .org {
     font-size: 0.9375rem;
     color: var(--muted);
   }
-  .list p span {
-    font-family: var(--mono);
-    font-size: 0.75rem;
-    color: var(--faint);
+  .timeline ul {
+    display: grid;
+    gap: 0.35rem;
+    margin-top: 0.7rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--muted);
   }
-  .list-links {
+  .timeline ul li {
+    position: relative;
+    padding-left: 1rem;
+  }
+  .timeline ul li::before {
+    content: '';
+    position: absolute;
+    top: 0.7em;
+    left: 0;
+    width: 0.4rem;
+    height: 1px;
+    background: var(--accent);
+  }
+  .skills {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 2.5rem;
+  }
+  .skills h3 {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .skills p {
+    margin-top: 0.25rem;
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+  .also {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 2.5rem;
+  }
+  .also a {
+    font-weight: 600;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .also a:hover {
+    color: var(--accent);
+  }
+  .also p {
+    margin-top: 0.25rem;
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+  .close {
+    padding-block: clamp(4rem, 9vw, 8rem);
+    border-top: 1px solid var(--line);
+  }
+  .close h2 {
+    font-size: clamp(3.5rem, 10vw, 9.5rem);
+    line-height: 0.95;
+  }
+  .open {
+    margin-top: 1rem;
+    font-size: 1.125rem;
+    color: var(--muted);
+  }
+  .email {
+    display: inline-block;
+    margin-top: 1.25rem;
+    border-bottom: 2px solid var(--accent);
+    font-family: var(--mono);
+    font-size: clamp(1.125rem, 3vw, 2rem);
+  }
+  .email:hover {
+    color: var(--accent);
+  }
+  .copy {
+    padding: 0;
+    border-top: 0;
+    border-inline: 0;
+    background: none;
+    color: inherit;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .links {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 1.25rem;
-  }
-  @media (max-width: 1100px) {
-    .skills {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    gap: 0.25rem 1.5rem;
+    margin-top: 1.5rem;
   }
   @media (max-width: 900px) {
-    .hero {
-      padding-top: 42svh;
+    .streams {
+      grid-template-columns: minmax(0, 1fr);
     }
-    .hero-body {
-      flex: none;
+    .facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .chapter {
-      align-items: flex-end;
-      padding-top: 52svh;
-      min-height: 0;
+    .band {
+      grid-template-columns: minmax(0, 1fr);
     }
-    .proof {
-      grid-template-columns: repeat(2, 1fr);
+    .projects a {
+      grid-template-columns: minmax(0, 1fr) 1.5rem;
+      gap: 0.5rem 1rem;
     }
-    .columns,
-    .two-up,
-    .principles {
+    .p-name,
+    .p-text,
+    .p-num {
+      grid-column: 1;
+    }
+    .p-go {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .skills,
+    .also {
       grid-template-columns: minmax(0, 1fr);
     }
   }
   @media (max-width: 560px) {
-    .timeline > li,
-    .education > li {
+    .timeline > li {
       grid-template-columns: minmax(0, 1fr);
-      gap: 0.4rem;
+      gap: 0.3rem;
     }
-    .skills {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .numbers {
+    .specs {
       grid-template-columns: minmax(0, 1fr);
     }
   }

@@ -503,7 +503,7 @@ export const projects: Project[] = [
     caveats: [
       'All numbers come from one machine with single service instances, so they show correctness under failure and not availability. A killed service is down until it restarts.',
       'Past roughly 150 to 300 requests a second, most requests time out.',
-      'Balances are play money and the bank is simulated.',
+      'Balances are play money and the bank is simulated. The public server sleeps when idle, and a button wakes it in about 90 seconds.',
       'The AWS Terraform is validated but has never been applied. The fraud model is trained on simulated payments, so its accuracy says nothing about real fraud.',
     ],
   },

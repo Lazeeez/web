@@ -7,6 +7,7 @@ npm install
 npm run dev      # local development
 npm run build    # production output in dist/
 npm run preview  # serves dist/. Judge speed here, because `npm run dev` is unoptimized
+npm run resume   # rebuilds the site, then the résumé PDF and text from src/data/resume.ts
 ```
 
 ## Deploying to Cloudflare Pages

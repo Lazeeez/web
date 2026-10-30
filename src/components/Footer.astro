@@ -2,21 +2,66 @@
 import { profile } from '../data/profile';
 ---
 
-<footer class="wrap">
-  <span>{profile.name} · {profile.location}</span>
-  <span id="vitals"></span>
+<footer>
+  <div class="wrap top">
+    <p class="who">{profile.name}<span>{profile.role}, {profile.location}</span></p>
+    <nav aria-label="Footer">
+      <a href="/#about">About</a>
+      <a href="/#work">Projects</a>
+      <a href="/#experience">Experience</a>
+      <a href={profile.resume}>Résumé</a>
+      <a href={profile.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+      <a href={profile.github} target="_blank" rel="noopener">GitHub</a>
+      <a href="/colophon">Colophon</a>
+    </nav>
+  </div>
+  <p class="wrap vitals" id="vitals"></p>
 </footer>
 
 <style>
   footer {
+    padding-block: 2rem 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+  .top {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 0.5rem 1.5rem;
-    padding-block: 2rem;
-    border-top: 1px solid var(--line);
+    gap: 1rem 2rem;
+  }
+  .who {
+    font-family: var(--serif);
+    font-size: 1.5rem;
+    line-height: 1.1;
+  }
+  .who span {
+    display: block;
+    margin-top: 0.2rem;
+    font-family: var(--sans);
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 1.25rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    transition: color 0.15s ease;
+  }
+  nav a:hover {
+    color: var(--accent);
+  }
+  .vitals {
+    min-height: 1.4em;
+    margin-top: 1rem;
     font-family: var(--mono);
     font-size: 0.75rem;
-    color: var(--faint);
+    color: var(--muted);
   }
 </style>

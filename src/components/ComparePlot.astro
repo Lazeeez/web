@@ -1,0 +1,91 @@
+---
+import data from '../../public/data/epzero/compare.json';
+
+// Throughput relative to hnswlib at equal recall, from the dedicated server's raw sweep.
+const curves = data.curves as Record<string, { recall: number; qps: number }[]>;
+const sorted = (lib: string) => [...curves[lib]].sort((a, b) => a.recall - b.recall);
+const interpolate = (lib: string, recall: number) => {
+  const p = sorted(lib);
+  for (let i = 1; i < p.length; i++) {
+    if (recall <= p[i].recall) {
+      const t = (recall - p[i - 1].recall) / (p[i].recall - p[i - 1].recall);
+      return p[i - 1].qps + t * (p[i].qps - p[i - 1].qps);
+    }
+  }
+  return p[p.length - 1].qps;
+};
+const recalls = Array.from({ length: 20 }, (_, i) => 0.82 + i * 0.0088);
+const W = 680;
+const H = 300;
+const pad = { top: 16, right: 86, bottom: 34, left: 44 };
+const x = (r: number) => pad.left + ((r - 0.82) / (0.9872 - 0.82)) * (W - pad.left - pad.right);
+const y = (v: number) => pad.top + ((1.12 - v) / (1.12 - 0.88)) * (H - pad.top - pad.bottom);
+const line = (lib: string) =>
+  recalls.map((r, i) => `${i ? 'L' : 'M'}${x(r).toFixed(1)} ${y(interpolate(lib, r) / interpolate('hnswlib', r)).toFixed(1)}`).join(' ');
+const end = (lib: string) => y(interpolate(lib, recalls[19]) / interpolate('hnswlib', recalls[19]));
+---
+
+<figure class="plot">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Epzero stays above hnswlib, and FAISS stays below it, across the recall range.">
+    {[0.9, 1, 1.1].map((v) => (
+      <g>
+        <line x1={pad.left} x2={W - pad.right} y1={y(v)} y2={y(v)} class:list={['rule', { base: v === 1 }]} />
+        <text x={pad.left - 8} y={y(v) + 4} text-anchor="end">{v.toFixed(1)}×</text>
+      </g>
+    ))}
+    {[0.85, 0.9, 0.95].map((r) => <text x={x(r)} y={H - 10} text-anchor="middle">{r.toFixed(2)}</text>)}
+    <text x={W - pad.right} y={H - 10} text-anchor="end">recall@10</text>
+    <path d={line('faiss')} class="faiss" />
+    <path d={line('epzero')} class="epzero" />
+    <text x={W - pad.right + 8} y={end('epzero') + 4} class="name hot">Epzero</text>
+    <text x={W - pad.right + 8} y={y(1) + 4} class="name">hnswlib</text>
+    <text x={W - pad.right + 8} y={end('faiss') + 4} class="name">FAISS</text>
+  </svg>
+  <figcaption>
+    Throughput relative to hnswlib at equal recall, from the raw sweep. SIFT1M, one search thread, every library on huge pages, on a dedicated Xeon Gold 6226 node.
+  </figcaption>
+</figure>
+
+<style>
+  svg {
+    width: 100%;
+    height: auto;
+  }
+  text {
+    font-family: var(--mono);
+    font-size: 11px;
+    fill: var(--faint);
+  }
+  .name {
+    fill: var(--ink);
+  }
+  .name.hot {
+    fill: var(--accent);
+    font-weight: 600;
+  }
+  .rule {
+    stroke: var(--line);
+  }
+  .rule.base {
+    stroke: var(--ink);
+  }
+  path {
+    fill: none;
+    stroke-width: 2;
+  }
+  .epzero {
+    stroke: var(--accent);
+    stroke-width: 2.5;
+  }
+  .faiss {
+    stroke: var(--faint);
+    stroke-dasharray: 5 4;
+  }
+  figcaption {
+    margin-top: 0.75rem;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+</style>

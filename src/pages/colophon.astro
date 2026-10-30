@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+
+const facts = [
+  { title: 'Static, with no framework at runtime', body: 'Astro renders every page to HTML at build time. There’s no client-side framework, and the only JavaScript on a page is a few small hand-written modules.' },
+  { title: 'Real engines, off the main thread', body: 'Project pages run the production Epzero WebAssembly build (195 KB) and the Khonsu kernel (461 KB) inside Web Workers, so a search or a parse can’t block scrolling. Each one loads only as you approach it.' },
+  { title: 'Numbers extracted, not typed', body: 'A script pulls benchmark data from each project’s raw results, and fails if Allfather’s stage counts don’t match its published summaries. The charts and exhibits read that output.' },
+  { title: 'Motion that stays on the compositor', body: 'Reveals and the reading progress bar use CSS scroll-driven animations, and page changes use cross-document view transitions. Browsers without them show the content immediately, and reduced-motion settings are respected.' },
+  { title: 'Strict by default', body: 'A strict content security policy allows only this site’s own scripts. Cross-origin isolation gives the engines 5 µs timers, which is what makes their live measurements meaningful.' },
+  { title: 'Profiled while scrolling', body: 'Lighthouse never scrolls, and it missed a 646 ms freeze in an earlier version of this site. So the site is also profiled by scrolling the real pages and checking for long tasks.' },
+];
+---
+
+<Base title="Colophon · Lajat Manekar" description="How this site is built, measured and kept fast.">
+  <section class="wrap col">
+    <p class="kicker">Colophon</p>
+    <h1>How this site is built.</h1>
+    <p class="lead">A portfolio about measured systems should be one. The footer of every page shows that page’s real load time, measured in your browser.</p>
+    <dl>
+      {facts.map((fact) => <div class="reveal"><dt>{fact.title}</dt><dd>{fact.body}</dd></div>)}
+    </dl>
+    <p class="keys">Press <kbd>Ctrl K</kbd> or <kbd>/</kbd> anywhere to open the command palette, and <kbd>T</kbd> to switch theme.</p>
+  </section>
+</Base>
+
+<style>
+  .col {
+    padding-block: 7rem 5rem;
+  }
+  .kicker {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  h1 {
+    margin-top: 0.75rem;
+    font-size: clamp(3.25rem, 9vw, 7.5rem);
+    line-height: 0.95;
+  }
+  .lead {
+    max-width: 44rem;
+    margin-top: 1.5rem;
+    font-size: 1.25rem;
+    color: var(--muted);
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem clamp(2rem, 5vw, 4rem);
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+  dt {
+    font-family: var(--serif);
+    font-size: 1.75rem;
+    line-height: 1.1;
+  }
+  dd {
+    margin-top: 0.4rem;
+    color: var(--muted);
+  }
+  .keys {
+    margin-top: 3rem;
+    color: var(--muted);
+  }
+  kbd {
+    padding: 0.1rem 0.4rem;
+    border: 1px solid var(--line-strong);
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+  }
+  @media (max-width: 760px) {
+    dl {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

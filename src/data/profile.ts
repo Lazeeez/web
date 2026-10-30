@@ -5,7 +5,7 @@ export const profile = {
   email: 'lajatm9@gmail.com',
   github: 'https://github.com/Lazeeez',
   linkedin: 'https://www.linkedin.com/in/lajat-manekar-50137317a/',
-  resume: '/Lajat_Manekar_Resume.pdf',
+  resume: '/resume',
   description:
     'Backend and AI engineer in Tokyo. Backend of NEC HYDRAstor, plus a vector database, a learned code search engine, a time-travel debugger for AI agents and a payment core.',
 };
@@ -18,10 +18,16 @@ export const experience = [
     place: 'Tokyo, Japan',
     stack: '',
     points: [
-      'Backend engineer on NEC HYDRAstor, a scale-out storage grid rated to 350 PB of effective capacity and 5 PB/hr of backup throughput.',
-      'Rebuilt the entire backend CI/CD testing pipeline.',
-      'Optimized backend code and shipped new product features.',
+      'Engineer the backend of NEC HYDRAstor, a scale-out storage grid rated to 350 PB and 5 PB/hr, where every change has to stay correct on systems customers rely on to recover.',
+      'Rebuilt the entire backend CI/CD testing pipeline end to end, reaching 90% test coverage.',
+      'Cut manual testing by 40% and made deployments 20% faster through that automation.',
+      'Raised overall system performance by 20% with better algorithms, modern libraries and new high-performance modules.',
+      'Shipped new backend modules and product features from requirements through to release.',
+      'Refactored 5,000+ lines of legacy code to make critical areas maintainable and safe to change.',
+      'Worked with support and engineering teams to cut incident response time by 30%, on systems running at 99.9% uptime.',
       'Engineer on NGS, the NEC Generative AI Service: NEC’s in-house LLM platform, which NEC reports at 20,000 users.',
+      'Led 20+ knowledge-transfer sessions, spreading system knowledge across the team.',
+      'Work day to day in a Japanese engineering environment, after learning the language from scratch to join it.',
     ],
   },
   {
@@ -31,8 +37,9 @@ export const experience = [
     place: 'Pune, India',
     stack: '',
     points: [
-      'Accepted an offer from a Japanese company and began Japanese classes in April, later passing the NAT-TEST at N3.',
-      'Selected for Google Summer of Code with MariaDB in the same year.',
+      'Accepted an offer from a company in Japan, and began learning Japanese from scratch in April.',
+      'Passed the NAT-TEST at N3 and moved to Tokyo in February 2024.',
+      'Selected as one of MariaDB’s six Google Summer of Code contributors, assigned the ColumnStore fuzzing pipeline.',
     ],
   },
   {
@@ -42,10 +49,61 @@ export const experience = [
     place: 'Pune, India',
     stack: 'Python, TypeScript, Dart, Flutter, Angular, AWS, MongoDB, Docker, Jenkins',
     points: [
-      'Led a 20,000+ line migration from Angular to Flutter.',
+      'Led a 20,000+ line migration from Angular to Flutter with the team lead, improving app performance and reducing critical defects.',
+      'Engineered 20+ custom algorithms that integrated with in-house CLI frameworks and web interfaces, improving accuracy and operational efficiency.',
+      'Raised module throughput by 12% through targeted optimization.',
+      'Drove in-house projects that delivered 15–20% efficiency gains.',
       'Designed the team’s containerised cloud dev environment, raising development speed by about 20%.',
-      'Mentored interns across 10+ legacy projects.',
+      'Delivered 20+ business requirements as an intern, with rigorous unit testing.',
+      'Launched multiple in-house applications with cross-functional teams, staying aligned with stakeholders throughout.',
+      'Mentored interns across 10+ legacy projects, speeding up onboarding and improving code quality.',
     ],
+  },
+];
+
+// The day job, told in the detail the public record and confidentiality allow.
+export const workstreams = [
+  {
+    title: 'Backend engineering on NEC HYDRAstor',
+    summary: 'Engineer on the backend of a scale-out storage grid rated to 350 PB, optimizing core code and raising system performance by 20%.',
+    body: 'HYDRAstor is a grid of storage nodes that backs up enterprise data. It deduplicates inline across the whole grid and erasure-codes data for resilience, so a change in the backend has to stay correct on systems customers rely on to recover. I work inside that backend, finding where it spends its time and rewriting the code that matters. That work raised system performance by about 20%.',
+    stat: '+20%',
+    statLabel: 'system performance',
+  },
+  {
+    title: 'Rebuilt the backend CI/CD testing pipeline',
+    summary: 'Rebuilt the entire backend CI/CD testing pipeline, reaching 90% coverage, cutting manual testing by 40% and speeding deployments by 20%.',
+    body: 'When a storage system’s tests are slow or manual, every release is a risk. I rebuilt the entire backend CI/CD testing pipeline, end to end. It reached 90% test coverage, cut manual testing by 40% and made deployments 20% faster, so the team could ship with more confidence and less ceremony.',
+    stat: '90%',
+    statLabel: 'test coverage',
+  },
+  {
+    title: 'Shipped features into a production platform',
+    summary: 'Shipped new product features end to end, and refactored 5,000+ lines of legacy code to make them safe to change.',
+    body: 'I’ve taken new product features from requirements through to release on a mature enterprise codebase. Much of that work is making old code safe to change first, so I refactored more than 5,000 lines of legacy code for maintainability along the way.',
+    stat: '5,000+',
+    statLabel: 'legacy lines refactored',
+  },
+  {
+    title: 'Keeping enterprise systems healthy',
+    summary: 'Worked with support and engineering to cut incident response time by 30%, on systems running at 99.9% uptime.',
+    body: 'Enterprise systems don’t get to be down. I work with support and engineering teams on production issues, and we cut incident response time by 30% on systems running at 99.9% uptime.',
+    stat: '−30%',
+    statLabel: 'incident response time',
+  },
+  {
+    title: 'Generative AI at NEC',
+    summary: 'Engineer on NGS, the NEC Generative AI Service: NEC’s in-house LLM platform, which NEC reports at 20,000 users.',
+    body: 'NGS, the NEC Generative AI Service, is the in-house LLM platform NEC built for its own employees, which NEC reports at 20,000 users. I engineer on it, which puts me at the point where backend reliability meets production AI.',
+    stat: '20,000',
+    statLabel: 'NGS users, reported by NEC',
+  },
+  {
+    title: 'Raising the team around me',
+    summary: 'Led 20+ knowledge-transfer sessions, spreading system knowledge across the team.',
+    body: 'Large systems live or die on shared understanding. I’ve led more than 20 knowledge-transfer sessions, working in a Japanese engineering environment after learning the language from scratch to join it.',
+    stat: '20+',
+    statLabel: 'knowledge-transfer sessions',
   },
 ];
 
@@ -123,13 +181,18 @@ export const openSource = [
   },
   {
     title: 'TheAlgorithms/C-Plus-Plus',
-    body: 'Six merged pull requests to the open-source C++ algorithms collection.',
+    body: 'Top 50 all-time contributor to this 34,800-star project, adding Graham scan, partition problem and tree traversal algorithms.',
     links: [
       {
-        label: 'Merged PRs',
-        href: 'https://github.com/TheAlgorithms/C-Plus-Plus/pulls?q=is%3Apr+is%3Amerged+author%3ALazeeez',
+        label: 'Contributors',
+        href: 'https://github.com/TheAlgorithms/C-Plus-Plus/graphs/contributors',
       },
     ],
+  },
+  {
+    title: 'HacktoberFest-21',
+    body: 'Created a mentorship initiative for first-time open-source contributors, forked 65 times.',
+    links: [{ label: 'Repository', href: 'https://github.com/Lazeeez/HacktoberFest-21' }],
   },
 ];
 
