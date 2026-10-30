@@ -1,0 +1,57 @@
+---
+// Recall against queries per second, from the SIFT1M table on the dedicated server.
+const data = [
+  { recall: 0.7052, qps: 28541, ef: 10 },
+  { recall: 0.9266, qps: 10520, ef: 40 },
+  { recall: 0.9743, qps: 5912, ef: 80 },
+  { recall: 0.9954, qps: 2651, ef: 200 },
+  { recall: 0.9985, qps: 1432, ef: 400 },
+];
+
+const W = 520;
+const H = 330;
+const pad = { top: 22, right: 62, bottom: 44, left: 60 };
+const x = (recall: number) => pad.left + ((recall - 0.68) / (1 - 0.68)) * (W - pad.left - pad.right);
+const y = (qps: number) =>
+  pad.top + ((Math.log10(40000) - Math.log10(qps)) / (Math.log10(40000) - 3)) * (H - pad.top - pad.bottom);
+
+const line = data.map((d, i) => `${i ? 'L' : 'M'}${x(d.recall).toFixed(1)} ${y(d.qps).toFixed(1)}`).join(' ');
+const area = `${line} L${x(0.9985).toFixed(1)} ${H - pad.bottom} L${x(0.7052).toFixed(1)} ${H - pad.bottom} Z`;
+---
+
+<figure class="viz">
+  <figcaption>Recall against queries per second, SIFT1M, one thread</figcaption>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Queries per second fall from 28,541 at recall 0.71 to 1,432 at recall 0.9985.">
+    <defs>
+      <linearGradient id="epzero-fill" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0" stop-color="#ff5a36" stop-opacity="0.26"></stop>
+        <stop offset="1" stop-color="#ff5a36" stop-opacity="0"></stop>
+      </linearGradient>
+    </defs>
+    {
+      [1000, 10000].map((tick) => (
+        <g>
+          <line x1={pad.left} x2={W - pad.right} y1={y(tick)} y2={y(tick)} class="grid" />
+          <text x={pad.left - 12} y={y(tick) + 4} text-anchor="end" class="tick">{tick.toLocaleString('en-US')}</text>
+        </g>
+      ))
+    }
+    {
+      [0.7, 0.8, 0.9, 1].map((tick) => (
+        <text x={x(tick)} y={H - pad.bottom + 22} text-anchor="middle" class="tick">{tick.toFixed(1)}</text>
+      ))
+    }
+    <text x={W - pad.right} y={H - 6} text-anchor="end" class="axis">recall@10</text>
+    <text x={pad.left} y={pad.top - 8} class="axis">QPS, log</text>
+    <path d={area} fill="url(#epzero-fill)"></path>
+    <path d={line} class="series"></path>
+    {
+      data.map((d) => (
+        <g>
+          <circle cx={x(d.recall)} cy={y(d.qps)} r="4" class="point" />
+          <text x={x(d.recall) + (d.ef === 10 ? 10 : 8)} y={y(d.qps) - 10} class="value">{d.qps.toLocaleString('en-US')}</text>
+        </g>
+      ))
+    }
+  </svg>
+</figure>

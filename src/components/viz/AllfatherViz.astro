@@ -1,0 +1,63 @@
+---
+// Function-level recall@10 at each stage of the cascade, 291 SWE-bench Lite issues.
+const steps = [
+  { label: 'Plain BM25', value: 0.308 },
+  { label: 'Code-aware tokenizer', value: 0.428 },
+  { label: 'Exclude test files', value: 0.519 },
+  { label: 'Hybrid with embeddings', value: 0.642 },
+  { label: 'LambdaMART, 52 features', value: 0.729 },
+  { label: 'Fine-tuned cross-encoder', value: 0.772 },
+];
+---
+
+<figure class="viz">
+  <figcaption>Function recall@10 at each stage, 291 real bugs</figcaption>
+  <ol class="ladder">
+    {
+      steps.map((step, i) => (
+        <li>
+          <span class="name">{step.label}</span>
+          <span class="num">{step.value.toFixed(3)}</span>
+          <span class="track">
+            <span class:list={['fill', { last: i === steps.length - 1 }]} style={`width:${(step.value / 0.85) * 100}%`} />
+          </span>
+        </li>
+      ))
+    }
+  </ol>
+</figure>
+
+<style>
+  .ladder {
+    display: grid;
+    gap: 0.95rem;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.3rem 1rem;
+    align-items: baseline;
+  }
+  .name {
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .num {
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .track {
+    grid-column: 1 / -1;
+    height: 0.5rem;
+    background: var(--ink-3);
+  }
+  .fill {
+    display: block;
+    height: 100%;
+    background: var(--muted);
+  }
+  .fill.last {
+    background: var(--accent);
+  }
+</style>

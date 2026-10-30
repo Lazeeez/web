@@ -1,0 +1,95 @@
+---
+// Each task was re-run live twice and replayed three times. The study reports that all
+// 16 live re-runs differed from the recording and all 24 replays matched it.
+const tasks = ['fizzbuzz', 'palindrome', 'roman', 'anagrams', 'flatten', 'wordcount', 'brackets', 'intervals'];
+---
+
+<figure class="viz">
+  <figcaption>The same agent and task, run live and replayed</figcaption>
+  <div class="grid" role="img" aria-label="Across 8 tasks, 16 of 16 live re-runs differed from the recording and 24 of 24 replays were identical.">
+    <span></span>
+    <span class="head">Live × 2</span>
+    <span class="head">Replay × 3</span>
+    {
+      tasks.map((task) => (
+        <>
+          <span class="task">{task}</span>
+          <span class="cells">
+            <i class="differs" />
+            <i class="differs" />
+          </span>
+          <span class="cells">
+            <i class="same" />
+            <i class="same" />
+            <i class="same" />
+          </span>
+        </>
+      ))
+    }
+  </div>
+  <dl class="key">
+    <div><dt><i class="differs"></i>Differed from the recording</dt><dd>16 / 16</dd></div>
+    <div><dt><i class="same"></i>Identical, model off</dt><dd>24 / 24</dd></div>
+  </dl>
+</figure>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(5.5rem, 1fr) auto auto;
+    gap: 0.45rem clamp(1rem, 3vw, 2rem);
+    align-items: center;
+  }
+  .head {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--faint);
+  }
+  .task {
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+  .cells {
+    display: flex;
+    gap: 0.35rem;
+  }
+  i {
+    display: block;
+    width: clamp(1.1rem, 2.4vw, 1.5rem);
+    height: clamp(1.1rem, 2.4vw, 1.5rem);
+  }
+  .differs {
+    background: repeating-linear-gradient(135deg, var(--faint) 0 2px, transparent 2px 5px);
+    border: 1px solid var(--faint);
+  }
+  .same {
+    background: var(--accent);
+  }
+  .key {
+    display: grid;
+    gap: 0.45rem;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+  .key div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.875rem;
+  }
+  .key dt {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--muted);
+  }
+  .key i {
+    width: 0.8rem;
+    height: 0.8rem;
+  }
+  .key dd {
+    font-family: var(--mono);
+  }
+</style>

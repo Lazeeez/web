@@ -1,0 +1,11 @@
+---
+import EpzeroViz from './EpzeroViz.astro';
+import AllfatherViz from './AllfatherViz.astro';
+import KhonsuViz from './KhonsuViz.astro';
+import MaatViz from './MaatViz.astro';
+
+const views = { epzero: EpzeroViz, allfather: AllfatherViz, khonsu: KhonsuViz, maat: MaatViz };
+const Viz = views[Astro.props.slug as keyof typeof views];
+---
+
+<Viz />

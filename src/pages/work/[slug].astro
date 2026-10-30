@@ -1,0 +1,426 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import ProjectViz from '../../components/viz/ProjectViz.astro';
+import { profile } from '../../data/profile';
+import { projects, type Project } from '../../data/projects';
+
+export function getStaticPaths() {
+  return projects.map((project, index) => ({
+    params: { slug: project.slug },
+    props: { project, next: projects[(index + 1) % projects.length] },
+  }));
+}
+
+interface Props {
+  project: Project;
+  next: Project;
+}
+
+const { project, next } = Astro.props;
+const sceneOf: Record<string, number> = { epzero: 1, allfather: 2, khonsu: 3, maat: 4 };
+const accessSubject = encodeURIComponent(`Source access: ${project.name}`);
+---
+
+<Base title={`${project.name} · ${profile.name}`} description={project.tagline} scene={sceneOf[project.slug]}>
+  <article>
+    <header class="wrap top">
+      <a class="back" href="/#work">All work</a>
+      <p class="eyebrow">{project.kicker}</p>
+      <h1>{project.name}</h1>
+      <p class="tagline">{project.claim} {project.pitch}</p>
+      <div class="actions">
+        <button class="btn btn-primary" type="button" data-open-lab={project.slug}>{project.labCta}</button>
+        <a class="btn" href={project.live.url} target="_blank" rel="noopener">{project.live.label} <Icon name="external" /></a>
+        <a class="btn" href={`mailto:${profile.email}?subject=${accessSubject}`}><Icon name="lock" /> Request source access</a>
+      </div>
+      <ul class="tags">{project.stack.map((item) => <li>{item}</li>)}</ul>
+    </header>
+
+    <div class="wrap solid">
+      <figure class="shot">
+        <img
+          src={`/shots/${project.slug}.webp`}
+          srcset={`/shots/${project.slug}-760.webp 760w, /shots/${project.slug}.webp 1400w`}
+          sizes="(max-width: 1320px) 94vw, 1320px"
+          alt={`The live ${project.name} site`}
+          width="1400"
+          height="875"
+          fetchpriority="high"
+        />
+      </figure>
+
+      <dl class="stats">
+        {
+          [project.headline, ...project.stats].slice(0, 4).map((stat) => (
+            <div>
+              <dt>{stat.value}</dt>
+              <dd>{stat.label}</dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      <section class="block">
+        <h2>The problem</h2>
+        <div class="prose">{project.problem.map((text) => <p>{text}</p>)}</div>
+      </section>
+
+      <section class="block">
+        <h2>{project.flow.title}</h2>
+        <ol class="flow">
+          {
+            project.flow.steps.map((step, index) => (
+              <li>
+                <span class="eyebrow">{String(index + 1).padStart(2, '0')}</span>
+                <h3>{step.title}</h3>
+                <p>{step.body}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
+      <section class="block">
+        <h2>Results</h2>
+        <div class="tables">
+          <div class="chart"><ProjectViz slug={project.slug} /></div>
+          {
+            project.results.map((table) => (
+              <div class="table-block">
+                <h3>{table.title}</h3>
+                <div class="scroll" tabindex="0" role="region" aria-label={table.title}>
+                  <table>
+                    <thead>
+                      <tr>{table.columns.map((column) => <th scope="col">{column}</th>)}</tr>
+                    </thead>
+                    <tbody>
+                      {
+                        table.rows.map((row, index) => (
+                          <tr class:list={{ hot: index === table.highlight }}>
+                            {row.map((cell) => <td>{cell}</td>)}
+                          </tr>
+                        ))
+                      }
+                    </tbody>
+                  </table>
+                </div>
+                {table.note && <p class="note">{table.note}</p>}
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="block">
+        <h2>Key decisions</h2>
+        <ul class="cards">
+          {
+            project.decisions.map((item) => (
+              <li>
+                <h3>{item.title}</h3>
+                <p>{item.body}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="block">
+        <h2>What broke</h2>
+        <ul class="cards">
+          {
+            project.failures.map((item) => (
+              <li>
+                <h3>{item.title}</h3>
+                <p>{item.body}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="block">
+        <h2>What these numbers don’t prove</h2>
+        <ul class="caveats">{project.caveats.map((text) => <li>{text}</li>)}</ul>
+      </section>
+
+      <a class="next" href={`/work/${next.slug}`}>
+        <span class="eyebrow">Next project</span>
+        <span class="next-name">{next.name} <Icon name="arrow" /></span>
+      </a>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .top {
+    padding-block: 6rem 3rem;
+  }
+  .back {
+    display: inline-block;
+    margin-bottom: 2.5rem;
+    padding-block: 0.4rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .back:hover {
+    color: var(--accent);
+  }
+  .top {
+    min-height: calc(100svh - 4rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  h1 {
+    margin-top: 0.75rem;
+    font-size: clamp(3.5rem, 12vw, 10rem);
+    font-weight: 500;
+    line-height: 0.95;
+    letter-spacing: -0.055em;
+  }
+  .tagline {
+    max-width: 36rem;
+    margin-top: 1.5rem;
+    font-size: clamp(1.125rem, 1.8vw, 1.5rem);
+    line-height: 1.4;
+    letter-spacing: -0.015em;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+  .top .tags {
+    margin-top: 1.75rem;
+  }
+  .solid {
+    max-width: none;
+    background: var(--ink);
+    padding-inline: max(var(--gutter), calc((100vw - var(--max)) / 2));
+    padding-top: 3rem;
+  }
+  .shot {
+    border: 1px solid var(--line-strong);
+    background: var(--ink-2);
+    aspect-ratio: 1400 / 875;
+    overflow: hidden;
+  }
+  .shot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    border-block: 1px solid var(--line);
+  }
+  .stats div {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    padding: 1.5rem;
+  }
+  .stats div:first-child {
+    padding-left: 0;
+  }
+  .stats div + div {
+    border-left: 1px solid var(--line);
+  }
+  dt {
+    font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .stats div:first-child dt {
+    color: var(--accent);
+  }
+  dd {
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .block {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr);
+    gap: clamp(1.5rem, 5vw, 5rem);
+    padding-block: clamp(3rem, 7vw, 6rem);
+    border-bottom: 1px solid var(--line);
+  }
+  .block > h2 {
+    font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+    font-weight: 500;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .prose {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 44rem;
+    font-size: 1.125rem;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .prose p:first-child {
+    color: var(--fg);
+  }
+  .flow {
+    display: grid;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  .flow li {
+    display: grid;
+    grid-template-columns: 2.5rem 9.5rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: baseline;
+    padding: 1.1rem 1.25rem;
+    background: var(--ink);
+  }
+  .flow h3 {
+    font-size: 1rem;
+    font-weight: 500;
+  }
+  .flow p {
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+  .tables {
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 4rem);
+    min-width: 0;
+  }
+  .table-block {
+    min-width: 0;
+  }
+  .chart {
+    padding: clamp(1.25rem, 3vw, 2rem);
+    background: var(--ink-2);
+    border: 1px solid var(--line);
+  }
+  .table-block h3 {
+    margin-bottom: 0.9rem;
+    font-size: 1.125rem;
+    font-weight: 500;
+  }
+  .scroll {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  th {
+    padding: 0.7rem 1rem;
+    background: var(--ink-2);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 400;
+    text-align: left;
+    color: var(--faint);
+    white-space: nowrap;
+  }
+  td {
+    padding: 0.65rem 1rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+  }
+  td:first-child {
+    color: var(--fg);
+  }
+  .hot td {
+    background: var(--accent-dim);
+    color: var(--fg);
+  }
+  .note {
+    margin-top: 0.75rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--faint);
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem clamp(1.5rem, 4vw, 3rem);
+  }
+  .cards h3 {
+    margin-bottom: 0.4rem;
+    font-size: 1.0625rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .cards p {
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+  .caveats {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 46rem;
+    color: var(--muted);
+  }
+  .caveats li {
+    padding-left: 1.1rem;
+    border-left: 2px solid var(--accent);
+  }
+  .next {
+    display: grid;
+    gap: 0.5rem;
+    padding-block: clamp(3rem, 7vw, 6rem);
+  }
+  .next-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: clamp(2.5rem, 8vw, 6.5rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    transition: color 0.18s ease;
+  }
+  .next:hover .next-name {
+    color: var(--accent);
+  }
+  @media (max-width: 900px) {
+    .block {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .stats div:nth-child(3) {
+      padding-left: 0;
+      border-left: 0;
+    }
+    .stats div:nth-child(n + 3) {
+      border-top: 1px solid var(--line);
+    }
+  }
+  @media (max-width: 640px) {
+    .cards {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .flow li {
+      grid-template-columns: 2rem minmax(0, 1fr);
+      gap: 0.2rem 0.75rem;
+    }
+    .flow p {
+      grid-column: 2;
+    }
+  }
+</style>

@@ -1,0 +1,124 @@
+---
+import { profile } from '../data/profile';
+---
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="/">
+      <span class="seal" aria-hidden="true">LM</span>
+      <span class="brand-name">{profile.name}</span>
+    </a>
+    <nav aria-label="Primary">
+      <button class="find" type="button" data-open-search aria-label="Search this site">
+        <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5"></circle><path d="m10.5 10.5 3.5 3.5"></path></svg>
+        <span>Search</span><kbd>/</kbd>
+      </button>
+      <a href="/#work">Work</a>
+      <a class="optional" href="/#experience">Experience</a>
+      <a class="optional" href="/#skills">Skills</a>
+      <a href="/#contact">Contact</a>
+      <a class="resume" href={profile.resume} target="_blank" rel="noopener">Résumé</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    background: linear-gradient(rgb(8 9 11 / 0.92), rgb(8 9 11 / 0));
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: 4rem;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-weight: 500;
+    font-size: 0.9375rem;
+  }
+  .seal {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    background: var(--accent);
+    color: #120502;
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.9rem, 2.2vw, 2rem);
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    transition: color 0.15s ease;
+  }
+  nav a:hover {
+    color: var(--fg);
+  }
+  .find {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.25rem;
+    padding: 0 0.6rem;
+    border: 1px solid var(--line-strong);
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+  .find:hover {
+    color: var(--fg);
+    border-color: var(--fg);
+  }
+  .find kbd {
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    color: var(--faint);
+  }
+  .resume {
+    color: var(--fg);
+    border-bottom: 0;
+  }
+  .resume::after {
+    content: '';
+    width: 0.375rem;
+    height: 0.375rem;
+    margin-left: 0.45rem;
+    background: var(--accent);
+  }
+  @media (max-width: 760px) {
+    nav a.optional,
+    .find span,
+    .find kbd {
+      display: none;
+    }
+  }
+  @media (max-width: 420px) {
+    .brand-name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+</style>

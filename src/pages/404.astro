@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page not found · Lajat Manekar">
+  <section class="wrap missing">
+    <p class="eyebrow">404</p>
+    <h1 class="section-title">This page isn’t in the <em>index.</em></h1>
+    <a class="btn" href="/">Back to the home page</a>
+  </section>
+</Base>
+
+<style>
+  .missing {
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+    align-content: center;
+    min-height: 70vh;
+  }
+</style>
