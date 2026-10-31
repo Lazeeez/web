@@ -766,13 +766,14 @@ h2 {
     grid-template-columns: minmax(0, 1fr);
     height: auto;
   }
+  /* Fixed heights, so nothing jumps when the kernel loads or the selected call changes. */
   .calls {
-    max-height: 11rem;
+    height: 11rem;
     border-right: 0;
     border-bottom: 1px solid var(--line);
   }
   .pane {
-    max-height: 22rem;
+    height: 22rem;
   }
   .facts.inline {
     grid-template-columns: minmax(0, 1fr);
@@ -783,6 +784,9 @@ h2 {
   }
 }
 @media (max-width: 560px) {
+  .debugger .story {
+    min-height: 7.25rem;
+  }
   .specs {
     grid-template-columns: minmax(0, 1fr);
   }

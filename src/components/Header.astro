@@ -137,6 +137,7 @@ import { projects } from '../data/projects';
   }
   .tool {
     display: inline-flex;
+    flex: none;
     align-items: center;
     min-height: 2rem;
     padding: 0 0.5rem;
@@ -182,6 +183,15 @@ import { projects } from '../data/projects';
     }
     .dropdown {
       left: -6.5rem;
+    }
+  }
+  /* The smallest phones can't fit every link, and About is the first thing on the home page. */
+  @media (max-width: 350px) {
+    nav > a[href='/#about'] {
+      display: none;
+    }
+    .dropdown {
+      left: -3.5rem;
     }
   }
 </style>

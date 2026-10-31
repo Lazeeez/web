@@ -409,6 +409,10 @@ const jsonLd = {
     padding-block: clamp(3rem, 6vw, 5rem);
     border-top: 1px solid var(--line);
   }
+  /* The timeline needs the width, so its heading sits above it. */
+  #experience {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .band > h2 {
     font-size: clamp(2.25rem, 3.8vw, 3.25rem);
     line-height: 1;
@@ -560,13 +564,10 @@ const jsonLd = {
     padding-left: 1rem;
   }
   .timeline ul li::before {
-    content: '';
+    content: '–';
     position: absolute;
-    top: 0.7em;
     left: 0;
-    width: 0.4rem;
-    height: 1px;
-    background: var(--accent);
+    color: var(--accent);
   }
   .skills {
     display: grid;

@@ -6,6 +6,9 @@ interface Props {
 }
 
 const { table } = Astro.props;
+
+// Keeps a value and its unit, or the two ends of a range, on one line.
+const cellText = (cell: string) => cell.replace(/(\d) (µs|ms|ns|s|KiB|MiB|MB)/g, '$1 $2').replace(/(\d)–(\d)/g, '$1⁠–⁠$2');
 ---
 
 <div class="table-block">
@@ -19,7 +22,7 @@ const { table } = Astro.props;
         {
           table.rows.map((row, index) => (
             <tr class:list={{ hot: index === table.highlight }}>
-              {row.map((cell) => <td>{cell}</td>)}
+              {row.map((cell) => <td>{cellText(cell)}</td>)}
             </tr>
           ))
         }
@@ -58,6 +61,7 @@ const { table } = Astro.props;
     white-space: nowrap;
   }
   th :global(button) {
+    min-height: 1.5rem;
     padding: 0;
     border: 0;
     background: none;

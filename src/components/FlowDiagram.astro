@@ -27,6 +27,7 @@ const payload = JSON.stringify({
     {flow.scenarios.map((scenario, index) => <button class="chip" type="button" data-scenario={index} aria-pressed={String(index === 0)}>{scenario.name}</button>)}
   </div>
   <div class="fd-main">
+    <p class="fd-hint">Swipe to see the whole diagram</p>
     <div class="fd-stage" data-stage>
       <svg viewBox={`0 ${top} ${FRAME.width} ${FRAME.height}`} role="group" aria-label="Architecture diagram">
         {
@@ -127,6 +128,9 @@ const payload = JSON.stringify({
   .fd-stage {
     aspect-ratio: 880 / 430;
     background: var(--paper-2);
+  }
+  .fd-hint {
+    display: none;
   }
   .flow svg {
     display: block;
@@ -299,6 +303,14 @@ const payload = JSON.stringify({
     }
   }
   @media (max-width: 720px) {
+    .fd-hint {
+      display: block;
+      padding: 0.4rem 0.75rem;
+      border-bottom: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 0.6875rem;
+      color: var(--muted);
+    }
     .fd-stage {
       aspect-ratio: auto;
       height: 352px;
