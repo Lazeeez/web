@@ -23,7 +23,7 @@ export const experience = [
       'Rebuilt the entire backend CI/CD testing pipeline from scratch on 10+ concurrent servers, reaching 90% test coverage.',
       'Cut manual testing by 40% and made deployments 20% faster through that automation.',
       'Raised overall system performance by 20% with better algorithms, modern libraries and new high-performance modules.',
-      'Fixed a production backend issue for major clients by shipping a rolling update during peak hours.',
+      'Resolved 100+ bugs and shipped module updates as patches on a mature enterprise codebase.',
       'Shipped new backend modules and product features from requirements through to release.',
       'Refactored 5,000+ lines of legacy code to make critical areas maintainable and safe to change.',
       'Worked with support and engineering teams to cut incident response time by 30%, on systems running at 99.9% uptime.',

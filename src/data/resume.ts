@@ -14,7 +14,7 @@ export const resume = {
     { text: 'LinkedIn', href: 'https://www.linkedin.com/in/lajat-manekar-50137317a/' },
   ],
   summary:
-    'Software engineer with about four years of experience across enterprise storage, generative AI platforms and high-performance retrieval. At NEC, works on HYDRAstor, a backup platform rated to 350 PB, and NGS, a generative AI platform for 20,000 users. Solo-built a vector database that beats Meta’s FAISS, and is pursuing an MS in Computer Science (AI) at Georgia Tech.',
+    'Software engineer with about four years of experience across enterprise storage, generative AI platforms and high-performance retrieval. Work on NEC HYDRAstor, a backup platform rated to 350 PB, and NGS, a generative AI platform for 20,000 users. Independently built a vector database that outperforms Meta’s FAISS. Pursuing an MS in Computer Science (AI) at Georgia Tech.',
   experience: [
     {
       role: 'Backend Engineer',
@@ -27,7 +27,7 @@ export const resume = {
           points: [
             'Rebuilt CI/CD testing from scratch on 10+ concurrent servers: **90% coverage**, 40% less manual testing, 20% faster deploys.',
             'Improved performance by 20% on a backup platform rated to 350 PB by reducing lock contention in critical backend paths.',
-            'Fixed a production backend issue for major clients by shipping a rolling update during peak hours.',
+            'Resolved 100+ bugs and shipped module updates as patches on a mature enterprise codebase.',
             'Cut incident response time by 30% with support and engineering teams, maintaining 99.9% uptime.',
             'Shipped product features from requirements through release, refactoring 5,000+ lines of legacy code along the way.',
           ],
@@ -65,7 +65,7 @@ export const resume = {
       groups: [
         {
           points: [
-            'Made peak-period logins about **10x faster** by co-leading optimization of the Central Authentication Service.',
+            'Co-led Central Authentication Service optimization, accelerating peak-period logins by about **10x**.',
             'Designed a multi-provider SMS routing service that held about 99% availability during provider outages.',
             'Co-led performance optimization of a high-volume shipment application across its APIs and database.',
             'Built a cloud automation and change management platform, centralizing operations across Kubernetes clusters.',
@@ -84,7 +84,7 @@ export const resume = {
       points: [
         'Beat **Meta’s FAISS by 12%** and hnswlib by 8% in QPS at 0.95 recall with SIMD kernels and acquire/release lock-free reads.',
         'Reached 109,186 QPS on 24 threads, and 175 µs p50 latency at 0.974 recall on a single thread.',
-        'Lost zero writes when killing the primary under traffic, with a crash-safe WAL, replication and linearizable strong reads.',
+        'Achieved zero lost writes during primary failover under traffic, with a crash-safe WAL and linearizable strong reads.',
       ],
     },
     {
