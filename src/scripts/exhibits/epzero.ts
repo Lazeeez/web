@@ -157,7 +157,7 @@ export async function mount(root: HTMLElement) {
   wall.addEventListener('click', (event) => {
     const tile = (event.target as HTMLElement).closest<HTMLButtonElement>('button');
     if (!tile?.dataset.id) return;
-    run({ id: Number(tile.dataset.id), label: 'Nearest neighbours of the photo you clicked' });
+    run({ id: Number(tile.dataset.id), label: 'Nearest neighbors of the photo you clicked' });
   });
 
   Object.keys(config.queries).forEach((text) => {

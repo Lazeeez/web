@@ -7,21 +7,23 @@ export const profile = {
   linkedin: 'https://www.linkedin.com/in/lajat-manekar-50137317a/',
   resume: '/resume',
   description:
-    'Backend and AI engineer in Tokyo. Backend of NEC HYDRAstor, plus a vector database, a learned code search engine, a time-travel debugger for AI agents and a payment core.',
+    'Lajat Manekar is a backend and AI engineer in Tokyo, working on NEC HYDRAstor and NGS. Solo builder of a vector database, AI code search and a payment platform.',
 };
 
 export const experience = [
   {
     period: 'Feb 2024 – Present',
     title: 'Backend Engineer',
-    org: 'Human Resocia · NEC HYDRAstor and NGS',
+    org: 'Human Resocia, assigned to NEC · HYDRAstor and NGS',
     place: 'Tokyo, Japan',
     stack: '',
     points: [
       'Engineer the backend of NEC HYDRAstor, a scale-out storage grid rated to 350 PB and 5 PB/hr, where every change has to stay correct on systems customers rely on to recover.',
-      'Rebuilt the entire backend CI/CD testing pipeline end to end, reaching 90% test coverage.',
+      'Received the NEC Value Engineering (VE) President’s Award.',
+      'Rebuilt the entire backend CI/CD testing pipeline from scratch on 10+ concurrent servers, reaching 90% test coverage.',
       'Cut manual testing by 40% and made deployments 20% faster through that automation.',
       'Raised overall system performance by 20% with better algorithms, modern libraries and new high-performance modules.',
+      'Fixed a production backend issue for major clients by shipping a rolling update during peak hours.',
       'Shipped new backend modules and product features from requirements through to release.',
       'Refactored 5,000+ lines of legacy code to make critical areas maintainable and safe to change.',
       'Worked with support and engineering teams to cut incident response time by 30%, on systems running at 99.9% uptime.',
@@ -47,16 +49,18 @@ export const experience = [
     title: 'Intern, then Associate Software Engineer',
     org: 'ElasticRun',
     place: 'Pune, India',
-    stack: 'Python, TypeScript, Dart, Flutter, Angular, AWS, MongoDB, Docker, Jenkins',
+    stack: 'Angular, MySQL, MariaDB, TiDB, Kettle, Electron, Kubernetes',
     points: [
-      'Led a 20,000+ line migration from Angular to Flutter with the team lead, improving app performance and reducing critical defects.',
-      'Engineered 20+ custom algorithms that integrated with in-house CLI frameworks and web interfaces, improving accuracy and operational efficiency.',
-      'Raised module throughput by 12% through targeted optimization.',
-      'Drove in-house projects that delivered 15–20% efficiency gains.',
-      'Designed the team’s containerised cloud dev environment, raising development speed by about 20%.',
-      'Delivered 20+ business requirements as an intern, with rigorous unit testing.',
-      'Launched multiple in-house applications with cross-functional teams, staying aligned with stakeholders throughout.',
-      'Mentored interns across 10+ legacy projects, speeding up onboarding and improving code quality.',
+      'Co-led the optimization of the Central Authentication Service, achieving approximately 10x faster peak-period logins.',
+      'Designed a multi-provider SMS routing service, achieving approximately 99% availability during outages.',
+      'Co-led performance optimization for a high-volume shipment application, enhancing API and database efficiency.',
+      'Developed a cloud automation and change management platform, centralizing operations across Kubernetes clusters.',
+      'Developed a MySQL compatibility layer for a MariaDB framework, facilitating TiDB migration readiness.',
+      'Owned the evolution of the core application framework, translating requirements into reusable platform capabilities.',
+      'Engineered backend and Kettle ETL workflows for efficient bank statement tracking and balance requests.',
+      'Strengthened an inherited Electron-based application, enhancing security and compliance across multiple operating systems.',
+      'Developed a comprehensive Angular application, focusing on reusable core modules and real-time backend integration.',
+      'Streamlined travel and expense workflows for internal operations, enhancing employee request and reimbursement processes.',
     ],
   },
 ];
@@ -73,7 +77,7 @@ export const workstreams = [
   {
     title: 'Rebuilt the backend CI/CD testing pipeline',
     summary: 'Rebuilt the entire backend CI/CD testing pipeline, reaching 90% coverage, cutting manual testing by 40% and speeding deployments by 20%.',
-    body: 'When a storage system’s tests are slow or manual, every release is a risk. I rebuilt the entire backend CI/CD testing pipeline, end to end. It reached 90% test coverage, cut manual testing by 40% and made deployments 20% faster, so the team could ship with more confidence and less ceremony.',
+    body: 'When a storage system’s tests are slow or manual, every release is a risk. I rebuilt the entire backend CI/CD testing pipeline from scratch, on 10+ concurrent servers. It reached 90% test coverage, cut manual testing by 40% and made deployments 20% faster, so the team could ship with more confidence and less ceremony.',
     stat: '90%',
     statLabel: 'test coverage',
   },
@@ -109,13 +113,13 @@ export const workstreams = [
 
 export const education = [
   {
-    period: 'Jan 2026 – Present',
+    period: 'Expected Fall 2027',
     title: 'MS in Computer Science, Artificial Intelligence',
     org: 'Georgia Institute of Technology',
   },
   {
     period: '2018 – 2022',
-    title: 'B.Tech',
+    title: 'B.Tech in Computer Science',
     org: 'Vishwakarma Institute of Technology, Pune',
   },
 ];
@@ -158,7 +162,7 @@ export const skills = [
 export const principles = [
   {
     title: 'If it isn’t measured, it didn’t happen',
-    body: 'Every Allfather improvement ships with a paired significance test. Every Epzero optimisation had to win an interleaved A/B test or be deleted.',
+    body: 'Every Allfather improvement ships with a paired significance test. Every Epzero optimization had to win an interleaved A/B test or be deleted.',
   },
   {
     title: 'Kill your darlings in public',
@@ -188,11 +192,6 @@ export const openSource = [
         href: 'https://github.com/TheAlgorithms/C-Plus-Plus/graphs/contributors',
       },
     ],
-  },
-  {
-    title: 'HacktoberFest-21',
-    body: 'Created a mentorship initiative for first-time open-source contributors, forked 65 times.',
-    links: [{ label: 'Repository', href: 'https://github.com/Lazeeez/HacktoberFest-21' }],
   },
 ];
 

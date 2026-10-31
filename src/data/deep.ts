@@ -72,11 +72,11 @@ export const deep: Record<string, Deep> = {
     rejectedTitle: 'Measured and removed',
     rejectedIntro: 'A change stayed only if an interleaved A/B test showed a gain beyond the 3% noise floor. These sounded right and didn’t.',
     rejected: [
-      { idea: 'BFS graph reordering', result: '0%', why: 'Records are 704 bytes, so neighbours never share a cache line, and a query’s nodes don’t fit in L3 in any order.' },
+      { idea: 'BFS graph reordering', result: '0%', why: 'Records are 704 bytes, so neighbors never share a cache line, and a query’s nodes don’t fit in L3 in any order.' },
       { idea: 'Exact early abandoning', result: '−10%', why: 'The horizontal sum at each checkpoint breaks the FMA pipeline, and the prefetcher already fetched what it would skip.' },
       { idea: 'LTO and PGO', result: '±2%', why: 'Better branch layout doesn’t shorten DRAM latency.' },
       { idea: 'Walking 4–8 queries side by side', result: '0 to −39%', why: 'Prefetching already kept the miss buffers full, and the working sets evicted each other.' },
-      { idea: 'RaBitQ neighbour codes', result: 'Skips 60%, ~1.0× speed', why: 'A 1-bit estimate costs about what it saves once an exact distance is ~30 instructions.' },
+      { idea: 'RaBitQ neighbor codes', result: 'Skips 60%, ~1.0× speed', why: 'A 1-bit estimate costs about what it saves once an exact distance is ~30 instructions.' },
     ],
     broke: [
       { title: 'A retried write applied twice', body: 'When a write timed out, the router sent it again. But a timeout doesn’t mean failure: on a lossy link the primary had often applied it and only the reply was lost. A key went 4 → 2 → 4 with nobody writing 4 twice. The router now retries only writes it knows weren’t applied, and returns anything else as outcome unknown.' },
@@ -155,7 +155,7 @@ export const deep: Record<string, Deep> = {
       { idea: 'Hyperparameter tuning', result: 'Within noise', why: 'Every LightGBM variant matched the defaults.' },
     ],
     broke: [
-      { title: 'A corrupted embedding store', body: 'After an unrelated change, the hybrid baseline fell from 0.571 to 0.103, which couldn’t be a modelling effect. A batch containing the same key twice advanced the row counter by one but wrote two rows, so later batches overwrote other keys. I caught it because every rebuild prints the baseline beside the new model. I repaired the store from the first bad row, added a regression test, and superseded the affected results.' },
+      { title: 'A corrupted embedding store', body: 'After an unrelated change, the hybrid baseline fell from 0.571 to 0.103, which couldn’t be a modeling effect. A batch containing the same key twice advanced the row counter by one but wrote two rows, so later batches overwrote other keys. I caught it because every rebuild prints the baseline beside the new model. I repaired the store from the first bad row, added a regression test, and superseded the affected results.' },
       { title: 'A leak-prone benchmark, by default', body: 'Searching at HEAD leaks the fix, and git-history features can leak too. Retrieval at the wrong commit is treated as a bug, history uses strict ancestors only, and both boundaries have tests.' },
       { title: 'Rust tests polluting results', body: 'Rust keeps tests in the same file as code, so excluding test files wasn’t enough. Modules named tests, or marked cfg(test), are now skipped by the parser.' },
       { title: 'A failed large-repository search', body: 'The site broke on big repositories once GitHub’s API limit was hit. The audit caught it, and the loader now reads the commit and file list from the archive, with no API call.' },

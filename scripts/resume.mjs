@@ -33,12 +33,21 @@ if (pages !== 1) {
 const text = await page.evaluate(() => {
   const lines = [];
   for (const node of document.querySelectorAll('[data-resume] h1, [data-resume] h2, [data-resume] p, [data-resume] li')) {
-    const value = node.textContent.trim();
+    // Labelled links lose their address in plain text, so it's written out here.
+    const value = node.matches('.contact')
+      ? [...node.childNodes].map((part) => (part.nodeName === 'A' && !/[.@]/.test(part.textContent) ? part.href : part.textContent)).join('').trim()
+      : node.textContent.trim();
     if (node.tagName === 'H2') lines.push('', value.toUpperCase());
     else lines.push(node.tagName === 'LI' ? `- ${value}` : value);
   }
   return `${lines.join('\n')}\n`;
 });
+
+const unconfirmed = fs.readFileSync('src/data/resume.ts', 'utf8').match(/\{\{/g)?.length ?? 0;
+if (unconfirmed) {
+  console.error(`The resume has ${unconfirmed} sample values. Replace them in src/data/resume.ts before releasing.`);
+  process.exitCode = 1;
+}
 
 for (const folder of ['public', 'dist']) {
   fs.writeFileSync(path.join(folder, 'Lajat_Manekar_Resume.pdf'), pdf);

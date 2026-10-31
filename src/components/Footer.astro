@@ -9,13 +9,17 @@ import { profile } from '../data/profile';
       <a href="/#about">About</a>
       <a href="/#work">Projects</a>
       <a href="/#experience">Experience</a>
+      <a href="/#contact">Contact</a>
       <a href={profile.resume}>Résumé</a>
       <a href={profile.linkedin} target="_blank" rel="noopener">LinkedIn</a>
       <a href={profile.github} target="_blank" rel="noopener">GitHub</a>
       <a href="/colophon">Colophon</a>
     </nav>
   </div>
-  <p class="wrap vitals" id="vitals"></p>
+  <div class="wrap base">
+    <p>© {new Date().getFullYear()} {profile.name}</p>
+    <p class="vitals" id="vitals"></p>
+  </div>
 </footer>
 
 <style>
@@ -57,11 +61,17 @@ import { profile } from '../data/profile';
   nav a:hover {
     color: var(--accent);
   }
-  .vitals {
-    min-height: 1.4em;
+  .base {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 2rem;
     margin-top: 1rem;
     font-family: var(--mono);
     font-size: 0.75rem;
     color: var(--muted);
+  }
+  .vitals {
+    min-height: 1.4em;
   }
 </style>

@@ -114,7 +114,7 @@ export const projects: Project[] = [
     decisions: [
       {
         title: 'Search is a memory problem',
-        body: 'Profiling showed that search is bound by memory latency, so the work targeted the memory system: 2 MiB huge pages, each vector stored beside its neighbour list, and prefetching so that up to 32 cache misses overlap instead of running in sequence.',
+        body: 'Profiling showed that search is bound by memory latency, so the work targeted the memory system: 2 MiB huge pages, each vector stored beside its neighbor list, and prefetching so that up to 32 cache misses overlap instead of running in sequence.',
       },
       {
         title: 'An epoch-tagged visited set',
@@ -122,7 +122,7 @@ export const projects: Project[] = [
       },
       {
         title: 'Lock-free reads, per-node writes',
-        body: 'Neighbour slots are atomics with release stores and acquire loads, so a reader that sees a node id also sees its vector. A thread never holds two node locks, which rules out lock-order deadlocks.',
+        body: 'Neighbor slots are atomics with release stores and acquire loads, so a reader that sees a node id also sees its vector. A thread never holds two node locks, which rules out lock-order deadlocks.',
       },
       {
         title: 'Filtering picks its own strategy',
@@ -130,7 +130,7 @@ export const projects: Project[] = [
       },
       {
         title: 'Rejected after measurement',
-        body: 'Graph reordering, early abandoning, LTO/PGO and in-memory RaBitQ were each measured, didn’t help, and were removed. Every optimisation had to win an interleaved A/B test on SIFT1M.',
+        body: 'Graph reordering, early abandoning, LTO/PGO and in-memory RaBitQ were each measured, didn’t help, and were removed. Every optimization had to win an interleaved A/B test on SIFT1M.',
       },
     ],
     failures: [
@@ -243,7 +243,7 @@ export const projects: Project[] = [
       },
       {
         title: 'Exact search over HNSW',
-        body: 'Each snapshot answers one query, so HNSW would need about 10,000 queries on one commit to repay its build. Exact search is faster here and lossless, so the optimisation went into indexing and encoding instead.',
+        body: 'Each snapshot answers one query, so HNSW would need about 10,000 queries on one commit to repay its build. Exact search is faster here and lossless, so the optimization went into indexing and encoding instead.',
       },
       {
         title: 'Call-graph expansion stays opt-in',
@@ -251,7 +251,7 @@ export const projects: Project[] = [
       },
       {
         title: 'Content addressing',
-        body: 'Work is memoised by blob id, cutting parsing 7×. Embedding is keyed by content hash: 6.67M unit slots became 185k distinct texts, about 15 minutes of GPU instead of about 9 hours.',
+        body: 'Work is memoized by blob id, cutting parsing 7×. Embedding is keyed by content hash: 6.67M unit slots became 185k distinct texts, about 15 minutes of GPU instead of about 9 hours.',
       },
       {
         title: 'Skip the 50 MB download',
@@ -391,7 +391,7 @@ export const projects: Project[] = [
     ],
     caveats: [
       'Engine timings are from one reference laptop, and the benchmarks page re-runs them on the visitor’s device.',
-      'The study used one local model on 8 tasks, so it demonstrates the behaviour without estimating it across all agents.',
+      'The study used one local model on 8 tasks, so it demonstrates the behavior without estimating it across all agents.',
       'The CLI runs on Linux, or Windows via WSL. macOS is on the roadmap.',
     ],
   },
@@ -432,7 +432,7 @@ export const projects: Project[] = [
     results: [
       {
         title: 'All 13 runs',
-        note: 'One i5 laptop in Docker Compose, one instance of each service. PASS means every intent has one outcome, every wallet adds up, the ledger balances and settlement agrees. Failed requests measure availability, which these runs don’t optimise.',
+        note: 'One i5 laptop in Docker Compose, one instance of each service. PASS means every intent has one outcome, every wallet adds up, the ledger balances and settlement agrees. Failed requests measure availability, which these runs don’t optimize.',
         columns: ['Run', 'Rate', 'Failed', 'p50 / p99 ms', 'Verified'],
         rows: [
           ['Steady', '149.9/s', '0%', '44 / 63', 'Pass'],

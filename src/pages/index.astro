@@ -6,20 +6,36 @@ import { projects } from '../data/projects';
 import { flows } from '../data/flows';
 import { earlierWork, education, experience, openSource, principles, profile, skills, workstreams } from '../data/profile';
 
-const jsonLd = {
-  '@context': 'https://schema.org',
+const site = Astro.site!.href;
+const person = {
   '@type': 'Person',
+  '@id': `${site}#person`,
   name: profile.name,
   jobTitle: profile.role,
-  url: Astro.site?.href,
+  description: profile.description,
+  url: site,
+  image: new URL('/og.png', site).href,
   email: `mailto:${profile.email}`,
   sameAs: [profile.github, profile.linkedin],
   address: { '@type': 'PostalAddress', addressLocality: 'Tokyo', addressCountry: 'JP' },
-  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Vishwakarma Institute of Technology' },
+  worksFor: { '@type': 'Organization', name: 'Human Resocia' },
+  alumniOf: [
+    { '@type': 'CollegeOrUniversity', name: 'Vishwakarma Institute of Technology' },
+    { '@type': 'CollegeOrUniversity', name: 'Georgia Institute of Technology' },
+  ],
+  knowsLanguage: ['English', 'Japanese'],
+  knowsAbout: ['Backend engineering', 'Distributed systems', 'Vector databases', 'Information retrieval', 'Generative AI', 'C++', 'Payment systems'],
+};
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', '@id': `${site}#website`, url: site, name: profile.name, author: { '@id': `${site}#person` } },
+    { '@type': 'ProfilePage', url: site, name: `${profile.name}, ${profile.role}`, mainEntity: person },
+  ],
 };
 ---
 
-<Base title={`${profile.name} · Backend and AI engineer`} jsonLd={jsonLd}>
+<Base title={`${profile.name} · Backend and AI Engineer in Tokyo`} jsonLd={jsonLd}>
   <section class="hello wrap">
     <p class="place rise">Backend and AI engineer · Tokyo</p>
     <h1><span class="mask"><span class="rise">Lajat</span></span> <span class="mask"><span class="rise" style="--at: 90ms">Manekar</span></span></h1>
@@ -31,7 +47,7 @@ const jsonLd = {
       <div><dt>Now</dt><dd>Backend engineer, NEC HYDRAstor and NGS</dd></div>
       <div><dt>Studying</dt><dd>MS Computer Science, Georgia Tech</dd></div>
       <div><dt>Based in</dt><dd>Tokyo, Japanese at N3</dd></div>
-      <div><dt>Looking for</dt><dd>AI and backend roles</dd></div>
+      <div><dt>Looking for</dt><dd>AI and backend roles in Tokyo</dd></div>
     </dl>
     <p class="cta rise" style="--at: 380ms">
       <a class="btn btn-primary" href="#work">See my projects <Icon name="arrow" /></a>
@@ -45,14 +61,14 @@ const jsonLd = {
     <div class="text">
       <p>
         I grew up in Nagpur and studied computer science at Vishwakarma Institute of Technology in Pune, where I spent a lot of my time on competitive programming and
-        open source. I started my career at ElasticRun, migrating an in-house product from Angular to Flutter and designing the team’s cloud development environment.
+        open source. I started my career at ElasticRun, co-leading the work that made Central Authentication Service logins about 10x faster at peak and designing a multi-provider SMS routing service.
       </p>
       <p>
         In 2023 MariaDB selected me as a Google Summer of Code contributor for its ColumnStore engine. The same year I took an offer from a company in Japan, and I
         began learning Japanese from scratch so I could take it. I moved to Tokyo in February 2024, and I’ve been working here ever since.
       </p>
       <p>
-        In January 2026 I began a Master’s in Computer Science at Georgia Tech, specialising in artificial intelligence. I’m drawn to the layer where systems meet
+        In January 2026 I began a Master’s in Computer Science at Georgia Tech, specializing in artificial intelligence. I’m drawn to the layer where systems meet
         machine learning: storage engines, retrieval, and the infrastructure that makes AI dependable.
       </p>
     </div>
@@ -175,7 +191,7 @@ const jsonLd = {
   </section>
 
   <section class="band wrap" id="also">
-    <h2>Also</h2>
+    <h2>Open source and earlier work</h2>
     <ul class="also">
       {
         openSource.map((item) => (
@@ -198,7 +214,7 @@ const jsonLd = {
 
   <section class="close wrap" id="contact">
     <h2>Let’s talk.</h2>
-    <p class="open">Open to AI and backend engineering roles.</p>
+    <p class="open">Open to AI and backend engineering roles in Tokyo.</p>
     <a class="email" href={`mailto:${profile.email}`}>{profile.email}</a>
     <p class="links">
       <button class="text-link copy" type="button" data-copy={profile.email}>Copy email</button>

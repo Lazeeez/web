@@ -1,6 +1,20 @@
 // Each exhibit loads only as it nears the viewport, so the first paint carries none of its code.
 export {};
 
+// A saved light theme is applied before paint, and the browser's own bar follows it here.
+if (document.documentElement.dataset.theme === 'light') {
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#f3efe6');
+}
+
+// Macs use Command for the palette shortcut, so show that.
+if (/Mac|iPhone|iPad/.test(navigator.userAgent)) {
+  document.querySelectorAll('kbd').forEach((key) => {
+    if (key.textContent !== 'Ctrl K') return;
+    key.textContent = '⌘ K';
+    key.closest('button')?.setAttribute('aria-label', '⌘ K, open the command palette');
+  });
+}
+
 const loaders: Record<string, () => Promise<{ mount: (root: HTMLElement) => Promise<void> }>> = {
   epzero: () => import('./exhibits/epzero'),
   allfather: () => import('./exhibits/allfather'),
@@ -178,8 +192,14 @@ document.querySelectorAll<HTMLElement>('[data-menu]').forEach((menu) => {
 document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
   const label = button.textContent;
   button.addEventListener('click', async () => {
-    await navigator.clipboard.writeText(button.dataset.copy!);
-    button.textContent = 'Copied';
+    try {
+      await navigator.clipboard.writeText(button.dataset.copy!);
+      button.textContent = 'Copied';
+    } catch {
+      // A browser can refuse the clipboard, so open a new email instead.
+      location.href = `mailto:${button.dataset.copy}`;
+      return;
+    }
     setTimeout(() => (button.textContent = label), 1600);
   });
 });

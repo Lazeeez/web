@@ -50,13 +50,13 @@ export const stories: Record<string, Story> = {
         title: 'Search turned out to be a memory problem',
         paragraphs: [
           'On paper, the hot loop is arithmetic: a 128-dimensional distance is a handful of SIMD instructions. The first profile told a different story. Dividing kernel time by distances computed gave about 63 nanoseconds per distance, when the arithmetic takes a few. The rest was waiting on DRAM. A query touches about 1,500 nodes scattered across a 765 MB graph, and almost every one is a cache miss.',
-          'Once I saw search as a chain of dependent memory accesses, the useful work changed. Batched prefetching filters a node’s neighbours first, then issues prefetches for all of them, so up to 32 misses overlap instead of running in sequence: +15%. Huge pages shrink 190,000 pages to about 380 and remove most page-table walks: +13% throughput and −16% p99. Eight-bit quantization shrinks a node’s record from 704 to 320 bytes: +48% at identical recall.',
+          'Once I saw search as a chain of dependent memory accesses, the useful work changed. Batched prefetching filters a node’s neighbors first, then issues prefetches for all of them, so up to 32 misses overlap instead of running in sequence: +15%. Huge pages shrink 190,000 pages to about 380 and remove most page-table walks: +13% throughput and −16% p99. Eight-bit quantization shrinks a node’s record from 704 to 320 bytes: +48% at identical recall.',
         ],
       },
       {
         title: 'Reads never wait for writes',
         paragraphs: [
-          'Neighbour lists are atomics written with release stores and read with acquire loads, so a reader that sees a node id also sees that node’s vector. Writers are serialized per node, and a thread never holds two node locks, which makes lock-order deadlocks impossible. ThreadSanitizer checks this with 8 writers and a concurrent reader. The result: 4,049 writes a second cost readers 9% of their throughput.',
+          'Neighbor lists are atomics written with release stores and read with acquire loads, so a reader that sees a node id also sees that node’s vector. Writers are serialized per node, and a thread never holds two node locks, which makes lock-order deadlocks impossible. ThreadSanitizer checks this with 8 writers and a concurrent reader. The result: 4,049 writes a second cost readers 9% of their throughput.',
         ],
       },
       {
@@ -138,7 +138,7 @@ export const stories: Record<string, Story> = {
       {
         title: 'Making it fast enough to matter',
         paragraphs: [
-          'Most files in a snapshot are byte-identical to a file already indexed, so work is memoised by git blob id: 188,880 files cost 26,159 parses. Embeddings are keyed by content hash, so 6.67 million unit slots became 185,000 distinct texts, about 15 minutes of GPU instead of 9 hours. BM25 weights live in a sparse matrix, so a query is a column slice and one mat-vec at 0.4 ms.',
+          'Most files in a snapshot are byte-identical to a file already indexed, so work is memoized by git blob id: 188,880 files cost 26,159 parses. Embeddings are keyed by content hash, so 6.67 million unit slots became 185,000 distinct texts, about 15 minutes of GPU instead of 9 hours. BM25 weights live in a sparse matrix, so a query is a column slice and one mat-vec at 0.4 ms.',
           'I also didn’t use HNSW, despite having written a vector database. Each snapshot answers one query, so an index would need about 10,000 queries to repay its build. Exact search is faster here and lossless.',
         ],
       },
@@ -181,7 +181,7 @@ export const stories: Record<string, Story> = {
       { title: 'Workspace time travel', body: 'A content-addressed Merkle snapshot of the working directory before every call, stored inside the recording.' },
       { title: 'O(1) fork', body: 'A persistent Merkle state store where forking copies one root handle, regardless of how much state exists.' },
       { title: 'Tool SDKs', body: 'Python and JavaScript decorators that record tool results, so replay never repeats a side effect.' },
-      { title: 'Deterministic tests', body: 'A pytest plugin that replays a committed recording: offline, free, and failing with a field-level report when behaviour changes.' },
+      { title: 'Deterministic tests', body: 'A pytest plugin that replays a committed recording: offline, free, and failing with a field-level report when behavior changes.' },
       { title: 'Sync without a coordinator', body: 'Merkle anti-entropy moves only what differs, and notes merge as CRDTs, so any gossip order converges.' },
       { title: 'A browser viewer', body: 'The same C++ kernel in WebAssembly, so a recording is parsed and verified identically in a terminal and a browser.' },
     ],
@@ -240,7 +240,7 @@ export const stories: Record<string, Story> = {
     ],
     idea: [
       'Payment systems rarely fail in the happy path. They fail in the gaps: a response that never arrives, a retry after a timeout, a crash between two writes. If a ledger call times out, the money may or may not have moved, and the system has to behave correctly without knowing which.',
-      'I wanted to build the real thing, not a CRUD demo with a balance column. So Maat is a complete wallet: an installable app, a till for shops, an operator console, and behind them the services that move money on the stack production payment platforms use. All the money is play money, because holding real money takes a licence, not software, but everything else is built to a production standard.',
+      'I wanted to build the real thing, not a CRUD demo with a balance column. So Maat is a complete wallet: an installable app, a till for shops, an operator console, and behind them the services that move money on the stack production payment platforms use. All the money is play money, because holding real money takes a license, not software, but everything else is built to a production standard.',
       'Its one promise is that it never loses or duplicates a yen, and that promise isn’t asserted. It’s attacked: tests race a thousand payments against one wallet, a load tool kills services mid-payment, and a verifier compares what every client asked for with what the ledger did.',
     ],
     built: [
@@ -257,13 +257,13 @@ export const stories: Record<string, Story> = {
       {
         title: 'Exactly once, built from at least once',
         paragraphs: [
-          'Networks lose messages and processes die, so every step may run more than once. Maat makes every receiver recognise a repeat. The wallet chooses an idempotency key when it shows “Pay ¥1,200”, before the first attempt, so a double-tap or a retry is the same payment. The same idea repeats at three layers: a conditional write at the API, a unique index on the ledger entry, and a row inserted with each event’s effect.',
+          'Networks lose messages and processes die, so every step may run more than once. Maat makes every receiver recognize a repeat. The wallet chooses an idempotency key when it shows “Pay ¥1,200”, before the first attempt, so a double-tap or a retry is the same payment. The same idea repeats at three layers: a conditional write at the API, a unique index on the ledger entry, and a row inserted with each event’s effect.',
         ],
       },
       {
         title: 'Making the unknown outcome explicit',
         paragraphs: [
-          'This is the case the design is built around. A payment records what it’s about to ask the ledger before asking, in a write-ahead state. If the answer is lost, the API returns 202 and never guesses, and a recovery job re-drives the call with the same key. The ledger either returns what it already did or does it now. An abandoned authorization is cancelled with a tombstone, so a late arrival can never reserve money for a payment that was given up.',
+          'This is the case the design is built around. A payment records what it’s about to ask the ledger before asking, in a write-ahead state. If the answer is lost, the API returns 202 and never guesses, and a recovery job re-drives the call with the same key. The ledger either returns what it already did or does it now. An abandoned authorization is canceled with a tombstone, so a late arrival can never reserve money for a payment that was given up.',
         ],
       },
       {

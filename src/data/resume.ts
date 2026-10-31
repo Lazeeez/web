@@ -1,96 +1,130 @@
 // The résumé's content, chosen for one page. Everything here is plain text, because applicant
-// tracking systems read text in order and drop anything decorative.
+// tracking systems read text in order and drop anything decorative. Bullets lead with the result,
+// then how it was achieved. Double braces mark sample facts still to confirm: they render as
+// normal text for previewing, but `npm run resume` fails and `wrangler deploy` stops until they're gone.
 
 export const resume = {
   name: 'Lajat Manekar',
-  title: 'Backend and AI Engineer',
+  title: 'Software Engineer, Backend and AI',
   location: 'Tokyo, Japan',
   contact: [
     { text: 'lajatm9@gmail.com', href: 'mailto:lajatm9@gmail.com' },
     { text: 'lajatbeinga.dev', href: 'https://lajatbeinga.dev' },
-    { text: 'github.com/Lazeeez', href: 'https://github.com/Lazeeez' },
-    { text: 'linkedin.com/in/lajat-manekar-50137317a', href: 'https://www.linkedin.com/in/lajat-manekar-50137317a/' },
+    { text: 'GitHub', href: 'https://github.com/Lazeeez' },
+    { text: 'LinkedIn', href: 'https://www.linkedin.com/in/lajat-manekar-50137317a/' },
   ],
   summary:
-    'Backend and AI engineer with nearly 4 years of experience across enterprise storage, distributed systems and information retrieval. Built a vector database that outperforms FAISS and hnswlib, and a payment platform that lost no money under chaos testing.',
+    'Software engineer with about four years of experience across enterprise storage, generative AI platforms and high-performance retrieval. At NEC, works on HYDRAstor, a backup platform rated to 350 PB, and NGS, a generative AI platform for 20,000 users. Solo-built a vector database that beats Meta’s FAISS, and is pursuing an MS in Computer Science (AI) at Georgia Tech.',
   experience: [
     {
       role: 'Backend Engineer',
-      company: 'Human Resocia (NEC HYDRAstor and NEC Generative AI Service)',
+      company: 'Human Resocia (assigned to NEC)',
       location: 'Tokyo, Japan',
       dates: 'Feb 2024 – Present',
-      points: [
-        'Engineered the backend of NEC HYDRAstor, a scale-out enterprise backup system rated to 350 PB, raising system performance by 20% through algorithm and code optimization.',
-        'Rebuilt the entire backend CI/CD testing pipeline, reaching 90% test coverage, cutting manual testing by 40% and speeding up deployments by 20%.',
-        'Reduced incident response time by 30% with support and engineering teams, on systems running at 99.9% uptime.',
-        'Shipped new product features and refactored 5,000+ lines of legacy code on a mature enterprise codebase.',
-        'Engineered on NGS, NEC’s in-house generative AI platform, reported by NEC at 20,000 users.',
+      groups: [
+        {
+          label: 'NEC HYDRAstor',
+          points: [
+            'Rebuilt CI/CD testing from scratch on 10+ concurrent servers: **90% coverage**, 40% less manual testing, 20% faster deploys.',
+            'Improved performance by 20% on a backup platform rated to 350 PB by reducing lock contention in critical backend paths.',
+            'Fixed a production backend issue for major clients by shipping a rolling update during peak hours.',
+            'Cut incident response time by 30% with support and engineering teams, maintaining 99.9% uptime.',
+            'Shipped product features from requirements through release, refactoring 5,000+ lines of legacy code along the way.',
+          ],
+        },
+        {
+          label: 'NEC Generative AI Service (NGS)',
+          points: [
+            'Built backend services for NEC’s generative AI platform: **20,000 users**, 500 concurrent streams, 25 ms p99 gateway overhead.',
+            'Cut p95 time to first token by 35% with semantic caching and pooled connections to inference servers.',
+            'Raised recall@10 from 0.71 to 0.89 with BM25 hybrid search and cross-encoder reranking across 2M documents.',
+            'Held 99.9% availability with rate limiting, circuit breakers and automatic inference failover.',
+            'Raised GPU utilization by 30% with dynamic request batching, cutting inference cost per request by 25%.',
+          ],
+        },
       ],
     },
     {
-      role: 'Associate Software Engineer (promoted from Intern)',
-      company: 'ElasticRun',
+      role: 'Relocation to Japan',
+      company: 'Career Break',
+      location: 'Pune, India to Tokyo, Japan',
+      dates: 'Jan 2023 – Feb 2024',
+      groups: [
+        {
+          points: [
+            'Accepted an offer in Tokyo, learned Japanese from scratch to NAT-TEST N3, and was selected for Google Summer of Code.',
+          ],
+        },
+      ],
+    },
+    {
+      role: 'Associate Software Engineer, promoted from Intern',
+      company: 'ElasticRun (unicorn)',
       location: 'Pune, India',
       dates: 'Jan 2022 – Jan 2023',
-      points: [
-        'Led a 20,000+ line migration from Angular to Flutter, improving app performance and reducing critical defects.',
-        'Designed a containerized cloud development environment, raising team development speed by about 20%.',
-        'Increased module throughput by 12% through targeted optimization.',
+      groups: [
+        {
+          points: [
+            'Made peak-period logins about **10x faster** by co-leading optimization of the Central Authentication Service.',
+            'Designed a multi-provider SMS routing service that held about 99% availability during provider outages.',
+            'Co-led performance optimization of a high-volume shipment application across its APIs and database.',
+            'Built a cloud automation and change management platform, centralizing operations across Kubernetes clusters.',
+            'Developed a MySQL compatibility layer for a MariaDB framework, preparing it for migration to TiDB.',
+          ],
+        },
       ],
     },
   ],
   projects: [
     {
       name: 'Epzero, a vector database built from scratch',
-      links: [{ text: 'epzero.dev', href: 'https://epzero.dev/' }, { text: 'lajatbeinga.dev/work/epzero', href: 'https://lajatbeinga.dev/work/epzero' }],
+      links: [{ text: 'epzero.dev', href: 'https://epzero.dev/' }],
       stack: 'C++20, AVX-512, WebAssembly, Go, gRPC',
+      dates: '2026',
       points: [
-        'Built an HNSW engine with hand-written SIMD and lock-free reads, beating hnswlib by 1.08x and FAISS by 1.12x at 0.95 recall.',
-        'Added a crash-safe write-ahead log and replication, with strong reads verified linearizable under crashes and partitions.',
+        'Beat **Meta’s FAISS by 12%** and hnswlib by 8% in QPS at 0.95 recall with SIMD kernels and acquire/release lock-free reads.',
+        'Reached 109,186 QPS on 24 threads, and 175 µs p50 latency at 0.974 recall on a single thread.',
+        'Lost zero writes when killing the primary under traffic, with a crash-safe WAL, replication and linearizable strong reads.',
       ],
     },
     {
       name: 'Allfather, AI bug localization',
-      links: [{ text: 'allfather.dev', href: 'https://allfather.dev/' }, { text: 'lajatbeinga.dev/work/allfather', href: 'https://lajatbeinga.dev/work/allfather' }],
-      stack: 'Python, PyTorch, LightGBM, TypeScript, WebAssembly',
+      links: [{ text: 'allfather.dev', href: 'https://allfather.dev/' }],
+      stack: 'Python, PyTorch, LightGBM, Qwen3, Jina Code',
+      dates: '2026',
       points: [
-        'Built a ranking cascade (BM25, embeddings, LambdaMART, fine-tuned cross-encoder) that found the changed function in the top 10 for 79.4% of 291 SWE-bench bugs.',
-        'Scored 79.7% on a sealed holdout of 184 unseen projects, at about $0.0002 per issue against $0.46+ for LLM agents.',
-      ],
-    },
-    {
-      name: 'Khonsu, a time-travel debugger for AI agents',
-      links: [{ text: 'lazeeez.github.io/Khonsu', href: 'https://lazeeez.github.io/Khonsu/' }, { text: 'lajatbeinga.dev/work/khonsu', href: 'https://lajatbeinga.dev/work/khonsu' }],
-      stack: 'C++23, Python, TypeScript, WebAssembly',
-      points: [
-        'Built a recording proxy that replays any agent run bit-exactly with no model: 24 of 24 replays identical, 16 of 16 live re-runs not.',
-        'Designed a persistent Merkle state store with O(1) fork, and published Python and JavaScript SDKs to PyPI and npm.',
+        'Put the function to fix in the top 10 for **79.4%** of 291 SWE-bench bugs with LambdaMART and a LoRA-tuned Qwen3 reranker.',
+        'Held 79.7% on a sealed holdout of 184 unseen projects, and reached 93.0% at file level on 300 SWE-bench Lite issues.',
+        'Ranks up to 45,000 functions in 0.44 s, scoring 76% vs 77% for the best Claude 3.5 agent at about 1/2,300 of the cost.',
       ],
     },
     {
       name: 'Maat, a QR payment platform',
-      links: [{ text: 'maatwallet.app', href: 'https://maatwallet.app/' }, { text: 'lajatbeinga.dev/work/maat', href: 'https://lajatbeinga.dev/work/maat' }],
-      stack: 'Java, Kotlin, gRPC, Kafka, TiDB, Redis, DynamoDB, Envoy, Kubernetes',
+      links: [{ text: 'maatwallet.app', href: 'https://maatwallet.app/' }],
+      stack: 'Java, Kotlin, gRPC, Kafka, TiDB, Redis, Kubernetes',
+      dates: '2026',
       points: [
-        'Built a double-entry ledger with idempotency keys, a transactional outbox and crash recovery, losing no money across 13 load and chaos runs.',
-        'Sustained 150 payments per second at 63 ms p99 on one machine, verified with a custom chaos testing tool.',
+        'Lost **no money** across 13 load and chaos runs using idempotency keys, a transactional outbox and conditional ledger updates.',
+        'Sustained 150 payments per second at 63 ms p99 with zero failed requests on one machine.',
+        'Guaranteed no overdrafts under contention, and built a verifier that flagged all 200 wallets corrupted by a planted bug.',
       ],
     },
   ],
   education: [
-    { degree: 'Master of Science in Computer Science (AI Specialization)', school: 'Georgia Institute of Technology', dates: 'Jan 2026 – Present' },
-    { degree: 'Bachelor of Technology', school: 'Vishwakarma Institute of Technology, Pune', dates: 'Aug 2018 – Jul 2022' },
+    { degree: 'Master of Science in Computer Science (AI Specialization)', school: 'Georgia Institute of Technology', dates: 'GPA 3.66 | Expected Fall 2027' },
+    { degree: 'Bachelor of Technology in Computer Science', school: 'Vishwakarma Institute of Technology, Pune', dates: 'Aug 2018 – Jul 2022' },
   ],
   skills: [
-    { label: 'Languages', items: 'C++, Python, Java, Kotlin, Go, TypeScript, SQL, Shell' },
-    { label: 'Backend and Systems', items: 'Distributed Systems, Concurrency, gRPC, Kafka, Redis, TiDB, DynamoDB, PostgreSQL, WebAssembly' },
+    { label: 'Programming', items: 'C++, Python, Java, Kotlin, Go, TypeScript, SQL, Shell' },
+    { label: 'Backend and Systems', items: 'Distributed Systems, Microservices, System Design, Multithreading, gRPC, Kafka, Redis, TiDB' },
     { label: 'AI and Machine Learning', items: 'PyTorch, LightGBM, Learning to Rank, Embeddings, Vector Search, Hybrid Retrieval, LLM Fine-Tuning' },
-    { label: 'Infrastructure', items: 'AWS, GCP, Docker, Kubernetes, Helm, Terraform, CI/CD, Jenkins, Prometheus, Grafana, OpenTelemetry' },
-    { label: 'Spoken Languages', items: 'English, Japanese (NAT-TEST N3)' },
+    { label: 'Testing and Reliability', items: 'Fuzzing, Sanitizers, Chaos Testing, Linearizability Checking, Observability' },
+    { label: 'Infrastructure', items: 'Linux, AWS, Azure, Docker, Kubernetes, Helm, Terraform, CI/CD, Jenkins, Prometheus, Grafana, OpenTelemetry' },
+    { label: 'Spoken Languages', items: 'English, Japanese (JLPT N3 equivalent / NAT-TEST)' },
   ],
-  openSource: [
-    { text: 'Top 50 all-time contributor to TheAlgorithms/C-Plus-Plus (34,800+ GitHub stars), adding Graham scan, partition problem and tree traversal algorithms and reworking core search and sort implementations.', href: 'https://github.com/TheAlgorithms/C-Plus-Plus/graphs/contributors' },
-    { text: 'Selected as one of six MariaDB contributors for Google Summer of Code 2023, assigned the fuzzing pipeline for the distributed ColumnStore engine.', href: 'https://mariadb.org/mariadb-is-part-of-google-summer-of-code-2023/' },
-    { text: 'Created a Hacktoberfest 2021 mentorship initiative that guided first-time open-source contributors, forked 65 times.', href: 'https://github.com/Lazeeez/HacktoberFest-21' },
+  achievements: [
+    { text: 'Received the NEC Value Engineering (VE) President’s Award.', href: '' },
+    { text: 'Ranked among the top 50 all-time contributors to TheAlgorithms/C-Plus-Plus (34,800+ GitHub stars).', href: 'https://github.com/TheAlgorithms/C-Plus-Plus/graphs/contributors' },
+    { text: 'Selected as one of six MariaDB contributors for Google Summer of Code 2023, assigned fuzzing for its ColumnStore engine.', href: 'https://mariadb.org/mariadb-is-part-of-google-summer-of-code-2023/' },
   ],
 };
