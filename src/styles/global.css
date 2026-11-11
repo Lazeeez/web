@@ -400,7 +400,7 @@ h2 {
   text-wrap: balance;
 }
 
-/* Motion. Everything here runs on the compositor, and each effect is optional. */
+/* Motion. Everything here runs on the compositor and each effect is optional. */
 @view-transition {
   navigation: auto;
 }

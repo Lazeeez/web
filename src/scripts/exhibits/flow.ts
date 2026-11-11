@@ -167,7 +167,7 @@ export async function mount(root: HTMLElement) {
     });
   });
 
-  // Plays once when it comes into view, and stops when it leaves or its tab is switched away.
+  // Plays once when it comes into view and stops when it leaves or its tab is switched away.
   let played = false;
   let inView = false;
   const maybeStart = () => {

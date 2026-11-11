@@ -7,7 +7,7 @@ export const profile = {
   linkedin: 'https://www.linkedin.com/in/lajat-manekar-50137317a/',
   resume: '/resume',
   description:
-    'Lajat Manekar is a backend and AI engineer in Tokyo, working on NEC HYDRAstor and NGS. Solo builder of a vector database, AI code search and a payment platform.',
+    'I’m a backend and AI engineer in Tokyo, working on NEC HYDRAstor and NGS. I also build systems solo, including a vector database and AI code search.',
 };
 
 export const experience = [
@@ -16,20 +16,31 @@ export const experience = [
     title: 'Backend Engineer',
     org: 'Human Resocia, assigned to NEC · HYDRAstor and NGS',
     place: 'Tokyo, Japan',
-    stack: '',
-    points: [
-      'Engineer the backend of NEC HYDRAstor, a storage grid rated to 350 PB and 5 PB/hr.',
-      'Received the NEC Value Engineering (VE) President’s Award.',
-      'Rebuilt the backend CI/CD testing pipeline from scratch on 10+ concurrent servers.',
-      'Reached 90% test coverage, cut manual testing 40% and sped up deployments 20%.',
-      'Raised system performance 20% with better algorithms and high-performance modules.',
-      'Resolved 100+ bugs and shipped module updates as patches on an enterprise codebase.',
-      'Shipped new backend modules and product features from requirements to release.',
-      'Refactored 5,000+ lines of legacy code to make critical areas safe to change.',
-      'Cut incident response time 30% with support teams, on systems at 99.9% uptime.',
-      'Engineer on NGS, NEC’s in-house LLM platform, which NEC reports at 20,000 users.',
-      'Led 20+ knowledge-transfer sessions, spreading system knowledge across the team.',
-      'Work day to day in Japanese, after learning the language from scratch to join.',
+    groups: [
+      {
+        label: 'HYDRAstor backend',
+        points: [
+          'Engineer the backend of NEC HYDRAstor, a storage grid rated to **350 PB** and 5 PB/hr.',
+          'Raised system performance **20%** with better algorithms and high-performance modules.',
+          'Resolved **100+** bugs and shipped module updates as patches on an enterprise codebase.',
+        ],
+      },
+      {
+        label: 'Testing and reliability',
+        points: [
+          'Rebuilt the backend CI/CD testing pipeline from scratch on **10+** concurrent servers.',
+          'Reached **90%** test coverage, cut manual testing **40%** and sped up deployments **20%**.',
+          'Cut incident response time **30%** with support teams, on systems at **99.9%** uptime.',
+        ],
+      },
+      {
+        label: 'Generative AI',
+        points: ['Work on NGS, NEC’s in-house LLM platform, which NEC reports at **20,000** users.'],
+      },
+      {
+        label: 'Recognition',
+        points: ['Received the **NEC Value Engineering (VE) President’s Award**.'],
+      },
     ],
   },
   {
@@ -37,11 +48,13 @@ export const experience = [
     title: 'Relocation to Japan',
     org: 'Offer from a Tokyo employer',
     place: 'Pune, India',
-    stack: '',
-    points: [
-      'Accepted an offer from a company in Japan, and began learning Japanese in April.',
-      'Passed the NAT-TEST at N3 and moved to Tokyo in February 2024.',
-      'Selected as one of MariaDB’s six Google Summer of Code contributors for ColumnStore.',
+    groups: [
+      {
+        points: [
+          'Learned Japanese from scratch to NAT-TEST N3 and moved to Tokyo in February 2024.',
+          'Selected as one of MariaDB’s six Google Summer of Code contributors for ColumnStore.',
+        ],
+      },
     ],
   },
   {
@@ -49,18 +62,23 @@ export const experience = [
     title: 'Intern, then Associate Software Engineer',
     org: 'ElasticRun',
     place: 'Pune, India',
-    stack: 'Angular, MySQL, MariaDB, TiDB, Kettle, Electron, Kubernetes',
-    points: [
-      'Co-led Central Authentication Service optimization for about 10x faster peak logins.',
-      'Designed multi-provider SMS routing that held about 99% availability during outages.',
-      'Co-led performance optimization of a high-volume shipment app’s APIs and database.',
-      'Built a cloud automation and change management platform across Kubernetes clusters.',
-      'Built a MySQL compatibility layer for a MariaDB framework, readying TiDB migration.',
-      'Owned the core application framework, turning requirements into reusable capabilities.',
-      'Engineered backend and Kettle ETL workflows for bank statements and balance requests.',
-      'Hardened an inherited Electron app for security and compliance across operating systems.',
-      'Built an Angular app with reusable core modules and real-time backend integration.',
-      'Streamlined travel and expense workflows for employee requests and reimbursements.',
+    groups: [
+      {
+        label: 'Performance and data',
+        points: [
+          'Co-led Central Authentication Service optimization for about **10x** faster peak logins.',
+          'Co-led performance optimization of a high-volume shipment app’s APIs and database.',
+          'Built a MySQL compatibility layer for a MariaDB framework, readying TiDB migration.',
+        ],
+      },
+      {
+        label: 'Platforms',
+        points: [
+          'Designed multi-provider SMS routing that held about **99%** availability during outages.',
+          'Built a cloud automation and change management platform across Kubernetes clusters.',
+          'Owned the core application framework, turning requirements into reusable capabilities.',
+        ],
+      },
     ],
   },
 ];
@@ -83,7 +101,7 @@ export const workstreams = [
   },
   {
     title: 'Shipped features into a production platform',
-    summary: 'Shipped new product features end to end, and refactored 5,000+ lines of legacy code to make them safe to change.',
+    summary: 'Shipped new product features end to end and refactored 5,000+ lines of legacy code to make them safe to change.',
     body: 'I’ve taken new product features from requirements through to release on a mature enterprise codebase. Much of that work is making old code safe to change first, so I refactored more than 5,000 lines of legacy code for maintainability along the way.',
     stat: '5,000+',
     statLabel: 'legacy lines refactored',
@@ -91,14 +109,14 @@ export const workstreams = [
   {
     title: 'Keeping enterprise systems healthy',
     summary: 'Worked with support and engineering to cut incident response time by 30%, on systems running at 99.9% uptime.',
-    body: 'Enterprise systems don’t get to be down. I work with support and engineering teams on production issues, and we cut incident response time by 30% on systems running at 99.9% uptime.',
+    body: 'Enterprise systems don’t get to be down. I work with support and engineering teams on production issues. We cut incident response time by 30% on systems running at 99.9% uptime.',
     stat: '−30%',
     statLabel: 'incident response time',
   },
   {
     title: 'Generative AI at NEC',
-    summary: 'Engineer on NGS, the NEC Generative AI Service: NEC’s in-house LLM platform, which NEC reports at 20,000 users.',
-    body: 'NGS, the NEC Generative AI Service, is the in-house LLM platform NEC built for its own employees, which NEC reports at 20,000 users. I engineer on it, which puts me at the point where backend reliability meets production AI.',
+    summary: 'I work on NGS, the NEC Generative AI Service: NEC’s in-house LLM platform, which NEC reports at 20,000 users.',
+    body: 'NGS, the NEC Generative AI Service, is the in-house LLM platform NEC built for its own employees, which NEC reports at 20,000 users. I work on it, which puts me at the point where backend reliability meets production AI.',
     stat: '20,000',
     statLabel: 'NGS users, reported by NEC',
   },
@@ -166,7 +184,7 @@ export const principles = [
   },
   {
     title: 'Kill your darlings in public',
-    body: 'Graph reordering, LTO and call-graph expansion all sounded right. The numbers disagreed, so they’re gone, and the write-ups say why.',
+    body: 'Graph reordering, LTO and call-graph expansion all sounded right. The numbers disagreed, so they’re gone and the write-ups say why.',
   },
   {
     title: 'Break it before production does',

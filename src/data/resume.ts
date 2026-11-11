@@ -14,7 +14,7 @@ export const resume = {
     { text: 'LinkedIn', href: 'https://www.linkedin.com/in/lajat-manekar-50137317a/' },
   ],
   summary:
-    'Software engineer with about four years of experience across enterprise storage, generative AI platforms and high-performance retrieval. Work on NEC HYDRAstor, a backup platform rated to 350 PB, and NGS, a generative AI platform for 20,000 users. Independently built a vector database that outperforms Meta’s FAISS. Pursuing an MS in Computer Science (AI) at Georgia Tech.',
+    'Software engineer with about four years of experience across enterprise storage, generative AI platforms and high-performance retrieval. Work on NEC HYDRAstor (a backup platform rated to 350 PB) and NGS (a generative AI platform for 20,000 users). Independently built a vector database that outperforms Meta’s FAISS. Pursuing an MS in Computer Science (AI) at Georgia Tech.',
   experience: [
     {
       role: 'Backend Engineer',
@@ -52,14 +52,14 @@ export const resume = {
       groups: [
         {
           points: [
-            'Accepted an offer in Tokyo, learned Japanese from scratch to NAT-TEST N3, and was selected for Google Summer of Code.',
+            'Accepted an offer in Tokyo, learned Japanese from scratch to NAT-TEST N3 and was selected for Google Summer of Code.',
           ],
         },
       ],
     },
     {
-      role: 'Associate Software Engineer, promoted from Intern',
-      company: 'ElasticRun (unicorn)',
+      role: 'Associate Software Engineer (promoted from Intern)',
+      company: 'ElasticRun',
       location: 'Pune, India',
       dates: 'Jan 2022 – Jan 2023',
       groups: [
@@ -77,25 +77,27 @@ export const resume = {
   ],
   projects: [
     {
-      name: 'Epzero, a vector database built from scratch',
+      name: 'Epzero, a vector database from scratch',
+      paper: 'Paper in preparation (CLEF 2027)',
       links: [{ text: 'epzero.dev', href: 'https://epzero.dev/' }],
-      stack: 'C++20, AVX-512, WebAssembly, Go, gRPC',
+      stack: 'C++20, AVX-512, Python, Go',
       dates: '2026',
       points: [
-        'Beat **Meta’s FAISS by 12%** and hnswlib by 8% in QPS at 0.95 recall with SIMD kernels and acquire/release lock-free reads.',
-        'Reached 109,186 QPS on 24 threads, and 175 µs p50 latency at 0.974 recall on a single thread.',
+        'Served **1.3–4.2× the QPS of Glass** (fastest of five rival libraries) and beat Meta’s FAISS by 12% at equal recall.',
+        'Released 0.5.0 on PyPI with self-configuring builds and LangChain, LlamaIndex and Haystack integrations.',
         'Achieved zero lost writes during primary failover under traffic, with a crash-safe WAL and linearizable strong reads.',
       ],
     },
     {
       name: 'Allfather, AI bug localization',
+      paper: 'Paper in preparation (IISTA 2027)',
       links: [{ text: 'allfather.dev', href: 'https://allfather.dev/' }],
-      stack: 'Python, PyTorch, LightGBM, Qwen3, Jina Code',
+      stack: 'Python, PyTorch, LightGBM, Qwen3',
       dates: '2026',
       points: [
-        'Put the function to fix in the top 10 for **79.4%** of 291 SWE-bench bugs with LambdaMART and a LoRA-tuned Qwen3 reranker.',
-        'Held 79.7% on a sealed holdout of 184 unseen projects, and reached 93.0% at file level on 300 SWE-bench Lite issues.',
-        'Ranks up to 45,000 functions in 0.44 s, scoring 76% vs 77% for the best Claude 3.5 agent at about 1/2,300 of the cost.',
+        'Beat SweRank and frontier models asked once on 580 bugs newer than their training: **77.9%** top-10 vs 72.9% and 55.0%.',
+        'Tied the best free coding agent at 77.3% at no cost in the browser, against $0.20–0.29 per bug for paid agents.',
+        'Scored 79.4% on SWE-bench Lite and 79.7% on a sealed holdout of 184 unseen projects with a LoRA-tuned Qwen3 reranker.',
       ],
     },
     {
@@ -106,7 +108,7 @@ export const resume = {
       points: [
         'Lost **no money** across 13 load and chaos runs using idempotency keys, a transactional outbox and conditional ledger updates.',
         'Sustained 150 payments per second at 63 ms p99 with zero failed requests on one machine.',
-        'Guaranteed no overdrafts under contention, and built a verifier that flagged all 200 wallets corrupted by a planted bug.',
+        'Guaranteed no overdrafts under contention and built a verifier that flagged all 200 wallets corrupted by a planted bug.',
       ],
     },
   ],

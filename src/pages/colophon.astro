@@ -2,16 +2,16 @@
 import Base from '../layouts/Base.astro';
 
 const facts = [
-  { title: 'Static, with no framework at runtime', body: 'Astro renders every page to HTML at build time. There’s no client-side framework, and the only JavaScript on a page is a few small hand-written modules.' },
+  { title: 'Static, with no framework at runtime', body: 'Astro renders every page to HTML at build time. There’s no client-side framework. The only JavaScript on a page is a few small hand-written modules.' },
   { title: 'Real engines, off the main thread', body: 'Project pages run the production Epzero WebAssembly build (195 KB) and the Khonsu kernel (461 KB) inside Web Workers, so a search or a parse can’t block scrolling. Each one loads only as you approach it.' },
-  { title: 'Numbers extracted, not typed', body: 'A script pulls benchmark data from each project’s raw results, and fails if Allfather’s stage counts don’t match its published summaries. The charts and exhibits read that output.' },
-  { title: 'Motion that stays on the compositor', body: 'Reveals and the reading progress bar use CSS scroll-driven animations, and page changes use cross-document view transitions. Browsers without them show the content immediately, and reduced-motion settings are respected.' },
+  { title: 'Numbers extracted, not typed', body: 'A script pulls benchmark data from each project’s raw results and fails if Allfather’s stage counts don’t match its published summaries. The charts and exhibits read that output.' },
+  { title: 'Motion that stays on the compositor', body: 'Reveals and the reading progress bar use CSS scroll-driven animations. Page changes use cross-document view transitions. Browsers without them show the content immediately. Reduced-motion settings are respected.' },
   { title: 'Strict by default', body: 'A strict content security policy allows only this site’s own scripts. Cross-origin isolation gives the engines 5 µs timers, which is what makes their live measurements meaningful.' },
-  { title: 'Profiled while scrolling', body: 'Lighthouse never scrolls, and it missed a 646 ms freeze in an earlier version of this site. So the site is also profiled by scrolling the real pages and checking for long tasks.' },
+  { title: 'Profiled while scrolling', body: 'Lighthouse never scrolls and missed a 646 ms freeze in an earlier version of this site. So the site is also profiled by scrolling the real pages and checking for long tasks.' },
 ];
 ---
 
-<Base title="Colophon · Lajat Manekar" description="How Lajat Manekar’s portfolio is built: static Astro pages, real WebAssembly engines in Web Workers, and performance profiled while scrolling.">
+<Base title="Colophon · Lajat Manekar" description="How I built this portfolio: static Astro pages, real WebAssembly engines in Web Workers and performance profiled while scrolling.">
   <section class="wrap col">
     <p class="kicker">Colophon</p>
     <h1>How this site is built.</h1>
@@ -19,7 +19,7 @@ const facts = [
     <dl>
       {facts.map((fact) => <div class="reveal"><dt>{fact.title}</dt><dd>{fact.body}</dd></div>)}
     </dl>
-    <p class="keys">Press <kbd>Ctrl K</kbd> or <kbd>/</kbd> anywhere to open the command palette, and <kbd>T</kbd> to switch theme.</p>
+    <p class="keys">Press <kbd>Ctrl K</kbd> or <kbd>/</kbd> anywhere to open the command palette and <kbd>T</kbd> to switch theme.</p>
   </section>
 </Base>
 

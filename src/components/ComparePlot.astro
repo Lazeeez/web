@@ -26,7 +26,7 @@ const end = (lib: string) => y(interpolate(lib, recalls[19]) / interpolate('hnsw
 ---
 
 <figure class="plot">
-  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Epzero stays above hnswlib, and FAISS stays below it, across the recall range.">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Across the recall range, Epzero stays above hnswlib while FAISS stays below it.">
     {[0.9, 1, 1.1].map((v) => (
       <g>
         <line x1={pad.left} x2={W - pad.right} y1={y(v)} y2={y(v)} class:list={['rule', { base: v === 1 }]} />

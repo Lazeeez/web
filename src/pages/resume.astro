@@ -5,7 +5,7 @@ import { resume } from '../data/resume';
 const show = (text: string) => text.replace(/\{\{|\}\}/g, '').split('**');
 ---
 
-<Base title="Lajat Manekar Resume · Software Engineer, Backend and AI" description="Resume of Lajat Manekar, a software engineer in Tokyo working on backend systems and AI. Experience at NEC and ElasticRun, independent projects and open source.">
+<Base title="Lajat Manekar Resume · Software Engineer, Backend and AI" description="My resume: I’m a software engineer in Tokyo working on backend systems and AI, with experience at NEC and ElasticRun plus independent projects and open source.">
   <div class="page">
     <div class="tools">
       <p>Also available as a PDF or plain text.</p>
@@ -49,7 +49,7 @@ const show = (text: string) => text.replace(/\{\{|\}\}/g, '').split('**');
         {
           resume.projects.map((project) => (
             <div class="entry">
-              <p class="line"><b>{project.name}</b>{project.links.map((link) => <> | <a href={link.href}>{link.text}</a></>)} | {project.stack} | {project.dates}</p>
+              <p class="line"><b>{project.name}</b>{project.links.map((link) => <> | <a href={link.href}>{link.text}</a></>)}{project.paper && <> | <i>{project.paper}</i></>} | {project.stack} | {project.dates}</p>
               <ul>{project.points.map((point) => <li>{show(point).map((part, index) => (index % 2 ? <b>{part}</b> : part))}</li>)}</ul>
             </div>
           ))

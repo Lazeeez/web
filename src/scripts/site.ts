@@ -1,7 +1,7 @@
 // Each exhibit loads only as it nears the viewport, so the first paint carries none of its code.
 export {};
 
-// A saved light theme is applied before paint, and the browser's own bar follows it here.
+// A saved light theme is applied before paint and the browser's own bar follows it here.
 if (document.documentElement.dataset.theme === 'light') {
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#f3efe6');
 }
@@ -78,7 +78,7 @@ function toggleTheme() {
   const animate = 'startViewTransition' in document && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (animate) {
     const view = (document as Document & { startViewTransition: (run: () => void) => { ready: Promise<void>; finished: Promise<void> } }).startViewTransition(apply);
-    // A transition is skipped if the page navigates first, and the theme still applies.
+    // A transition is skipped if the page navigates first and the theme still applies.
     view.ready.catch(() => {});
     view.finished.catch(() => {});
   }

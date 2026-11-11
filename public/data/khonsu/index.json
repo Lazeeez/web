@@ -7,12 +7,12 @@
     "story": [
       { "call": 0, "text": "The model reads Dana's message and decides its first step: look up order A1042." },
       { "call": 1, "text": "The lookup tool returns the order: a Lunar Desk Lamp, $89, delivered on 18 September." },
-      { "call": 3, "text": "The agent reads the refund policy: full refunds within 30 days of delivery, and always for damaged items." },
+      { "call": 3, "text": "The agent reads the refund policy: full refunds within 30 days of delivery and always for damaged items." },
       { "call": 5, "text": "With the order and the policy in hand, the model decides the refund is allowed." },
       { "call": 6, "text": "issue_refund talks to the payment provider: $89 back to Dana. This is a real side effect. When this recording is replayed, the refund is not issued again; the recorded result comes back instead." },
       { "call": 8, "text": "The agent emails Dana a confirmation. Also a side effect, also never repeated on replay." },
       { "call": 10, "text": "The final reply was streamed token by token. The chart under it shows when each piece arrived." },
-      { "text": "If a customer complains tomorrow that the agent made a mistake, this recording is the exact run: replay it offline as many times as you like, for free, and fork from any call to try a better prompt." }
+      { "text": "If a customer complains tomorrow that the agent made a mistake, this recording is the exact run: replay it offline for free as many times as you like. Fork from any call to try a better prompt." }
     ]
   },
   {
@@ -20,7 +20,7 @@
     "title": "Coding agent: failing test, then a fix",
     "blurb": "A real model writes code, runs real tests, sees them fail, fixes the code and passes. Watch the files change.",
     "compare": "coding-agent-again.khn",
-    "summary": "A coding agent is asked to write to_roman(n), which turns numbers into Roman numerals. It writes solution.py, runs the real test suite with pytest, and keeps going until the tests pass. The model is qwen2.5:3b, a small model, so it stumbles the way real models do, and you can see every step and every file change.",
+    "summary": "A coding agent is asked to write to_roman(n), which turns numbers into Roman numerals. It writes solution.py, runs the real test suite with pytest and keeps going until the tests pass. The model is qwen2.5:3b, a small model, so it stumbles the way real models do. You can see every step and every file change.",
     "story": [
       { "call": 0, "text": "The first answer describes a plan but calls no tool, so the agent reminds the model to use its tools." },
       { "call": 1, "text": "The model calls write_file with an argument that doesn't exist (content_type). The call fails and the model is told why." },
@@ -30,14 +30,14 @@
       { "call": 7, "text": "solution.py changes. Click it in the workspace panel to see the diff from the placeholder." },
       { "call": 8, "text": "All three tests pass." },
       { "call": 11, "text": "The agent writes a one-line changelog entry." },
-      { "text": "Press \"Compare with a re-run\" to see the same agent, same task, run again live, and where it went differently." }
+      { "text": "Press \"Compare with a re-run\" to see the same agent, same task, run again live and where it went differently." }
     ]
   },
   {
     "file": "coding-agent-again.khn",
     "title": "Same task, run again",
-    "blurb": "The identical agent and task, run a second time: it fails, and its summary claims otherwise.",
-    "summary": "Exactly the same agent, prompt and model as \"Coding agent\", run once more. Nothing changed in the code, yet this run never wrote a file: it described what it would do instead of doing it, the tests failed because solution.py didn't exist, and its final summary claims it fixed the problem. A bug like this vanishes when you try to reproduce it, unless the run was recorded.",
+    "blurb": "The identical agent and task, run a second time: it fails and its summary claims otherwise.",
+    "summary": "Exactly the same agent, prompt and model as \"Coding agent\", run once more. Nothing changed in the code, yet this run never wrote a file: it described what it would do instead of doing it, the tests failed because solution.py didn't exist and its final summary claims it fixed the problem. A bug like this vanishes when you try to reproduce it, unless the run was recorded.",
     "story": [
       { "call": 0, "text": "The very first answer already differs from the other run: the model samples differently every time." },
       { "call": 3, "text": "The model explains how it would write the function, but its tool call never produces a file." },
@@ -50,7 +50,7 @@
     "file": "coding-agent-fork.khn",
     "title": "Fork: a new future from the failure",
     "blurb": "khonsu fork at call #6: the first six calls come from the recording, the rest runs live.",
-    "summary": "Made with khonsu fork coding-agent.khn@6. Khonsu restored the files as they were at the start, replayed calls #0 to #5 from the original recording (no model, no cost, the same failing test), and let the model take over live from call #6, the moment it read the failure. The model tried a different fix.",
+    "summary": "Made with khonsu fork coding-agent.khn@6. Khonsu restored the files as they were at the start, replayed calls #0 to #5 from the original recording (no model, no cost, the same failing test) and let the model take over live from call #6, the moment it read the failure. The model tried a different fix.",
     "story": [
       { "call": 0, "text": "Calls #0 to #5 are hollow on the dial: served from the original recording, byte for byte, including the failing test." },
       { "call": 6, "text": "The fork point. The model sees the same failure as before but writes a different solution, this time with a dictionary of numerals." },

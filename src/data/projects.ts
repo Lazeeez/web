@@ -42,31 +42,31 @@ export const projects: Project[] = [
   {
     slug: 'epzero',
     claim: 'Faster than FAISS. Written from scratch.',
-    pitch: 'A C++20 vector database with hand-written SIMD, lock-free reads and crash-safe replication. It beats hnswlib and FAISS at equal recall, and it runs in your browser tab.',
+    pitch: 'A C++20 vector database with hand-written SIMD, lock-free reads and crash-safe replication. It beats hnswlib and FAISS at equal recall. It runs in your browser tab.',
     labCta: 'Tune a live index',
     name: 'Epzero',
     kicker: 'Vector database · C++20',
-    tagline: 'A vector database built from scratch, and faster than the libraries it was measured against.',
+    tagline: 'A vector database built from scratch and faster than the libraries it was measured against.',
     summary:
       'An HNSW search engine with hand-written SIMD, lock-free reads, 8-bit quantization, a crash-safe write-ahead log and a replicated cluster. It compiles to WebAssembly, so the live demo searches 29,825 photos on the visitor’s own CPU.',
     live: { label: 'epzero.dev', url: 'https://epzero.dev/' },
     stack: ['C++20', 'AVX2', 'AVX-512', 'NEON', 'WebAssembly', 'Go', 'gRPC', 'Svelte 5', 'three.js', 'CLIP'],
-    headline: { value: '1.08×', label: 'hnswlib’s queries per second at recall 0.95, on SIFT1M' },
+    headline: { value: '1.3–4.2×', label: 'the queries per second of Glass, the fastest of five other libraries, at equal recall on three CPUs' },
     stats: [
+      { value: '1.08×', label: 'hnswlib’s queries per second at recall 0.95 on SIFT1M' },
       { value: '1.12×', label: 'FAISS’s throughput at the same recall' },
-      { value: '175 µs', label: 'p50 latency at recall 0.974, one thread' },
-      { value: '10×', label: 'scaling on the 12 cores of one socket' },
+      { value: '5×', label: 'faster index builds than Glass, at most' },
       { value: '0', label: 'writes lost when the primary is killed under traffic' },
     ],
     problem: [
-      'Vector search sits under semantic search, recommendations and RAG, and most engineers only ever call it through a library. Epzero builds every layer itself: the graph, the distance kernels, the concurrency, the storage engine, replication and a browser build.',
-      'It also targets a production gap. Approximate indexes trade accuracy for speed, and in production almost nobody measures that accuracy. It drifts with deletes, filters and new queries, and a RAG system then answers from the wrong documents without anyone noticing.',
-      'Epzero’s recall guard re-answers a small sample of real queries exactly, reports live recall with a confidence interval, and adjusts search effort to hold a target. It can also explain why a given document was not retrieved.',
+      'Vector search sits under semantic search, recommendations and RAG. Most engineers only ever call it through a library. Epzero builds every layer itself: the graph, the distance kernels, the concurrency, the storage engine, replication and a browser build.',
+      'It also targets a production gap. Approximate indexes trade accuracy for speed. In production almost nobody measures that accuracy. It drifts with deletes, filters and new queries. A RAG system then answers from the wrong documents without anyone noticing.',
+      'Epzero’s recall guard re-answers a small sample of real queries exactly, reports live recall with a confidence interval and adjusts search effort to hold a target. It can also explain why a given document was not retrieved.',
     ],
     flow: {
       title: 'One engine, three targets',
       steps: [
-        { title: 'C++20 engine', body: 'HNSW with lock-free search, SQ8 quantization, and a database layer with a write-ahead log and snapshots.' },
+        { title: 'C++20 engine', body: 'HNSW with lock-free search, SQ8 quantization and a database layer with a write-ahead log and snapshots.' },
         { title: 'Distance kernels', body: 'AVX2, AVX-512, NEON and WASM SIMD128, each compiled separately and selected at runtime.' },
         { title: 'Native', body: 'Python bindings, benchmarks and a gRPC data node.' },
         { title: 'Cluster', body: 'A Go router over C++ nodes handles sharding, replication and failover.' },
@@ -89,14 +89,16 @@ export const projects: Project[] = [
       },
       {
         title: 'Against the field',
-        note: 'Same algorithm, same graph quality, every library on huge pages. Build time is for 1M vectors on 24 threads.',
+        note: 'Dedicated PACE nodes, one search thread, median of three interleaved rounds. Every library on huge pages. The Glass rows use each dataset’s best settings.',
         columns: ['Comparison', 'Result'],
         rows: [
-          ['QPS at recall 0.95, vs hnswlib', '1.08×'],
-          ['QPS at recall 0.95, vs FAISS', '1.12×'],
-          ['1M build time, Epzero / hnswlib / FAISS', '24.0 / 27.8 / 37.8 s (fastest build)'],
-          ['GIST1M, DEEP10M in 8-bit mode', 'Fastest of all tested, 1.08× and 1.15× Glass'],
-          ['GloVe-100, DBpedia OpenAI embeddings', 'Second to Glass, by 1.18× and 1.31×'],
+          ['GIST1M, DBpedia and DEEP10M vs Glass, three CPUs', '1.3–4.2× QPS at equal recall'],
+          ['GloVe-100 vs Glass, recall 0.90 and above', '1.1–1.5× QPS'],
+          ['Modern text embeddings (VIBE) vs Glass', '1.0–1.6× QPS'],
+          ['Text-to-image search (LAION, ImageNet-ALIGN) vs Glass', '1.8–3.5× QPS; Glass stops short of recall 0.91–0.94'],
+          ['Index builds vs Glass', 'Up to 5× faster, in less memory on the larger datasets'],
+          ['SIFT1M at recall 0.95 vs hnswlib and FAISS', '1.08× and 1.12× QPS'],
+          ['1M build time, Epzero / hnswlib / FAISS', '24.0 / 27.8 / 37.8 s'],
         ],
       },
       {
@@ -114,7 +116,7 @@ export const projects: Project[] = [
     decisions: [
       {
         title: 'Search is a memory problem',
-        body: 'Profiling showed that search is bound by memory latency, so the work targeted the memory system: 2 MiB huge pages, each vector stored beside its neighbor list, and prefetching so that up to 32 cache misses overlap instead of running in sequence.',
+        body: 'Profiling showed that search is bound by memory latency, so the work targeted the memory system: 2 MiB huge pages, each vector stored beside its neighbor list and prefetching so that up to 32 cache misses overlap instead of running in sequence.',
       },
       {
         title: 'An epoch-tagged visited set',
@@ -126,11 +128,11 @@ export const projects: Project[] = [
       },
       {
         title: 'Filtering picks its own strategy',
-        body: 'Each query chooses between an exact scan, a graph walk that skips excluded nodes, and a two-hop walk across them, using a cost model calibrated on a dedicated server.',
+        body: 'Each query chooses between an exact scan, a graph walk that skips excluded nodes and a two-hop walk across them, using a cost model calibrated on a dedicated server.',
       },
       {
         title: 'Rejected after measurement',
-        body: 'Graph reordering, early abandoning, LTO/PGO and in-memory RaBitQ were each measured, didn’t help, and were removed. Every optimization had to win an interleaved A/B test on SIFT1M.',
+        body: 'Graph reordering, early abandoning, LTO/PGO and in-memory RaBitQ were each measured, didn’t help and were removed. Every optimization had to win an interleaved A/B test on SIFT1M.',
       },
     ],
     failures: [
@@ -149,33 +151,34 @@ export const projects: Project[] = [
     ],
     caveats: [
       'Where huge pages are opt-in, Epzero requests them and other libraries don’t. The lead then grows to 1.46×, but the headline figure gives every library huge pages.',
-      'Glass leads on GloVe-100 and DBpedia.',
+      'Epzero trails Glass in three cases. On the older Intel Xeon at recall 0.90, it’s 0.87× on ImageNet-CLIP and 0.97–0.99× on Yandex. At recall 0.80 on GloVe-100 it’s 3% behind on one CPU.',
+      'The Glass comparison uses each dataset’s best settings, chosen on the queries it’s measured on. The public scoreboard lists every run, losses included.',
       'The cluster is built and tested in CI with a real three-node failover. Its cloud deployment is on hold.',
     ],
   },
   {
     slug: 'allfather',
     claim: 'Bug report in. Broken function out.',
-    pitch: 'Ranks up to 45,000 functions in 0.44 seconds. At function level it’s level with the best Claude 3.5 agent, for about 1/2,300 of the cost.',
+    pitch: 'On 580 bugs reported after every compared model’s training, it beats SweRank and every frontier model asked once. It also ties the best free coding agent.',
     labCta: 'Run the ranker',
     name: 'Allfather',
     kicker: 'AI code search · Learning to rank',
     tagline: 'Paste a bug report and get the functions most likely to need the fix.',
     summary:
-      'A ranking cascade over every function in a repository: code-aware BM25 and embeddings for recall, LambdaMART and a fine-tuned reranker for precision. It works in six languages and runs in the browser, and it is scored on bugs that real maintainers fixed.',
+      'A ranking cascade over every function in a repository: code-aware BM25 and embeddings for recall, LambdaMART and a fine-tuned reranker for precision. It works in six languages and runs in the browser. It is scored on bugs that real maintainers fixed.',
     live: { label: 'allfather.dev', url: 'https://allfather.dev/' },
     stack: ['Python', 'TypeScript', 'PyTorch', 'LightGBM', 'LoRA', 'Tree-sitter', 'WebAssembly', 'Cloudflare Workers', 'Modal'],
-    headline: { value: '79.4%', label: 'of 291 real bugs had a changed function in the top 10, out of 10k–45k candidates' },
+    headline: { value: '77.9%', label: 'of 580 bugs reported after every compared model’s training had a changed function in the top 10' },
     stats: [
-      { value: '93.0%', label: 'file-level hit@10 on 300 SWE-bench Lite issues' },
+      { value: '77.3%', label: 'on the agent subset, tied with the best free coding agent' },
+      { value: '79.4%', label: 'function hit@10 on SWE-bench Lite' },
       { value: '79.7%', label: 'function hit@10 on a sealed holdout from 184 unseen projects' },
-      { value: '$0.0002', label: 'estimated GPU cost per issue, vs $0.46–0.79 for agents' },
-      { value: '0.44 s', label: 'per issue for the full cascade on an L40S' },
+      { value: '$0', label: 'per bug in the browser, against $0.20–0.29 for paid agents' },
     ],
     problem: [
       'Before anyone can fix a bug, they have to find the code behind it. Agents can do this, but a Claude 3.5 agent costs tens of cents per issue, as their papers report. The question here was how far a cheap, measured retrieval cascade can go.',
       'The answer key is objective: the functions that the maintainers’ actual fix changed. Every issue is searched at the commit where the bug was reported, because searching at HEAD leaks the fix.',
-      'Plain BM25 started at 0.308 function recall@10. The final system reaches 0.772, and each step that moved it has a paired bootstrap behind it.',
+      'Plain BM25 started at 0.308 function recall@10. The final system reaches 0.772. Each step that moved it has a paired bootstrap behind it.',
     ],
     flow: {
       title: 'The ranking cascade',
@@ -188,6 +191,40 @@ export const projects: Project[] = [
       ],
     },
     results: [
+      {
+        title: 'fresh-2026: all 580 bugs',
+        note: 'Bugs from 74 projects in six languages, all reported after every compared model’s training cutoff. Answer keys were sealed by hash and the comparison written down before anything ran. Intervals are bootstrapped over projects.',
+        columns: ['System', 'hit@1', 'hit@10', '95% interval'],
+        rows: [
+          ['Allfather + GPU reranker', '46.7%', '77.9%', '73.4–82.4'],
+          ['Allfather, browser only', '46.0%', '75.3%', '70.1–80.1'],
+          ['SweRankEmbed-Large', '43.3%', '72.9%', '66.5–78.5'],
+          ['SweRankEmbed-Small', '37.4%', '65.9%', '59.4–71.9'],
+          ['gpt-6-astra, one call', '45.0%', '55.0%', '48.5–60.9'],
+          ['Gemini 3.8 Flash, one call', '39.3%', '53.3%', '47.1–59.3'],
+          ['gpt-6-luna, one call', '34.0%', '39.8%', '33.3–46.3'],
+          ['Qwen3-Coder-Next, one call', '29.0%', '36.7%', '30.6–42.8'],
+          ['gpt-oss-120b, one call', '21.7%', '27.2%', '21.1–33.5'],
+        ],
+        highlight: 0,
+      },
+      {
+        title: 'fresh-2026: the 198-bug agent subset',
+        note: 'Agents get a read-only checkout and tools to list, search and read files, with web access off. Costs are list prices for the tokens each run used, or GPU rental time.',
+        columns: ['System', 'Free', 'hit@1', 'hit@10', 'Cost per bug'],
+        rows: [
+          ['gpt-6-astra agent (Codex)', 'No', '79.3%', '86.9%', '$0.28'],
+          ['gpt-6-luna agent (Codex)', 'Yes', '65.2%', '77.3%', '$0.0032'],
+          ['Allfather, browser only', 'Yes', '46.0%', '77.3%', '$0'],
+          ['Allfather + GPU reranker', 'Yes', '47.5%', '76.8%', '$0.0012'],
+          ['SweRankEmbed-Large', 'Yes', '40.4%', '72.7%', '–'],
+          ['Qwen3-Coder-Next agent', 'Yes', '53.5%', '61.6%', '$0.027'],
+          ['gpt-6-astra, one call', 'No', '49.0%', '60.6%', '$0.54'],
+          ['Gemini 3.8 Flash, one call', 'Yes', '42.4%', '55.6%', '$0.10'],
+          ['gpt-oss-120b agent', 'Yes', '48.5%', '51.0%', '$0.049'],
+        ],
+        highlight: 2,
+      },
       {
         title: 'SWE-bench Lite',
         note: 'Nothing was trained or tuned on these issues. Function rows exclude 9 issues whose fix is module-level only.',
@@ -255,7 +292,7 @@ export const projects: Project[] = [
       },
       {
         title: 'Skip the 50 MB download',
-        body: 'With the GPU reranker on, the browser’s own language model added nothing measurable (81.9% vs 81.7%, p = 0.30), so the site doesn’t fetch it when the GPU answers.',
+        body: 'With the GPU reranker on, the browser’s own language model added nothing measurable in Python (81.9% vs 81.7%, p = 0.32), so the site doesn’t fetch it when the GPU answers.',
       },
     ],
     failures: [
@@ -273,7 +310,8 @@ export const projects: Project[] = [
       },
     ],
     caveats: [
-      'Allfather is level with the best LocAgent agent at function level, behind SweRank, and behind both at file level. Its models are about an order of magnitude smaller.',
+      'Paid frontier agents are more accurate (86.9% on the agent subset). Every agent ranks the right function first more often (65% to 79%, against Allfather’s 47%).',
+      'Allfather is level with the best LocAgent agent at function level, behind SweRank and behind both at file level. Its models are about an order of magnitude smaller.',
       'The holdout and Lite differ in projects, fix size and date, so comparing them is descriptive rather than controlled.',
       'On SWE-bench Lite, the browser pipeline reaches 69.1% function hit@10 against the GPU pipeline’s 79.4%.',
       'The first nightly Python-only run scored 66.3% function hit@10 on 80 fresh bugs, lower than on benchmarks.',
@@ -282,13 +320,13 @@ export const projects: Project[] = [
   {
     slug: 'khonsu',
     claim: 'Undo for AI agents.',
-    pitch: 'Record any agent once. Replay it bit-exactly with the model switched off. Fork a new future from any call. Works with every framework, and ships on PyPI and npm.',
+    pitch: 'Record any agent once. Replay it bit-exactly with the model switched off. Fork a new future from any call. Works with every framework and ships on PyPI and npm.',
     labCta: 'Rewind an agent',
     name: 'Khonsu',
     kicker: 'AI agent tooling · C++23',
     tagline: 'A time-travel debugger for AI agents: record once, replay exactly, fork from any call.',
     summary:
-      'Khonsu records every model call, tool call and file change an agent makes. It replays the run bit-exactly with no model and no network, shows the workspace at any moment, and names the exact JSON field that drifted. It works with any language and framework.',
+      'Khonsu records every model call, tool call and file change an agent makes. It replays the run bit-exactly with no model and no network, shows the workspace at any moment and names the exact JSON field that drifted. It works with any language and framework.',
     live: { label: 'Khonsu site', url: 'https://lazeeez.github.io/Khonsu/' },
     stack: ['C++23', 'OpenSSL', 'WebAssembly', 'Python SDK', 'TypeScript SDK', 'React 19', 'Merkle trees', 'CRDTs'],
     headline: { value: '24 / 24', label: 'replays identical to the recorded run, with the model server switched off' },
@@ -299,18 +337,18 @@ export const projects: Project[] = [
       { value: '30 vs 0', label: 'calls kept after kill -9, against vcrpy' },
     ],
     problem: [
-      'Agents are hard to debug because they never do the same thing twice. In a study on a real coding agent, the same task and prompt produced different code in 16 of 16 live re-runs, and tests flipped between pass and fail on 5 of 8 tasks.',
-      'Existing tools cover pieces. Tracing products show runs but can’t re-execute them, HTTP cassettes break on any prompt change, and framework checkpointers are tied to one framework and ignore the workspace.',
+      'Agents are hard to debug because they never do the same thing twice. In a study on a real coding agent, the same task and prompt produced different code in 16 of 16 live re-runs. Tests flipped between pass and fail on 5 of 8 tasks.',
+      'Existing tools cover pieces. Tracing products show runs but can’t re-execute them, HTTP cassettes break on any prompt change and framework checkpointers are tied to one framework and ignore the workspace.',
       'Khonsu records at the HTTP boundary, so any agent that calls an OpenAI-compatible or Anthropic API works without code changes.',
     ],
     flow: {
       title: 'From a run to a recording you can travel through',
       steps: [
         { title: 'Record', body: 'A local proxy captures each exchange. Every response is fdatasync’d before the agent can observe it.' },
-        { title: 'Snapshot', body: 'The workspace is captured before every call as a Merkle tree, and only new objects are appended.' },
+        { title: 'Snapshot', body: 'The workspace is captured before every call as a Merkle tree. Only new objects are appended.' },
         { title: 'Match', body: 'Requests match on XXH3 of canonical JSON plus an occurrence count, so parallel calls replay in any order.' },
         { title: 'Replay or fork', body: 'Calls are served from the recording. A fork restores the files and goes live from call N.' },
-        { title: 'Share', body: 'Merkle anti-entropy sync exchanges only what differs, and notes merge as CRDTs with no coordinator.' },
+        { title: 'Share', body: 'Merkle anti-entropy sync exchanges only what differs. Notes merge as CRDTs with no coordinator.' },
       ],
     },
     results: [
@@ -368,11 +406,11 @@ export const projects: Project[] = [
       },
       {
         title: 'Secrets never reach disk',
-        body: 'Authorization and API-key headers are stored only as <redacted>, and .env files and credentials are never captured in snapshots.',
+        body: 'Authorization and API-key headers are stored only as <redacted>. Snapshots never capture .env files or credentials.',
       },
       {
         title: 'Tamper evidence',
-        body: 'Every frame has a CRC32C and the end frame commits to a hash chain. One flipped bit fails verify, and a CRC-valid rewrite still breaks the chain.',
+        body: 'Every frame has a CRC32C and the end frame commits to a hash chain. One flipped bit fails verify. A CRC-valid rewrite still breaks the chain.',
       },
     ],
     failures: [
@@ -382,7 +420,7 @@ export const projects: Project[] = [
       },
       {
         title: 'A replay bug in Khonsu itself',
-        body: 'The study found that rerun tools returned fresh output, and pytest’s “passed in 0.03s” made 11 of 24 replays miss. The fix is pinned by a regression test.',
+        body: 'The study found that rerun tools returned fresh output, so pytest’s “passed in 0.03s” made 11 of 24 replays miss. The fix is pinned by a regression test.',
       },
       {
         title: 'A shutdown race',
@@ -390,9 +428,9 @@ export const projects: Project[] = [
       },
     ],
     caveats: [
-      'Engine timings are from one reference laptop, and the benchmarks page re-runs them on the visitor’s device.',
+      'Engine timings are from one reference laptop. The benchmarks page re-runs them on the visitor’s device.',
       'The study used one local model on 8 tasks, so it demonstrates the behavior without estimating it across all agents.',
-      'The CLI runs on Linux, or Windows via WSL. macOS is on the roadmap.',
+      'The CLI runs on Linux or on Windows via WSL. macOS is on the roadmap.',
     ],
   },
   {
@@ -416,13 +454,13 @@ export const projects: Project[] = [
     ],
     problem: [
       'Payment systems fail in the gaps: a lost response, a retried request, a crash between two writes. The cost of being wrong is someone’s money.',
-      'Maat treats these failures as the main design problem. Every money movement is a balanced double-entry posting, every guarantee has a test that fails when the rule is removed, and the system is load-tested and broken on purpose.',
-      'After each run, a verifier replays every intent under its original key. Every wallet must add up, the ledger must pass its invariant check, and the ledger, settlement and bank must all agree.',
+      'Maat treats these failures as the main design problem. Every money movement is a balanced double-entry posting, every guarantee has a test that fails when the rule is removed and the system is load-tested and broken on purpose.',
+      'After each run, a verifier replays every intent under its original key. Every wallet must add up, the ledger must pass its invariant check and the ledger, settlement and bank must all agree.',
     ],
     flow: {
       title: 'The path of a payment',
       steps: [
-        { title: 'Edge', body: 'Envoy is the only way in. It verifies RS256 tokens and HMAC-signed merchant requests, and strips client identity headers.' },
+        { title: 'Edge', body: 'Envoy is the only way in. It verifies RS256 tokens and HMAC-signed merchant requests and strips client identity headers.' },
         { title: 'Payment service', body: 'Client-chosen idempotency keys are leases with fencing tokens. A write-ahead state survives a lost ledger response.' },
         { title: 'Ledger', body: 'Append-only double-entry postings over mutual TLS, with reserve-then-capture holds and one conditional balance update.' },
         { title: 'Outbox', body: 'Events are written in the same transaction as the state change, then relayed to Kafka with their trace restored.' },
@@ -451,7 +489,7 @@ export const projects: Project[] = [
         ],
       },
       {
-        title: 'Guarantees, and the test behind each',
+        title: 'Guarantees and the test behind each',
         columns: ['Guarantee', 'Test'],
         rows: [
           ['A wallet is never overdrawn', '1,000 concurrent debits on ¥300: exactly 300 succeed'],
@@ -475,7 +513,7 @@ export const projects: Project[] = [
       },
       {
         title: 'A rate can’t create money',
-        body: 'Each account is in one currency, and a conversion is one entry that balances in both through a platform position. An entry whose totals agree while its currencies don’t is refused.',
+        body: 'Each account is in one currency. A conversion is one entry that balances in both through a platform position. An entry whose totals agree while its currencies don’t is refused.',
       },
       {
         title: 'Keep the trace across the outbox',
@@ -503,7 +541,7 @@ export const projects: Project[] = [
     caveats: [
       'All numbers come from one machine with single service instances, so they show correctness under failure and not availability. A killed service is down until it restarts.',
       'Past roughly 150 to 300 requests a second, most requests time out.',
-      'Balances are play money and the bank is simulated. The public server sleeps when idle, and a button wakes it in about 90 seconds.',
+      'Balances are play money and the bank is simulated. The public server sleeps when idle. A button wakes it in about 90 seconds.',
       'The AWS Terraform is validated but has never been applied. The fraud model is trained on simulated payments, so its accuracy says nothing about real fraud.',
     ],
   },

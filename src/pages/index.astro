@@ -40,7 +40,7 @@ const jsonLd = {
     <p class="place rise">Backend and AI engineer · Tokyo</p>
     <h1><span class="mask"><span class="rise">Lajat</span></span> <span class="mask"><span class="rise" style="--at: 90ms">Manekar</span></span></h1>
     <p class="lead rise" style="--at: 240ms">
-      I work on the backend of <b>NEC HYDRAstor</b>, a storage grid rated to 350 petabytes, and on NEC’s in-house generative AI platform. Outside work, I build
+      I work on the backend of <b>NEC HYDRAstor</b>, a storage grid rated to 350 petabytes. I also work on NEC’s in-house generative AI platform. Outside work, I build
       infrastructure from first principles and measure it against the best in the field.
     </p>
     <dl class="facts rise" style="--at: 300ms">
@@ -64,12 +64,12 @@ const jsonLd = {
         open source. I started my career at ElasticRun, co-leading the work that made Central Authentication Service logins about 10x faster at peak and designing a multi-provider SMS routing service.
       </p>
       <p>
-        In 2023 MariaDB selected me as a Google Summer of Code contributor for its ColumnStore engine. The same year I took an offer from a company in Japan, and I
-        began learning Japanese from scratch so I could take it. I moved to Tokyo in February 2024, and I’ve been working here ever since.
+        In 2023 MariaDB selected me as a Google Summer of Code contributor for its ColumnStore engine. The same year I took an offer from a company in Japan. I
+        began learning Japanese from scratch so I could take it. I moved to Tokyo in February 2024 and have been working here ever since.
       </p>
       <p>
         In January 2026 I began a Master’s in Computer Science at Georgia Tech, specializing in artificial intelligence. I’m drawn to the layer where systems meet
-        machine learning: storage engines, retrieval, and the infrastructure that makes AI dependable.
+        machine learning: storage engines, retrieval and the infrastructure that makes AI dependable.
       </p>
     </div>
   </section>
@@ -78,7 +78,7 @@ const jsonLd = {
     <p class="section-kicker">Day job</p>
     <h2 class="big">Inside a 350 PB storage grid.</h2>
     <p class="intro">
-      Since February 2024 I’ve been a backend engineer in Tokyo on NEC HYDRAstor, the scale-out backup system enterprises trust with their data, and on NGS, NEC’s
+      Since February 2024 I’ve been a backend engineer in Tokyo on NEC HYDRAstor, the scale-out backup system enterprises trust with their data. I also work on NGS, NEC’s
       generative AI platform. The specifics are confidential, so this is what I can tell you.
     </p>
     <ol class="streams">
@@ -157,7 +157,16 @@ const jsonLd = {
             <div>
               <h3>{job.title}</h3>
               <p class="org">{job.org} · {job.place}</p>
-              <ul>{job.points.map((point) => <li>{point}</li>)}</ul>
+              <div class="groups">
+                {
+                  job.groups.map((group) => (
+                    <div>
+                      {group.label && <h4>{group.label}</h4>}
+                      <ul>{group.points.map((point) => <li>{point.split('**').map((part, index) => (index % 2 ? <b>{part}</b> : part))}</li>)}</ul>
+                    </div>
+                  ))
+                }
+              </div>
             </div>
           </li>
         ))
@@ -409,10 +418,6 @@ const jsonLd = {
     padding-block: clamp(3rem, 6vw, 5rem);
     border-top: 1px solid var(--line);
   }
-  /* The timeline needs the width, so its heading sits above it. */
-  #experience {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .band > h2 {
     font-size: clamp(2.25rem, 3.8vw, 3.25rem);
     line-height: 1;
@@ -529,16 +534,18 @@ const jsonLd = {
   }
   .timeline > li {
     display: grid;
-    grid-template-columns: 10rem minmax(0, 1fr);
-    gap: 1.25rem;
+    gap: 0.35rem;
     padding-block: 1.1rem;
     border-bottom: 1px solid var(--line);
   }
   .timeline > li:first-child {
     padding-top: 0;
   }
+  .timeline > li:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
   .timeline > li > span {
-    padding-top: 0.2rem;
     font-family: var(--mono);
     font-size: 0.75rem;
     color: var(--muted);
@@ -551,13 +558,35 @@ const jsonLd = {
     font-size: 0.9375rem;
     color: var(--muted);
   }
+  .groups {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem clamp(1.5rem, 3vw, 2.5rem);
+    margin-top: 0.9rem;
+  }
+  .groups > :only-child {
+    grid-column: 1 / -1;
+  }
+  .groups h4 {
+    margin-bottom: 0.4rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--accent);
+  }
   .timeline ul {
     display: grid;
     gap: 0.35rem;
-    margin-top: 0.7rem;
-    font-size: 1rem;
-    line-height: 1.5;
+    font-size: 0.9375rem;
+    line-height: 1.45;
     color: var(--muted);
+    text-wrap: pretty;
+  }
+  .timeline ul b {
+    font-weight: 600;
+    color: var(--ink);
   }
   .timeline ul li {
     position: relative;
@@ -667,6 +696,9 @@ const jsonLd = {
     }
   }
   @media (max-width: 560px) {
+    .groups {
+      grid-template-columns: minmax(0, 1fr);
+    }
     .timeline > li {
       grid-template-columns: minmax(0, 1fr);
       gap: 0.3rem;
