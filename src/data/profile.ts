@@ -7,7 +7,7 @@ export const profile = {
   linkedin: 'https://www.linkedin.com/in/lajat-manekar-50137317a/',
   resume: '/resume',
   description:
-    'I’m a backend and AI engineer in Tokyo, working on NEC HYDRAstor and NGS. I also build systems solo, including a vector database and AI code search.',
+    'I’m Lajat Manekar, a backend and AI engineer in Tokyo. Outside of work, I skate, surf or build systems developers can use in their own work.',
 };
 
 export const experience = [
