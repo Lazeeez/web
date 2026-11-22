@@ -219,7 +219,7 @@ export const flows: Record<string, Flow> = {
           { from: 'parse', to: 'index', title: 'Parse on worker threads', body: 'Tree-sitter in WebAssembly runs on up to four threads. A partial index is published every 2.5 s, so large repositories are searchable while loading.' },
           { from: 'index', to: 'embed', title: 'Embed with a 16.8 MB model', body: 'A static model needs no neural network at encode time, so it handles thousands of functions a second per thread.' },
           { from: 'issue', to: 'hybrid', title: 'Rank instantly', body: 'A LambdaMART model, shipped as JSON trees, ranks 33 features in milliseconds, with no server involved.' },
-          { from: 'hybrid', to: 'ce', title: 'An opt-in GPU reads the top 50', body: 'If the visitor switches it on, a reranker on Modal scores the top 50, adding 2.7 points on unseen projects. The browser’s order stays if it doesn’t answer.' },
+          { from: 'hybrid', to: 'ce', title: 'An opt-in GPU reads the top 50', body: 'If the visitor switches it on, a reranker on Modal scores the top 50, adding 2.7 points on held-out projects. The browser’s order stays if it doesn’t answer.' },
           { from: 'ce', to: 'out', title: 'Same results as the Python engine', body: 'Parity tests require identical units, scores and ranker inputs, so the browser inherits the measured accuracy.' },
         ],
       },

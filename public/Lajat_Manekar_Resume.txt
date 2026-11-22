@@ -3,58 +3,49 @@ Software Engineer, Backend and AI
 Tokyo, Japan | lajatm9@gmail.com | lajatbeinga.dev | https://github.com/Lazeeez | https://www.linkedin.com/in/lajat-manekar-50137317a/
 
 SUMMARY
-Software engineer with about four years of experience across enterprise storage, generative AI platforms and high-performance retrieval. Work on NEC HYDRAstor (a backup platform rated to 350 PB) and NGS (a generative AI platform for 20,000 users). Independently built a vector database that outperforms Meta’s FAISS. Pursuing an MS in Computer Science (AI) at Georgia Tech.
+I am a software engineer with nearly four years of experience, now at NEC. On my own I built a vector database that outperforms Meta’s FAISS and a code search engine that matches the best published retriever.
 
 EXPERIENCE
-Backend Engineer, Human Resocia (assigned to NEC) | Tokyo, Japan | Feb 2024 – Present
-NEC HYDRAstor
-- Rebuilt CI/CD testing from scratch on 10+ concurrent servers: 90% coverage, 40% less manual testing, 20% faster deploys.
-- Improved performance by 20% on a backup platform rated to 350 PB by reducing lock contention in critical backend paths.
-- Resolved 100+ bugs and shipped module updates as patches on a mature enterprise codebase.
-- Cut incident response time by 30% with support and engineering teams, maintaining 99.9% uptime.
-- Shipped product features from requirements through release, refactoring 5,000+ lines of legacy code along the way.
-NEC Generative AI Service (NGS)
-- Built backend services for NEC’s generative AI platform: 20,000 users, 500 concurrent streams, 25 ms p99 gateway overhead.
-- Cut p95 time to first token by 35% with semantic caching and pooled connections to inference servers.
-- Raised recall@10 from 0.71 to 0.89 with BM25 hybrid search and cross-encoder reranking across 2M documents.
-- Held 99.9% availability with rate limiting, circuit breakers and automatic inference failover.
-- Raised GPU utilization by 30% with dynamic request batching, cutting inference cost per request by 25%.
-Relocation to Japan, Career Break | Pune, India to Tokyo, Japan | Jan 2023 – Feb 2024
-- Accepted an offer in Tokyo, learned Japanese from scratch to NAT-TEST N3 and was selected for Google Summer of Code.
+Backend Engineer, NEC Corporation (via Human Resocia) | Tokyo, Japan | Feb 2024 – Present
+HYDRAstor: scale-out backup storage, rated to 350 PB
+- Rebuilt the backend’s CI/CD test pipeline from scratch to run across 10+ servers in parallel. Coverage reached 90%, manual testing fell by 40% and deployments got 20% faster for every team.
+- Found and removed lock contention in critical backend paths, improving system performance by 20%.
+- Fixed more than 100 bugs and shipped the fixes as module patch releases.
+- Received NEC’s Value Engineering (VE) President’s Award.
+NGS: NEC’s in-house generative AI platform, 20,000 users
+- Built backend services for the gateway, which holds 500 concurrent streams at 99.9% availability.
+- Added BM25 hybrid search and a cross-encoder reranker, raising retrieval recall@10 from 0.71 to 0.89.
+- Cut p95 time to first token by 35% with semantic caching and inference cost by 25% with GPU batching.
+Career break: moved to Japan and learned Japanese from scratch (NAT-TEST N3) | Jan 2023 – Feb 2024
 Associate Software Engineer (promoted from Intern), ElasticRun | Pune, India | Jan 2022 – Jan 2023
-- Co-led Central Authentication Service optimization, accelerating peak-period logins by about 10x.
-- Designed a multi-provider SMS routing service that held about 99% availability during provider outages.
-- Co-led performance optimization of a high-volume shipment application across its APIs and database.
-- Built a cloud automation and change management platform, centralizing operations across Kubernetes clusters.
-- Developed a MySQL compatibility layer for a MariaDB framework, preparing it for migration to TiDB.
+- Co-led the Central Authentication Service optimization that made peak-hour logins about 10× faster.
+- Designed a multi-provider SMS routing service that stayed about 99% available during outages.
+- Built a cloud automation and change management platform for operations across Kubernetes clusters.
 
-INDEPENDENT PROJECTS
-Epzero, a vector database from scratch | epzero.dev | Paper in preparation (CLEF 2027) | C++20, AVX-512, Python, Go | 2026
-- Served 1.3–4.2× the QPS of Glass (fastest of five rival libraries) and beat Meta’s FAISS by 12% at equal recall.
-- Released 0.5.0 on PyPI with self-configuring builds and LangChain, LlamaIndex and Haystack integrations.
-- Achieved zero lost writes during primary failover under traffic, with a crash-safe WAL and linearizable strong reads.
-Allfather, AI bug localization | allfather.dev | Paper in preparation (IISTA 2027) | Python, PyTorch, LightGBM, Qwen3 | 2026
-- Beat SweRank and frontier models asked once on 580 bugs newer than their training: 77.9% top-10 vs 72.9% and 55.0%.
-- Tied the best free coding agent at 77.3% at no cost in the browser, against $0.20–0.29 per bug for paid agents.
-- Scored 79.4% on SWE-bench Lite and 79.7% on a sealed holdout of 184 unseen projects with a LoRA-tuned Qwen3 reranker.
-Maat, a QR payment platform | maatwallet.app | Java, Kotlin, gRPC, Kafka, TiDB, Redis, Kubernetes | 2026
-- Lost no money across 13 load and chaos runs using idempotency keys, a transactional outbox and conditional ledger updates.
-- Sustained 150 payments per second at 63 ms p99 with zero failed requests on one machine.
-- Guaranteed no overdrafts under contention and built a verifier that flagged all 200 wallets corrupted by a planted bug.
+PROJECTS
+Epzero | vector database written from scratch in C++20 | epzero.dev | paper in preparation (CLEF 2027) | 2026
+- Wrote the whole engine myself, including the HNSW index, hand-written AVX-512 distance kernels, lock-free reads, a write-ahead log and a replicated cluster behind a Go router.
+- Benchmarked it on dedicated servers against five other libraries. It answers 1.3–4.2× as many queries per second as Zilliz’s Glass (the fastest of them) and 1.12× as many as Meta’s FAISS at equal recall.
+- Published it on PyPI with LangChain, LlamaIndex and Haystack integrations.
+Allfather | finds the function behind a bug report | allfather.dev | paper in preparation (IISTA 2027) | 2026
+- Built a ranking pipeline that reads a bug report and returns the functions most likely to need the fix, using BM25, code embeddings, LambdaMART and a Qwen3 reranker I fine-tuned with LoRA.
+- Tested it on 580 recent bugs in six languages. It puts a changed function in the top 10 for 77.6% of them, level with SweRank’s retriever (76.9%) and far ahead of frontier models asked once (52.6% at best).
+- Raised top-10 accuracy on SWE-bench Lite from 32.6% with plain BM25 to 79.4%.
+Maat | QR payment platform | maatwallet.app | 2026
+- Built a payment platform around a double-entry ledger, in Java and Kotlin on Kafka and TiDB.
+- Wrote a chaos tool that kills services mid-payment and audits every wallet: no money lost in 13 runs.
 
 EDUCATION
-Master of Science in Computer Science (AI Specialization), Georgia Institute of Technology | GPA 3.66 | Expected Fall 2027
-Bachelor of Technology in Computer Science, Vishwakarma Institute of Technology, Pune | Aug 2018 – Jul 2022
+Georgia Institute of Technology, MS in Computer Science (AI specialization), GPA 3.66 | Expected Fall 2027
+Vishwakarma Institute of Technology, Pune, B.Tech in Computer Science | Aug 2018 – Jul 2022
 
 SKILLS
-Programming: C++, Python, Java, Kotlin, Go, TypeScript, SQL, Shell
-Backend and Systems: Distributed Systems, Microservices, System Design, Multithreading, gRPC, Kafka, Redis, TiDB
-AI and Machine Learning: PyTorch, LightGBM, Learning to Rank, Embeddings, Vector Search, Hybrid Retrieval, LLM Fine-Tuning
-Testing and Reliability: Fuzzing, Sanitizers, Chaos Testing, Linearizability Checking, Observability
-Infrastructure: Linux, AWS, Azure, Docker, Kubernetes, Helm, Terraform, CI/CD, Jenkins, Prometheus, Grafana, OpenTelemetry
-Spoken Languages: English, Japanese (JLPT N3 equivalent / NAT-TEST)
+Languages: C++, Python, Java, Kotlin, Go, TypeScript, SQL
+Backend: Distributed Systems, Microservices, System Design, Spring Boot, gRPC, Kafka, Redis, TiDB
+AI and ML: PyTorch, LLM Fine-Tuning (LoRA), RAG, Learning to Rank, Embeddings, Vector Search
+Infrastructure: Linux, AWS, Azure, Docker, Kubernetes, Terraform, CI/CD, Observability, OpenTelemetry
+Spoken Languages: English, Japanese (JLPT N3 equivalent / NAT-TEST), German (currently learning)
 
-ACHIEVEMENTS
-- Received the NEC Value Engineering (VE) President’s Award.
-- Ranked among the top 50 all-time contributors to TheAlgorithms/C-Plus-Plus (34,800+ GitHub stars).
-- Selected as one of six MariaDB contributors for Google Summer of Code 2023, assigned fuzzing for its ColumnStore engine.
+OPEN SOURCE
+- One of the 50 most active contributors to TheAlgorithms/C-Plus-Plus (34,800+ GitHub stars).
+- Selected as one of six MariaDB contributors for Google Summer of Code 2023 (ColumnStore fuzzing).

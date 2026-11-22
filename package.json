@@ -7,7 +7,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "resume": "astro build && node scripts/resume.mjs"
+    "resume": "astro build && node scripts/resume.mjs",
+    "resumes": "node scripts/resumes.mjs"
   },
   "devDependencies": {
     "astro": "^7.4.4",

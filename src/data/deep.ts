@@ -37,6 +37,14 @@ export const deep: Record<string, Deep> = {
           'All benchmarks now run from one process, in interleaved rounds, on a Slurm-exclusive node where repeated runs agree within 0.5%. Search changes are measured on an identical saved graph, so recall is identical by construction.',
         ],
       },
+      {
+        title: 'Research: does the index matter over time?',
+        paragraphs: [
+          'Epzero also anchors a research study, written up for CLEF 2027. LongEval evaluates retrieval over successive snapshots of a growing collection, but its dense baselines use exact search. Real deployments run an approximate index that’s built once and updated in place. I measured whether conclusions drawn with exact search still hold, on three snapshots of up to 1.66 million documents, comparing Epzero, FAISS HNSW and FAISS IVF with exact search under a protocol frozen before any test query ran.',
+          'So far the answer is mostly yes. The approximate-minus-exact nDCG@10 gap stays below 0.012 at every snapshot. An index maintained in place is bit-identical to a rebuild from the same history in all 27 comparisons. For Epzero the change over time was inconclusive, because its calibration never widened the search while recall drifted from 94.5% to 93.5%.',
+          'The finding I didn’t expect: HNSW misses documents inserted later 1.5 to 1.6 times as often as older ones at the same exact rank. Building the same collection in reversed arrival order removes the excess, so it’s an insertion-order effect. Reordering doesn’t fix effectiveness, though. A wider search does: at about 98% recall the gap falls to 0.002–0.003.',
+        ],
+      },
     ],
     tables: [
       {
@@ -168,13 +176,17 @@ export const deep: Record<string, Deep> = {
       { idea: 'Following the call graph', result: '+0.3 points', why: 'Only 15% of misses were one call from a top hit, so the ceiling was low. Not significant.' },
       { idea: 'Off-the-shelf rerankers', result: 'No gain', why: 'Matched the existing ranking. Fine-tuning on hard negatives is what made the reranker work.' },
       { idea: 'A learned query projection', result: 'MRR 0.287 → 0.220', why: 'Worse in every fold on held-out projects.' },
-      { idea: 'One distilled reranker', result: 'File top-1 0.690 → 0.660', why: 'Better on validation, worse on Lite. Kept the ensemble. The record says it was a test-set decision.' },
+      { idea: 'One distilled reranker', result: 'File top-1 0.690 → 0.660', why: 'Better on validation, worse on Lite, so I kept the two adapters.' },
       { idea: 'A tiny browser reranker', result: '+0.5 points', why: 'Within noise, for a 23 MB download.' },
       { idea: 'A reranker that reads the whole report', result: '+1.3 points', why: 'Real but below the 2-point bar set in advance, so the site keeps the current adapter.' },
+      { idea: 'Choosing the next step per bug', result: 'No gain', why: 'On a 47-bug pilot, reranking the top 50 every time already found everything the best per-bug choice would have.' },
+      { idea: 'Reading the start and end of long texts', result: '+1 bug, −1 bug', why: 'Helped one bug on the projects it was designed on and lost one on the validation projects.' },
+      { idea: 'Building the candidate list differently', result: 'No coverage gain', why: 'Full-report BM25, field fusion and following the names a report mentions added nothing on more than one project.' },
       { idea: 'Hyperparameter tuning', result: 'Within noise', why: 'Every LightGBM variant matched the defaults.' },
     ],
     broke: [
       { title: 'A corrupted embedding store', body: 'After an unrelated change, the hybrid baseline fell from 0.571 to 0.103, which couldn’t be a modeling effect. A batch containing the same key twice advanced the row counter by one but wrote two rows, so later batches overwrote other keys. I caught it because every rebuild prints the baseline beside the new model. I repaired the store from the first bad row, added a regression test and superseded the affected results.' },
+      { title: 'A comparison I had to correct', body: 'My first fresh-2026 analysis showed Allfather significantly ahead of SweRank. An audit found that SweRank’s saved predictions weren’t being matched to functions the same way as Allfather’s. I rescored every system against the full list of declarations in each bug’s code, without consulting the answer key. The lead shrank to 0.7 points, with an interval from −2.7 to +4.0, so I withdrew the claim.' },
       { title: 'A leak-prone benchmark, by default', body: 'Searching at HEAD leaks the fix. Git-history features can leak too. Retrieval at the wrong commit is treated as a bug, history uses strict ancestors only and both boundaries have tests.' },
       { title: 'Rust tests polluting results', body: 'Rust keeps tests in the same file as code, so excluding test files wasn’t enough. Modules named tests or marked cfg(test) are now skipped by the parser.' },
       { title: 'A failed large-repository search', body: 'The site broke on big repositories once GitHub’s API limit was hit. The audit caught it. The loader now reads the commit and file list from the archive, with no API call.' },

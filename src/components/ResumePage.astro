@@ -1,0 +1,247 @@
+---
+// The résumé as a web page. The PDF is set separately with LaTeX from the same data.
+import Base from '../layouts/Base.astro';
+import type { resume as Resume } from '../data/resume';
+
+interface Props {
+  resume: typeof Resume;
+  title: string;
+  description: string;
+}
+
+const { resume, title, description } = Astro.props;
+---
+
+<Base title={title} description={description}>
+  <div class="page">
+    <div class="tools">
+      <p>Also available as a PDF or plain text.</p>
+      <p class="buttons">
+        <a class="btn btn-primary" href="/Lajat_Manekar_Resume.pdf" download>Download PDF</a>
+        <a class="btn" href="/Lajat_Manekar_Resume.txt" download>Plain text</a>
+      </p>
+    </div>
+
+    <article class="sheet" data-resume>
+      <header>
+        <h1>{resume.name}</h1>
+        <p class="title">{resume.title}</p>
+        <p class="contact">{resume.location}{resume.links.map((item) => <> | <a href={item.href}>{item.text}</a></>)}</p>
+      </header>
+
+      <section>
+        <h2>Summary</h2>
+        <p>{resume.summary}</p>
+      </section>
+
+      <section>
+        <h2>Experience</h2>
+        {
+          resume.experience.map((job) =>
+            'line' in job ? (
+              <p class="row entry"><span><b>{job.line}</b>: {job.text}</span><span class="when">{job.dates}</span></p>
+            ) : (
+              <div class="entry">
+                <p class="row"><span><b>{job.company}</b>{job.note ? ` (${job.note})` : ''}</span><span class="when">{job.location}</span></p>
+                <p class="row"><span><i>{job.role}</i></span><span class="when"><i>{job.dates}</i></span></p>
+                {job.groups.map((group) => (
+                  <>
+                    {group.label && <p class="group"><b>{group.label}</b>: {group.detail}</p>}
+                    <ul>{group.points.map((point) => <li>{point}</li>)}</ul>
+                  </>
+                ))}
+              </div>
+            ),
+          )
+        }
+      </section>
+
+      <section>
+        <h2>{resume.projectsTitle}</h2>
+        {
+          resume.projects.map((project) => (
+            <div class="entry">
+              <p class="row">
+                <span><b>{project.name}</b> | {project.tagline} | <a href={project.link.href}>{project.link.text}</a>{project.paper && <> | <i>{project.paper}</i></>}</span><span class="when">{project.dates}</span>
+              </p>
+              <ul>{project.points.map((point) => <li>{point}</li>)}</ul>
+            </div>
+          ))
+        }
+      </section>
+
+      <section>
+        <h2>Education</h2>
+        {resume.education.map((item) => <p class="row"><span><b>{item.school}</b>, {item.degree}</span><span class="when">{item.dates}</span></p>)}
+      </section>
+
+      <section>
+        <h2>Skills</h2>
+        {resume.skills.map((group) => <p><b>{group.label}:</b> {group.items}</p>)}
+      </section>
+
+      <section>
+        <h2>{resume.extras.title}</h2>
+        <ul>{resume.extras.items.map((item) => <li><a href={item.href}>{item.text}</a></li>)}</ul>
+      </section>
+    </article>
+  </div>
+</Base>
+
+<style>
+  .page {
+    container-type: inline-size;
+    max-width: 62rem;
+    margin-inline: auto;
+    padding: 5.5rem var(--gutter) 4rem;
+  }
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    margin-bottom: 1.25rem;
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+  .buttons {
+    display: flex;
+    gap: 0.5rem;
+  }
+  /* A sheet of paper in either theme. */
+  .sheet {
+    padding: clamp(1.25rem, 5vw, 3rem);
+    background: #fff;
+    color: #111;
+    font-family: Charter, 'Bitstream Charter', Georgia, 'Times New Roman', serif;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    box-shadow: 0 16px 50px rgb(0 0 0 / 0.3);
+  }
+  header {
+    text-align: center;
+  }
+  h1 {
+    font-family: inherit;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1.15;
+    text-wrap: initial;
+  }
+  .title {
+    margin-top: 0.2rem;
+    font-size: 1.0625rem;
+  }
+  .contact {
+    margin-top: 0.2rem;
+    overflow-wrap: anywhere;
+  }
+  section {
+    margin-top: 1rem;
+  }
+  h2 {
+    margin-bottom: 0.4rem;
+    padding-bottom: 0.1rem;
+    border-bottom: 1px solid #111;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: uppercase;
+    text-wrap: initial;
+  }
+  .entry {
+    margin-bottom: 0.55rem;
+  }
+  /* The date sits at the right edge, where a reader scanning for it expects it. */
+  .row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1em;
+  }
+  .when {
+    flex: none;
+    white-space: nowrap;
+  }
+  .group {
+    margin-top: 0.3rem;
+  }
+  .group b {
+    font-style: italic;
+  }
+  b {
+    font-weight: 700;
+  }
+  .sheet a {
+    color: #0b3d91;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .sheet li a {
+    color: inherit;
+  }
+  ul {
+    margin-top: 0.15rem;
+    padding-left: 0.2rem;
+    list-style: none;
+  }
+  li {
+    margin-top: 0.1rem;
+    padding-left: 0.9em;
+    text-indent: -0.9em;
+    text-wrap: pretty;
+  }
+  li::before {
+    content: '•';
+    margin-right: 0.45em;
+  }
+  /* On larger screens the sheet keeps A4's proportions, like the PDF. */
+  @media screen and (min-width: 48rem) {
+    .sheet {
+      padding: 5cqi 6.2cqi;
+      font-size: 1.62cqi;
+    }
+    h1 {
+      font-size: 3.6cqi;
+    }
+    .title {
+      font-size: 1.8cqi;
+    }
+    h2 {
+      font-size: 1.5cqi;
+    }
+  }
+  @media screen and (max-width: 47.99rem) {
+    header {
+      text-align: left;
+    }
+    .row {
+      display: block;
+    }
+    .when {
+      display: block;
+      white-space: normal;
+      color: #444;
+    }
+    li a {
+      line-height: 1.9;
+    }
+  }
+  @media print {
+    .tools {
+      display: none;
+    }
+    .page {
+      max-width: none;
+      padding: 0;
+    }
+    .sheet {
+      padding: 0;
+      box-shadow: none;
+      font-size: 9.5pt;
+    }
+  }
+</style>

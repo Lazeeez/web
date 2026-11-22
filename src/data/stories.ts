@@ -92,6 +92,7 @@ export const stories: Record<string, Story> = {
       'Automatic configuration that matched hand-tuned settings and held recall 0.949–0.957 against a 0.95 target.',
       'Released as 0.5.0 on PyPI for Linux, macOS and Windows. Its LangChain, LlamaIndex and Haystack stores pass each framework’s own test suite.',
       'Hybrid search reached nDCG@10 0.713 on BEIR SciFact, scored exactly as trec_eval scores it.',
+      'A step-by-step guide reproduces every published benchmark. The head-to-head against five libraries reruns in two minutes from pip install.',
       '10× scaling on 12 cores and 109,186 QPS on a two-socket node.',
       'Linearizable strong reads under crashes, partitions and lossy links, with zero lost writes when a primary is killed mid-traffic.',
       'Four crash bugs found by libFuzzer and two replication bugs found by simulation, all fixed and kept as regression tests.',
@@ -100,11 +101,11 @@ export const stories: Record<string, Story> = {
 
   allfather: {
     summary:
-      'A learning-to-rank search engine that finds the function a bug report needs changed. On 580 fresh bugs it beat SweRank and every frontier model asked once.',
+      'A learning-to-rank engine that finds the function a bug report needs changed. On 580 recent bugs it matched SweRank and beat every frontier model asked once.',
     glance: [
       { label: 'Role', value: 'Sole engineer and researcher' },
       { label: 'Research', value: 'Paper in preparation, IISTA 2027' },
-      { label: 'Tests', value: '166 Python, 97 unit and 71 end-to-end' },
+      { label: 'Tests', value: '341 Python, 97 unit and 71 end-to-end' },
       { label: 'Ships as', value: 'Website, GitHub Action, research pipeline' },
     ],
     idea: [
@@ -124,11 +125,11 @@ export const stories: Record<string, Story> = {
     ],
     how: [
       {
-        title: 'Against frontier AI, on bugs it can’t have seen',
+        title: 'On recent bugs, against published retrievers and frontier AI',
         paragraphs: [
-          'Frontier models can answer older benchmarks from memory. On a SWE-bench Verified pilot, Claude Opus 5.5 given only the list of file names did as well as Claude reading the code. So I built fresh-2026: 580 bugs from 74 projects in six languages, all reported between 1 August and 2 November 2026, after the published training cutoff of every model compared. I sealed the answer keys by hash and wrote the comparison down before anything ran.',
-          'Allfather found a changed function in its top 10 for 77.9% of them. That beat SweRank at 72.9%, the strongest published retriever, as well as every frontier model asked once (55.0% at best). On the 198-bug agent subset it tied the best free coding agent at 77.3%.',
-          'Paid agents are more accurate, at 86.9%. So Allfather decides when to call one: with a threshold fixed before the study, it escalates the 56.1% of bugs it’s least sure about. That reached 89.9%, more than the agent alone, at a little over half its cost.',
+          'I built fresh-2026 to test Allfather on bugs newer than the models it’s compared with: 580 bugs from 74 projects in six languages, all reported between 1 August and 2 November 2026. I sealed the answer keys by hash and wrote the comparison down before anything ran. Every answer is matched against the full list of declarations in the bug’s code, the same way for every system.',
+          'With the GPU reranker, Allfather found a changed function in its top 10 for 77.6% of them. SweRank’s retriever reached 76.9%, so neither is ahead. Both are far ahead of frontier models asked once, which reached 52.6% at best.',
+          'Coding agents that read the code do better. On the 198 bugs where agents ran, the paid gpt-6-astra agent reached 86.4%. Allfather in the browser reached 76.3%, just ahead of the free gpt-6-luna agent at 75.3%. It answers in seconds on the visitor’s own device.',
         ],
       },
       {
@@ -169,11 +170,10 @@ export const stories: Record<string, Story> = {
     exhibitIntro:
       'These are the real per-issue results from my evaluation logs. Each square is one bug, filled when the function the maintainers changed reached the top 10. Press through the stages to see what each idea bought, then click a square to audit it against the real pull request.',
     achieved: [
-      '77.9% function hit@10 on 580 bugs reported after every compared model’s training, ahead of SweRank (72.9%) and every frontier model asked once (55.0% at best).',
-      'Tied the best free coding agent on the 198-bug agent subset at 77.3%, at no cost in the browser.',
-      'Escalating only the bugs it’s least sure about to a paid agent reached 89.9%, more than the agent alone, at a little over half its cost.',
+      '77.6% function hit@10 on 580 recent bugs in six languages, level with SweRank’s retriever (76.9%) and far ahead of every frontier model asked once (52.6% at best).',
+      'In the browser alone, 76.3% on the 198-bug agent subset, just ahead of the free gpt-6-luna coding agent (75.3%).',
       '79.4% of 291 SWE-bench Lite bugs had a changed function in the top 10, out of up to 30,836 candidates, up from 32.6% for plain BM25.',
-      '79.7% on a sealed holdout of 311 bugs from 184 projects, scored once after freezing the system with every model hashed.',
+      '79.7% on a sealed holdout of 311 bugs from 184 projects outside its training data, scored once after freezing the system with every model hashed.',
       'A public nightly score on real new bugs: 70.4% on 866 bugs from 41 projects since 15 October.',
     ],
   },

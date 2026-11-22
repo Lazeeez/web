@@ -1,0 +1,85 @@
+% Compile with XeLaTeX or Tectonic. On Overleaf: Menu, Compiler, XeLaTeX.
+\documentclass[10pt,a4paper]{article}
+\usepackage[a4paper,left=0.62in,right=0.62in,top=0.5in,bottom=0.5in]{geometry}
+\usepackage{fontspec}
+\setmainfont{XCharter}[Extension=.otf,UprightFont=*-Roman,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic,Ligatures={NoCommon},Kerning=Off]
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[hidelinks,pdftitle={Lajat Manekar Resume, Backend Software Engineer},pdfauthor={Lajat Manekar}]{hyperref}
+\definecolor{link}{HTML}{0B3D91}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\raggedright
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\setlist[itemize]{leftmargin=1.2em,labelsep=0.5em,itemsep=1.5pt,parsep=0pt,topsep=2.5pt,partopsep=0pt,label=\textbullet}
+\newcommand{\heading}[1]{\vspace{8pt}{\bfseries\MakeUppercase{#1}}\par\vspace{2pt}\hrule height 0.5pt\vspace{4pt}}
+\newcommand{\gap}{\vspace{4.5pt}}
+\begin{document}
+\fontsize{9.6}{12}\selectfont
+\begin{center}
+  {\fontsize{22}{26}\selectfont\bfseries Lajat Manekar}\par\vspace{4pt}
+  {\fontsize{10.6}{13}\selectfont Backend Software Engineer}\par\vspace{3pt}
+  Tokyo, Japan \textbar{} \href{mailto:lajatm9@gmail.com}{\color{link}lajatm9@gmail.com} \textbar{} \href{https://lajatbeinga.dev}{\color{link}lajatbeinga.dev} \textbar{} \href{https://github.com/Lazeeez}{\color{link}GitHub} \textbar{} \href{https://www.linkedin.com/in/lajat-manekar-50137317a/}{\color{link}LinkedIn}\par
+\end{center}
+\vspace{-4pt}
+\heading{Summary}
+I am a backend engineer at NEC with nearly four years of experience. On my own I built a replicated vector database that outperforms Meta’s FAISS and a payment platform that loses no money under chaos testing.\par
+\heading{Experience}
+\textbf{NEC Corporation} (via Human Resocia)\hfill Tokyo, Japan\par
+\textit{Backend Engineer}\hfill \textit{Feb 2024 – Present}\par
+\vspace{2.5pt}\textbf{\textit{HYDRAstor}}: scale-out backup storage, rated to 350~PB\par
+\begin{itemize}
+  \item Rebuilt the backend’s CI/CD test pipeline from scratch to run across 10+ servers in parallel. Coverage reached 90\%, manual testing fell by 40\% and deployments got 20\% faster for every team.
+  \item Found and removed lock contention in critical backend paths, improving system performance by 20\%.
+  \item Fixed more than 100 bugs and shipped the fixes as module patch releases.
+  \item Worked with the support team to cut incident response time by 30\% on systems running at 99.9\% uptime.
+  \item Received NEC’s Value Engineering (VE) President’s Award.
+\end{itemize}
+\vspace{2.5pt}\textbf{\textit{NGS}}: NEC’s in-house generative AI platform, 20,000 users\par
+\begin{itemize}
+  \item Built backend services for the gateway, which holds 500 concurrent streams with 25~ms of p99 overhead.
+  \item Kept availability at 99.9\% with rate limiting, circuit breakers and automatic inference failover.
+\end{itemize}
+\gap
+\textbf{Career break}: moved to Japan and learned Japanese from scratch (NAT-TEST N3)\hfill Jan 2023 – Feb 2024\par
+\gap
+\textbf{ElasticRun}\hfill Pune, India\par
+\textit{Associate Software Engineer (promoted from Intern)}\hfill \textit{Jan 2022 – Jan 2023}\par
+\begin{itemize}
+  \item Co-led the Central Authentication Service optimization that made peak-hour logins about 10× faster.
+  \item Designed a multi-provider SMS routing service that stayed about 99\% available during outages.
+  \item Co-led performance work on a high-volume shipment application, tuning its APIs and database.
+  \item Wrote a MySQL compatibility layer for a MariaDB-based framework ahead of its migration to TiDB.
+\end{itemize}
+\heading{Projects}
+\textbf{Epzero} \textbar{} replicated vector database in C++20 \textbar{} \href{https://epzero.dev/}{\color{link}epzero.dev} \textbar{} \textit{paper in preparation (CLEF 2027)}\hfill 2026\par
+\begin{itemize}
+  \item Benchmarked it on dedicated servers against five other libraries. It answers 1.3–4.2× as many queries per second as Zilliz’s Glass (the fastest of them) and 1.12× as many as Meta’s FAISS at equal recall.
+  \item Made reads lock-free: search scales 10× on 12 cores and heavy writes cost readers only 9\% of throughput.
+  \item Built a replicated cluster with a write-ahead log behind a Go router. In failover tests it loses no acknowledged writes and its strong reads pass a linearizability checker.
+  \item Tested crash safety by tearing a write at every byte offset and fuzzed every file parser in CI.
+\end{itemize}
+\gap
+\textbf{Maat} \textbar{} QR payment platform \textbar{} \href{https://maatwallet.app/}{\color{link}maatwallet.app}\hfill 2026\par
+\begin{itemize}
+  \item Built a payment platform around a double-entry ledger, in Java and Kotlin on Kafka and TiDB.
+  \item Wrote a chaos tool that kills services mid-payment and audits every wallet: no money lost in 13 runs.
+  \item Made overdrafts impossible: of 1,000 concurrent debits on a ¥300 wallet, exactly 300 succeed.
+  \item Measured 150 payments per second at 63~ms p99 latency on one machine, with no failed requests.
+\end{itemize}
+\heading{Education}
+\textbf{Georgia Institute of Technology}, MS in Computer Science (AI specialization), GPA 3.66\hfill Expected Fall 2027\par
+\textbf{Vishwakarma Institute of Technology, Pune}, B.Tech in Computer Science\hfill Aug 2018 – Jul 2022\par
+\heading{Skills}
+\textbf{Languages:} Java, Kotlin, C++, Go, Python, SQL, Shell\par
+\textbf{Frameworks and Data:} Spring Boot, gRPC, REST APIs, Kafka, Redis, TiDB, MySQL, DynamoDB, JUnit, Testcontainers\par
+\textbf{Systems:} Distributed Systems, Microservices, System Design, Concurrency, Replication, Fault Tolerance, Idempotency\par
+\textbf{Infrastructure:} Linux, AWS, Azure, Docker, Kubernetes, Helm, Terraform, Envoy, CI/CD, Prometheus, OpenTelemetry\par
+\textbf{Spoken Languages:} English, Japanese (JLPT N3 equivalent / NAT-TEST), German (currently learning)\par
+\heading{Open Source}
+\begin{itemize}
+  \item \href{https://github.com/TheAlgorithms/C-Plus-Plus/graphs/contributors}{One of the 50 most active contributors to TheAlgorithms/C-Plus-Plus (34,800+ GitHub stars).}
+  \item \href{https://mariadb.org/mariadb-is-part-of-google-summer-of-code-2023/}{Selected as one of six MariaDB contributors for Google Summer of Code 2023 (ColumnStore fuzzing).}
+\end{itemize}
+\end{document}
