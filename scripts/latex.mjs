@@ -9,17 +9,18 @@ const local = path.resolve('.tools/tectonic/tectonic.exe');
 const tectonic = fs.existsSync(local) ? local : 'tectonic';
 
 // From roomiest to tightest. The first setting that fits one page is used, so each résumé
-// fills its page without being cramped. Values are font size, leading, the gap above a
-// section, the gap between bullets and the gap between entries, all in points.
+// fills its page. Values are font size, leading, the gap above a section, the gap between
+// bullets and the gap between entries, all in points.
 const settings = [
-  [10.6, 14.2, 13, 3.2, 7.5],
-  [10.4, 13.8, 12, 2.9, 7],
-  [10.2, 13.4, 11, 2.6, 6.5],
-  [10, 13, 10, 2.3, 6],
-  [10, 12.6, 9, 2, 5.5],
-  [9.8, 12.3, 8.5, 1.7, 5],
-  [9.6, 12, 8, 1.5, 4.5],
-  [9.5, 11.8, 7.5, 1.3, 4],
+  [10, 12.6, 9, 1.8, 5],
+  [9.8, 12.3, 8.5, 1.6, 4.5],
+  [9.6, 12, 8, 1.4, 4],
+  [9.5, 11.8, 7.5, 1.3, 3.6],
+  [9.4, 11.6, 7, 1.2, 3.3],
+  [9.3, 11.4, 6.5, 1.1, 3],
+  [9.2, 11.2, 6, 1, 2.8],
+  [9.1, 11, 5.5, 0.9, 2.5],
+  [9, 10.9, 5, 0.8, 2.2],
 ];
 
 const escape = (text) =>
@@ -39,7 +40,7 @@ export function toTex(resume, [size, leading, section, item, entry]) {
   const lines = [
     '% Compile with XeLaTeX or Tectonic. On Overleaf: Menu, Compiler, XeLaTeX.',
     '\\documentclass[10pt,a4paper]{article}',
-    '\\usepackage[a4paper,left=0.62in,right=0.62in,top=0.5in,bottom=0.5in]{geometry}',
+    '\\usepackage[a4paper,left=0.45in,right=0.45in,top=0.4in,bottom=0.4in]{geometry}',
     '\\usepackage{fontspec}',
     // Ligatures and kerning are off so that every word reaches a parser whole, letter by letter.
     '\\setmainfont{XCharter}[Extension=.otf,UprightFont=*-Roman,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic,Ligatures={NoCommon},Kerning=Off]',
@@ -54,16 +55,16 @@ export function toTex(resume, [size, leading, section, item, entry]) {
     // No word is split across lines, so no keyword is ever read as two fragments.
     '\\hyphenpenalty=10000 \\exhyphenpenalty=10000',
     `\\setlist[itemize]{leftmargin=1.2em,labelsep=0.5em,itemsep=${item}pt,parsep=0pt,topsep=${item + 1}pt,partopsep=0pt,label=\\textbullet}`,
-    `\\newcommand{\\heading}[1]{\\vspace{${section}pt}{\\bfseries\\MakeUppercase{#1}}\\par\\vspace{2pt}\\hrule height 0.5pt\\vspace{${Math.max(4, section / 2)}pt}}`,
+    `\\newcommand{\\heading}[1]{\\vspace{${section}pt}{\\bfseries\\MakeUppercase{#1}}\\par\\vspace{1.5pt}\\hrule height 0.5pt\\vspace{3.5pt}}`,
     `\\newcommand{\\gap}{\\vspace{${entry}pt}}`,
     '\\begin{document}',
     `\\fontsize{${size}}{${leading}}\\selectfont`,
     '\\begin{center}',
-    `  {\\fontsize{22}{26}\\selectfont\\bfseries ${escape(resume.name)}}\\par\\vspace{4pt}`,
-    `  {\\fontsize{${size + 1}}{${leading + 1}}\\selectfont ${escape(resume.title)}}\\par\\vspace{3pt}`,
+    `  {\\fontsize{20}{23}\\selectfont\\bfseries ${escape(resume.name)}}\\par\\vspace{3pt}`,
+    `  {\\fontsize{${size + 1}}{${leading + 1}}\\selectfont ${escape(resume.title)}}\\par\\vspace{2pt}`,
     `  ${[escape(resume.location), ...resume.links.map(link)].join(' \\textbar{} ')}\\par`,
     '\\end{center}',
-    '\\vspace{-4pt}',
+    '\\vspace{-7pt}',
     '\\heading{Summary}',
     `${escape(resume.summary)}\\par`,
     '\\heading{Experience}',
@@ -71,10 +72,9 @@ export function toTex(resume, [size, leading, section, item, entry]) {
   resume.experience.forEach((job, index) => {
     if (index) lines.push('\\gap');
     if (job.line) return lines.push(row(`\\textbf{${escape(job.line)}}: ${escape(job.text)}`, escape(job.dates)));
-    lines.push(row(`\\textbf{${escape(job.company)}}${job.note ? ` (${escape(job.note)})` : ''}`, escape(job.location)));
-    lines.push(row(`\\textit{${escape(job.role)}}`, `\\textit{${escape(job.dates)}}`));
+    lines.push(row(`\\textbf{${escape(job.role)}, ${escape(job.company)}}${job.note ? ` (${escape(job.note)})` : ''} \\textbar{} ${escape(job.location)}`, escape(job.dates)));
     for (const group of job.groups) {
-      if (group.label) lines.push(`\\vspace{${item + 1}pt}\\textbf{\\textit{${escape(group.label)}}}: ${escape(group.detail)}\\par`);
+      if (group.label) lines.push(`\\vspace{${item}pt}\\textbf{\\textit{${escape(group.label)}}}: ${escape(group.detail)}\\par`);
       lines.push(...bullets(group.points));
     }
   });

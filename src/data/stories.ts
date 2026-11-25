@@ -86,6 +86,7 @@ export const stories: Record<string, Story> = {
       'This is the real engine, not a recording: 195 KB of WebAssembly built from the same C++, searching 29,825 CLIP embeddings on your CPU. Click any photo. Every search also runs as an exact scan so you can check the answer.',
     achieved: [
       '1.3–4.2× Glass’s queries per second at equal recall on GIST1M, DBpedia and DEEP10M, on Intel and AMD. Glass was the fastest of five other libraries.',
+      'Ranked first of 11 methods on the public VIBE benchmark’s LAION dataset at every recall level, run with VIBE’s own harness.',
       '1.8–3.5× Glass on text-to-image search, where Glass stops short of recall 0.91–0.94.',
       '1.08× hnswlib and 1.12× FAISS throughput at recall 0.95 on SIFT1M, with every library on huge pages.',
       'Index builds up to 5× faster than Glass, in less memory on the larger datasets.',
@@ -174,7 +175,7 @@ export const stories: Record<string, Story> = {
       'In the browser alone, 76.3% on the 198-bug agent subset, just ahead of the free gpt-6-luna coding agent (75.3%).',
       '79.4% of 291 SWE-bench Lite bugs had a changed function in the top 10, out of up to 30,836 candidates, up from 32.6% for plain BM25.',
       '79.7% on a sealed holdout of 311 bugs from 184 projects outside its training data, scored once after freezing the system with every model hashed.',
-      'A public nightly score on real new bugs: 70.4% on 866 bugs from 41 projects since 15 October.',
+      'A public nightly score on real new bugs: 70.8% on 1,265 bugs from 46 projects since mid-October.',
     ],
   },
 

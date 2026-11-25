@@ -42,8 +42,7 @@ const { resume, title, description } = Astro.props;
               <p class="row entry"><span><b>{job.line}</b>: {job.text}</span><span class="when">{job.dates}</span></p>
             ) : (
               <div class="entry">
-                <p class="row"><span><b>{job.company}</b>{job.note ? ` (${job.note})` : ''}</span><span class="when">{job.location}</span></p>
-                <p class="row"><span><i>{job.role}</i></span><span class="when"><i>{job.dates}</i></span></p>
+                <p class="row"><span><b>{job.role}, {job.company}</b>{job.note ? ` (${job.note})` : ''} | {job.location}</span><span class="when">{job.dates}</span></p>
                 {job.groups.map((group) => (
                   <>
                     {group.label && <p class="group"><b>{group.label}</b>: {group.detail}</p>}
@@ -116,7 +115,7 @@ const { resume, title, description } = Astro.props;
     color: #111;
     font-family: Charter, 'Bitstream Charter', Georgia, 'Times New Roman', serif;
     font-size: 0.9375rem;
-    line-height: 1.45;
+    line-height: 1.4;
     box-shadow: 0 16px 50px rgb(0 0 0 / 0.3);
   }
   header {
@@ -139,7 +138,7 @@ const { resume, title, description } = Astro.props;
     overflow-wrap: anywhere;
   }
   section {
-    margin-top: 1rem;
+    margin-top: 0.75rem;
   }
   h2 {
     margin-bottom: 0.4rem;
@@ -153,7 +152,7 @@ const { resume, title, description } = Astro.props;
     text-wrap: initial;
   }
   .entry {
-    margin-bottom: 0.55rem;
+    margin-bottom: 0.4rem;
   }
   /* The date sits at the right edge, where a reader scanning for it expects it. */
   .row {
@@ -201,8 +200,8 @@ const { resume, title, description } = Astro.props;
   /* On larger screens the sheet keeps A4's proportions, like the PDF. */
   @media screen and (min-width: 48rem) {
     .sheet {
-      padding: 5cqi 6.2cqi;
-      font-size: 1.62cqi;
+      padding: 4.4cqi 5cqi;
+      font-size: 1.5cqi;
     }
     h1 {
       font-size: 3.6cqi;

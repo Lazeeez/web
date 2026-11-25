@@ -3,43 +3,49 @@ AI and Machine Learning Engineer
 Tokyo, Japan | lajatm9@gmail.com | lajatbeinga.dev | https://github.com/Lazeeez | https://www.linkedin.com/in/lajat-manekar-50137317a/
 
 SUMMARY
-I build retrieval, ranking and LLM systems, at NEC and on my own. My bug localizer Allfather matches the best published retriever. I have two research papers in preparation and am pursuing an MS in AI at Georgia Tech.
+I build retrieval, ranking and LLM systems, at NEC and on my own, with nearly four years of engineering experience. My bug localizer Allfather matches the best published retriever on 580 recent bugs. I have two research papers in preparation and am pursuing an MS in Computer Science (AI) at Georgia Tech.
 
 EXPERIENCE
 Backend Engineer, NEC Corporation (via Human Resocia) | Tokyo, Japan | Feb 2024 – Present
 NGS: NEC’s in-house generative AI platform, 20,000 users
-- Added BM25 hybrid search and a cross-encoder reranker, raising retrieval recall@10 from 0.71 to 0.89.
-- Cut p95 time to first token by 35% with semantic caching and pooled inference connections.
-- Added dynamic request batching, raising GPU utilization by 30% and cutting inference cost by 25%.
-- Built backend services for the gateway, which holds 500 concurrent streams at 99.9% availability.
-HYDRAstor: scale-out backup storage, rated to 350 PB
+- Added BM25 hybrid search and a cross-encoder reranker for RAG, raising recall@10 from 0.71 to 0.89 across 2M documents.
+- Cut p95 time to first token by 35% with semantic caching and pooled connections to the inference servers. Added dynamic request batching, which raised GPU utilization by 30% and cut inference cost per request by 25%.
+- Built backend services for the gateway, which holds 500 concurrent streams with 25 ms of p99 overhead. Kept availability at 99.9% with rate limiting, circuit breakers and automatic failover between inference servers.
+HYDRAstor: scale-out backup storage, rated to 350 PB and 5 PB per hour
 - Rebuilt the backend’s CI/CD test pipeline from scratch to run across 10+ servers in parallel. Coverage reached 90%, manual testing fell by 40% and deployments got 20% faster for every team.
+- Found and removed lock contention in critical backend paths, which improved system performance by 20%.
 - Received NEC’s Value Engineering (VE) President’s Award.
 Career break: moved to Japan and learned Japanese from scratch (NAT-TEST N3) | Jan 2023 – Feb 2024
-Associate Software Engineer (promoted from Intern), ElasticRun | Pune, India | Jan 2022 – Jan 2023
+Associate Software Engineer, ElasticRun (unicorn startup; promoted from Intern) | Pune, India | Jan 2022 – Jan 2023
 - Co-led the Central Authentication Service optimization that made peak-hour logins about 10× faster.
-- Designed a multi-provider SMS routing service that stayed about 99% available during outages.
+- Designed a multi-provider SMS routing service that stayed about 99% available during provider outages.
 
 PROJECTS AND RESEARCH
 Allfather | finds the function behind a bug report | allfather.dev | paper in preparation (IISTA 2027) | 2026
 - Built a ranking pipeline that reads a bug report and returns the functions most likely to need the fix, using BM25, code embeddings, LambdaMART and a Qwen3 reranker I fine-tuned with LoRA.
-- Fine-tuned the reranker on in-domain hard negatives on a university GPU cluster. Top-10 accuracy on SWE-bench Lite rose from 32.6% with plain BM25 to 79.4%.
-- Built a benchmark of 580 recent bugs in six languages. Allfather puts a changed function in the top 10 for 77.6% of them, level with SweRank’s retriever (76.9%) and far ahead of frontier models asked once (52.6% at best).
-- Ran coding agents and open-weight models (served with vLLM) on the same bugs. Agents that read the code still lead at 86.4%, which is the gap I am working on now.
+- Fine-tuned the reranker on in-domain hard negatives on a university GPU cluster (L40S, A100, H100). Top-10 accuracy on SWE-bench Lite rose from 32.6% with plain BM25 to 79.4%, with 79.7% on a sealed holdout of 184 projects kept out of training.
+- Built a benchmark of 580 recent bugs in six languages from 9,270 GitHub issues. Allfather puts a changed function in the top 10 for 77.6% of them, level with SweRank’s retriever (76.9%) and far ahead of frontier models asked once (52.6% at best).
+- Ran coding agents and open-weight models (served with vLLM) on the same bugs; agents still lead at 86.4%.
+- Trained its browser rankers on 7,843 issues from 192 projects and shipped it as a website and a GitHub Action.
+- Checked every change with a paired significance test and logged every test-set run. When an audit showed my SweRank comparison was scored unevenly, I rescored every system and withdrew the claim.
 Epzero | vector database and retrieval research | epzero.dev | paper in preparation (CLEF 2027) | 2026
-- Wrote a vector search engine in C++20 that answers 1.3–4.2× as many queries per second as Zilliz’s Glass and 1.12× as many as Meta’s FAISS at equal recall.
+- Wrote a vector search engine in C++20 with hand-written SIMD kernels and lock-free reads. It answers 1.3–4.2× as many queries per second as Zilliz’s Glass and 1.12× as many as Meta’s FAISS at equal recall.
+- Ran it through VIBE, a public benchmark, with VIBE’s own harness: it ranked 1st of 11 methods on LAION at every recall level.
 - Running a pre-registered study on LongEval (1.66M documents) of how approximate indexes behave as a collection grows. So far, HNSW misses newly inserted documents 1.5–1.6× as often, which I traced to insertion order.
-- Published it on PyPI with LangChain, LlamaIndex and Haystack integrations.
+- Added a recall guard that re-answers a sample of live queries exactly and adjusts search effort. It holds a 0.95 recall target under drift at 6–15% less cost than over-provisioning.
+- Published it on PyPI for Linux, macOS and Windows with LangChain, LlamaIndex and Haystack integrations.
+Khonsu | time-travel debugger for AI agents | lazeeez.github.io/Khonsu | 2026
+- Built a debugger that records an AI agent’s run, replays it exactly with the model switched off and forks it from any call. All 24 replays matched the recording, while all 16 live re-runs differed.
 
 EDUCATION
 Georgia Institute of Technology, MS in Computer Science (AI specialization), GPA 3.66 | Expected Fall 2027
 Vishwakarma Institute of Technology, Pune, B.Tech in Computer Science | Aug 2018 – Jul 2022
 
 SKILLS
-Machine Learning: PyTorch, Hugging Face Transformers, LoRA Fine-Tuning (PEFT), Cross-Encoders, Learning to Rank
-LLM Systems and NLP: RAG, Information Retrieval, Embeddings, Vector Search, Reranking, Inference Batching, vLLM
+Machine Learning: PyTorch, Hugging Face Transformers, LoRA Fine-Tuning (PEFT), Cross-Encoders, Learning to Rank, LightGBM
+LLM Systems and NLP: RAG, Information Retrieval, Embeddings, Vector Search, Reranking, Inference Batching, Agents, vLLM
 Evaluation: Benchmark Design, Pre-registered Studies, Significance Testing, SWE-bench, BEIR, LongEval
-Programming: Python, C++, TypeScript, Java, Go, SQL, Linux, Docker, Kubernetes, AWS, Slurm
+Programming: Python, C++, TypeScript, Java, Go, SQL, Linux, Docker, Kubernetes, AWS, Slurm GPU Clusters
 Spoken Languages: English, Japanese (JLPT N3 equivalent / NAT-TEST), German (currently learning)
 
 OPEN SOURCE

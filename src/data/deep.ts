@@ -38,11 +38,19 @@ export const deep: Record<string, Deep> = {
         ],
       },
       {
+        title: 'On someone else’s benchmark',
+        paragraphs: [
+          'My own comparisons run my harness, so I also ran Epzero through VIBE, a public benchmark for modern embeddings, with VIBE’s own runner, containers and parameter sweeps. Against 11 methods on the same dedicated Xeon nodes, Epzero ranked first on LAION at every recall level and first on ImageNet-CLIP at 0.99 recall. It was within 13% of the leader on AG News.',
+          'VIBE asks for 100 neighbors instead of 10. That exposed a limit. Epzero re-ranked at most 300 candidates with full vectors, which capped recall on GIST1M at 0.91. Raising the cap to match the search width took it to 0.995, so the build now does that by default.',
+          'I write down what each change should do before it runs. Two rules for how many principal directions to search on failed those tests on datasets they weren’t fitted on, so the automatic build kept its original rule. Both runs are logged with the losses.',
+        ],
+      },
+      {
         title: 'Research: does the index matter over time?',
         paragraphs: [
-          'Epzero also anchors a research study, written up for CLEF 2027. LongEval evaluates retrieval over successive snapshots of a growing collection, but its dense baselines use exact search. Real deployments run an approximate index that’s built once and updated in place. I measured whether conclusions drawn with exact search still hold, on three snapshots of up to 1.66 million documents, comparing Epzero, FAISS HNSW and FAISS IVF with exact search under a protocol frozen before any test query ran.',
+          'Epzero also anchors a research study, now cut to CLEF 2027’s 12-page limit, that compares several indexes including FAISS, hnswlib and DiskANN. LongEval evaluates retrieval over successive snapshots of a growing collection, but its dense baselines use exact search. Real deployments run an approximate index that’s built once and updated in place. I measured whether conclusions drawn with exact search still hold, on three snapshots of up to 1.66 million documents, comparing Epzero, FAISS HNSW and FAISS IVF with exact search under a protocol frozen before any test query ran.',
           'So far the answer is mostly yes. The approximate-minus-exact nDCG@10 gap stays below 0.012 at every snapshot. An index maintained in place is bit-identical to a rebuild from the same history in all 27 comparisons. For Epzero the change over time was inconclusive, because its calibration never widened the search while recall drifted from 94.5% to 93.5%.',
-          'The finding I didn’t expect: HNSW misses documents inserted later 1.5 to 1.6 times as often as older ones at the same exact rank. Building the same collection in reversed arrival order removes the excess, so it’s an insertion-order effect. Reordering doesn’t fix effectiveness, though. A wider search does: at about 98% recall the gap falls to 0.002–0.003.',
+          'The finding I didn’t expect: HNSW misses documents inserted later 1.5 to 1.6 times as often as older ones at the same exact rank. Building the same collection in reversed arrival order removes the excess, so it’s an insertion-order effect. Reordering doesn’t fix effectiveness, though. A wider search does: at about 98% recall the gap falls to 0.002–0.003, at about 9 ms per query.',
         ],
       },
     ],
@@ -84,6 +92,17 @@ export const deep: Record<string, Deep> = {
         ],
       },
       {
+        title: 'VIBE: 11 methods, 100 neighbors per query',
+        note: 'VIBE’s own runner, containers and parameter sweeps on dedicated Xeon Gold 6226 nodes, with the released Epzero 0.5.0 and single-threaded builds. Rank by the best queries per second at each recall level.',
+        columns: ['Dataset', 'Recall ≥ 0.90', 'Recall ≥ 0.95', 'Recall ≥ 0.99'],
+        rows: [
+          ['LAION, CLIP, 512-D', '1st (2,945 QPS)', '1st (2,130 QPS)', '1st (902 QPS)'],
+          ['ImageNet, CLIP, 512-D (text queries)', '3rd (0.69× the leader)', '2nd (0.80× Glass)', '1st (4,115 QPS)'],
+          ['AG News, mxbai, 1,024-D', '3rd (0.87× Glass)', '4th (0.93× the leader)', 'Not reached (0.988)'],
+        ],
+        highlight: 0,
+      },
+      {
         title: 'What huge pages did to the comparison',
         columns: ['Setup, equal recall', 'vs hnswlib', 'vs FAISS'],
         rows: [
@@ -102,6 +121,9 @@ export const deep: Record<string, Deep> = {
       { idea: 'LTO and PGO', result: '±2%', why: 'Better branch layout doesn’t shorten DRAM latency.' },
       { idea: 'Walking 4–8 queries side by side', result: '0 to −39%', why: 'Prefetching already kept the miss buffers full. The working sets evicted each other.' },
       { idea: 'RaBitQ neighbor codes', result: 'Skips 60%, ~1.0× speed', why: 'A 1-bit estimate costs about what it saves once an exact distance is ~30 instructions.' },
+      { idea: 'AVX2 kernels by default on the older Xeon', result: '1 of 4 datasets', why: 'Faster only on Yandex. As fast or slower on AG News, arXiv and LAION, so the default stays.' },
+      { idea: 'Searching on more principal directions', result: 'Failed its test', why: 'Predicted in advance, then wrong: DBpedia’s best was 512 directions rather than 384. GIST1M lost 3–13% at 10 neighbors.' },
+      { idea: 'A 90%-of-variance rule for 100 neighbors', result: '2 of 4 fresh datasets', why: 'It had to win on at least three datasets it wasn’t fitted on. Yahoo lost two thirds of its speed.' },
     ],
     broke: [
       { title: 'A retried write applied twice', body: 'When a write timed out, the router sent it again. But a timeout doesn’t mean failure: on a lossy link the primary had often applied it and only the reply was lost. A key went 4 → 2 → 4 with nobody writing 4 twice. The router now retries only writes it knows weren’t applied. Anything else comes back as outcome unknown.' },
@@ -159,13 +181,13 @@ export const deep: Record<string, Deep> = {
         ],
       },
       {
-        title: 'On bugs fixed since 15 October',
-        note: 'A nightly job scores bugs that popular projects fixed that week, in six languages. Nothing is tuned on them. Figures to 10 November 2026.',
+        title: 'On bugs fixed since mid-October',
+        note: 'A nightly job scores bugs that popular projects fixed that week, in six languages. Nothing is tuned on them. Figures to 24 November 2026.',
         columns: ['Bugs', 'Count', 'Function in top 10', 'File in top 10'],
         rows: [
-          ['All, from 41 projects', '866', '70.4%', '89.5%'],
-          ['Projects the rankers never trained on', '441', '76.0%', '–'],
-          ['Projects the rankers trained on', '425', '64.7%', '–'],
+          ['All, from 46 projects', '1,265', '70.8%', '89.0%'],
+          ['Projects the rankers never trained on', '674', '73.4%', '88.4%'],
+          ['Projects the rankers trained on', '591', '67.7%', '89.7%'],
         ],
         highlight: 0,
       },

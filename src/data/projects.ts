@@ -151,8 +151,9 @@ export const projects: Project[] = [
     ],
     caveats: [
       'Where huge pages are opt-in, Epzero requests them and other libraries don’t. The lead then grows to 1.46×, but the headline figure gives every library huge pages.',
-      'Epzero trails Glass in three cases. On the older Intel Xeon at recall 0.90, it’s 0.87× on ImageNet-CLIP and 0.97–0.99× on Yandex. At recall 0.80 on GloVe-100 it’s 3% behind on one CPU.',
+      'Epzero still trails Glass in places. On the older Intel Xeon it’s 0.88× on ImageNet-CLIP at recall 0.90. No kernel setting closed that gap. At 100 neighbors it trails on arXiv (0.74–0.91×). At recall 0.80 on GloVe-100 it’s 3% behind on one CPU.',
       'The Glass comparison uses each dataset’s best settings, chosen on the queries it’s measured on. The public scoreboard lists every run, losses included.',
+      'In VIBE’s single-threaded builds, Epzero takes 2–3× as long as Glass to build and its indexes are larger, because it calibrates, refines and keeps full vectors for re-ranking.',
       'The cluster is built and tested in CI with a real three-node failover. Its cloud deployment is on hold.',
     ],
   },
