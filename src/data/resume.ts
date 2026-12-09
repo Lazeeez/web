@@ -92,7 +92,7 @@ export const built = {
 
 export const project = {
   epzero: { name: 'Epzero', paper: 'paper in preparation (CLEF 2027)', link: { text: 'epzero.dev', href: 'https://epzero.dev/' }, dates: '2026' },
-  allfather: { name: 'Allfather', paper: 'paper in preparation (IISTA 2027)', link: { text: 'allfather.dev', href: 'https://allfather.dev/' }, dates: '2026' },
+  allfather: { name: 'Allfather', paper: 'paper in preparation (ISSTA 2027)', link: { text: 'allfather.dev', href: 'https://allfather.dev/' }, dates: '2026' },
   maat: { name: 'Maat', paper: '', link: { text: 'maatwallet.app', href: 'https://maatwallet.app/' }, dates: '2026' },
   khonsu: { name: 'Khonsu', paper: '', link: { text: 'lazeeez.github.io/Khonsu', href: 'https://lazeeez.github.io/Khonsu/' }, dates: '2026' },
 };
