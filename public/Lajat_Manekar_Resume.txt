@@ -32,7 +32,7 @@ Epzero | vector database written from scratch in C++20 | epzero.dev | paper in p
 - Designed SAH-SQ4, a query-aware 4-bit quantization for Epzero Pro: 1.6–1.9× Epzero 1.0’s throughput on LAION and COCO.
 - Tested it like a database. A simulation checks strong reads for linearizability under crashes and partitions, failover tests lose no acknowledged writes and fuzzing every file parser found four crash bugs.
 - Released 1.2.1 on PyPI for Linux, macOS and Windows with a REST server and LangChain, LlamaIndex and Haystack integrations.
-Allfather | finds the function behind a bug report | allfather.dev | paper in preparation (IISTA 2027) | 2026
+Allfather | finds the function behind a bug report | allfather.dev | paper in preparation (ISSTA 2027) | 2026
 - Built a ranking pipeline that reads a bug report and returns the functions most likely to need the fix, using BM25, code embeddings, LambdaMART and a Qwen3 reranker I fine-tuned with LoRA.
 - Tested it on 580 recent bugs in six languages. It puts a changed function in the top 10 for 77.6% of them, level with SweRank’s retriever (76.9%) and far ahead of frontier models asked once (52.6% at best).
 - Raised top-10 accuracy on SWE-bench Lite from 32.6% (plain BM25) to 79.4%, with 79.7% on a sealed holdout.

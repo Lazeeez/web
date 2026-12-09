@@ -21,7 +21,7 @@ Associate Software Engineer, ElasticRun (unicorn startup; promoted from Intern) 
 - Designed a multi-provider SMS routing service that stayed about 99% available during provider outages.
 
 PROJECTS AND RESEARCH
-Allfather | finds the function behind a bug report | allfather.dev | paper in preparation (IISTA 2027) | 2026
+Allfather | finds the function behind a bug report | allfather.dev | paper in preparation (ISSTA 2027) | 2026
 - Built a ranking pipeline that reads a bug report and returns the functions most likely to need the fix, using BM25, code embeddings, LambdaMART and a Qwen3 reranker I fine-tuned with LoRA.
 - Fine-tuned the reranker on in-domain hard negatives on a university GPU cluster (L40S, A100, H100). Top-10 accuracy on SWE-bench Lite rose from 32.6% with plain BM25 to 79.4%, with 79.7% on a sealed holdout of 184 projects kept out of training.
 - Built a benchmark of 580 recent bugs in six languages from 9,270 GitHub issues. Allfather puts a changed function in the top 10 for 77.6% of them, level with SweRank’s retriever (76.9%) and far ahead of frontier models asked once (52.6% at best).

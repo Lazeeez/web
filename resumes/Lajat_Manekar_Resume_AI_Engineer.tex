@@ -48,7 +48,7 @@ I build retrieval, ranking and LLM systems, at NEC and on my own, with nearly fo
   \item Designed a multi-provider SMS routing service that stayed about 99\% available during provider outages.
 \end{itemize}
 \heading{Projects and Research}
-\textbf{Allfather} \textbar{} finds the function behind a bug report \textbar{} \href{https://allfather.dev/}{\color{link}allfather.dev} \textbar{} \textit{paper in preparation (IISTA 2027)}\hfill 2026\par
+\textbf{Allfather} \textbar{} finds the function behind a bug report \textbar{} \href{https://allfather.dev/}{\color{link}allfather.dev} \textbar{} \textit{paper in preparation (ISSTA 2027)}\hfill 2026\par
 \begin{itemize}
   \item Built a ranking pipeline that reads a bug report and returns the functions most likely to need the fix, using BM25, code embeddings, LambdaMART and a Qwen3 reranker I fine-tuned with LoRA.
   \item Fine-tuned the reranker on in-domain hard negatives on a university GPU cluster (L40S, A100, H100). Top-10 accuracy on SWE-bench Lite rose from 32.6\% with plain BM25 to 79.4\%, with 79.7\% on a sealed holdout of 184 projects kept out of training.

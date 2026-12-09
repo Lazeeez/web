@@ -110,7 +110,7 @@ export const stories: Record<string, Story> = {
       'A learning-to-rank engine that finds the function a bug report needs changed. On 580 recent bugs it matched SweRank and beat every frontier model asked once.',
     glance: [
       { label: 'Role', value: 'Sole engineer and researcher' },
-      { label: 'Research', value: 'Paper in preparation, IISTA 2027' },
+      { label: 'Research', value: 'Paper in preparation, ISSTA 2027' },
       { label: 'Tests', value: '341 Python, 97 unit and 71 end-to-end' },
       { label: 'Ships as', value: 'Website, GitHub Action, research pipeline' },
     ],
