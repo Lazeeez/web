@@ -12,14 +12,14 @@
 \setlength{\parskip}{0pt}
 \raggedright
 \hyphenpenalty=10000 \exhyphenpenalty=10000
-\setlist[itemize]{leftmargin=1.2em,labelsep=0.5em,itemsep=1.1pt,parsep=0pt,topsep=2.1pt,partopsep=0pt,label=\textbullet}
-\newcommand{\heading}[1]{\vspace{6.5pt}{\bfseries\MakeUppercase{#1}}\par\vspace{1.5pt}\hrule height 0.5pt\vspace{3.5pt}}
-\newcommand{\gap}{\vspace{3pt}}
+\setlist[itemize]{leftmargin=1.2em,labelsep=0.5em,itemsep=1pt,parsep=0pt,topsep=2pt,partopsep=0pt,label=\textbullet}
+\newcommand{\heading}[1]{\vspace{6pt}{\bfseries\MakeUppercase{#1}}\par\vspace{1.5pt}\hrule height 0.5pt\vspace{3.5pt}}
+\newcommand{\gap}{\vspace{2.8pt}}
 \begin{document}
-\fontsize{9.3}{11.4}\selectfont
+\fontsize{9.2}{11.2}\selectfont
 \begin{center}
   {\fontsize{20}{23}\selectfont\bfseries Lajat Manekar}\par\vspace{3pt}
-  {\fontsize{10.3}{12.4}\selectfont Backend Software Engineer}\par\vspace{2pt}
+  {\fontsize{10.2}{12.2}\selectfont Backend Software Engineer}\par\vspace{2pt}
   Tokyo, Japan \textbar{} \href{mailto:lajatm9@gmail.com}{\color{link}lajatm9@gmail.com} \textbar{} \href{https://lajatbeinga.dev}{\color{link}lajatbeinga.dev} \textbar{} \href{https://github.com/Lazeeez}{\color{link}GitHub} \textbar{} \href{https://www.linkedin.com/in/lajat-manekar-50137317a/}{\color{link}LinkedIn}\par
 \end{center}
 \vspace{-7pt}
@@ -27,7 +27,7 @@
 I am a backend engineer at NEC with nearly four years of experience. On my own I built a replicated vector database that outperforms Meta’s FAISS and a payment platform that loses no money under chaos testing.\par
 \heading{Experience}
 \textbf{Backend Engineer, NEC Corporation} (via Human Resocia) \textbar{} Tokyo, Japan\hfill Feb 2024 – Present\par
-\vspace{1.1pt}\textbf{\textit{HYDRAstor}}: scale-out backup storage, rated to 350~PB and 5~PB per hour\par
+\vspace{1pt}\textbf{\textit{HYDRAstor}}: scale-out backup storage, rated to 350~PB and 5~PB per hour\par
 \begin{itemize}
   \item Rebuilt the backend’s CI/CD test pipeline from scratch to run across 10+ servers in parallel. Coverage reached 90\%, manual testing fell by 40\% and deployments got 20\% faster for every team.
   \item Found and removed lock contention in critical backend paths, which improved system performance by 20\%.
@@ -35,7 +35,7 @@ I am a backend engineer at NEC with nearly four years of experience. On my own I
   \item Fixed more than 100 bugs and shipped the fixes as module patch releases. Worked with the support team to cut incident response time by 30\% on systems running at 99.9\% uptime.
   \item Received NEC’s Value Engineering (VE) President’s Award.
 \end{itemize}
-\vspace{1.1pt}\textbf{\textit{NGS}}: NEC’s in-house generative AI platform, 20,000 users\par
+\vspace{1pt}\textbf{\textit{NGS}}: NEC’s in-house generative AI platform, 20,000 users\par
 \begin{itemize}
   \item Built backend services for the gateway, which holds 500 concurrent streams with 25~ms of p99 overhead. Kept availability at 99.9\% with rate limiting, circuit breakers and automatic failover between inference servers.
   \item Cut p95 time to first token by 35\% with semantic caching and pooled connections to the inference servers.
@@ -53,13 +53,14 @@ I am a backend engineer at NEC with nearly four years of experience. On my own I
   \item Owned the core application framework, turning product requirements into reusable platform features.
 \end{itemize}
 \heading{Projects}
-\textbf{Epzero} \textbar{} replicated vector database in C++20 \textbar{} \href{https://epzero.dev/}{\color{link}epzero.dev} \textbar{} \textit{paper in preparation (CLEF 2027)}\hfill 2026\par
+\textbf{Epzero} \textbar{} replicated vector database in C++20 \textbar{} \href{https://epzero.dev/}{\color{link}epzero.dev} \textbar{} \textit{paper in preparation (SIGIR 2027)}\hfill 2026\par
 \begin{itemize}
-  \item Benchmarked it on dedicated servers against five other libraries. It answers 1.3–4.2× as many queries per second as Zilliz’s Glass (the fastest of them) and 1.12× as many as Meta’s FAISS at equal recall.
-  \item Ran it through VIBE, a public benchmark, with VIBE’s own harness: it ranked 1st of 11 methods on LAION at every recall level.
+  \item Benchmarked it on dedicated servers against five other libraries. It answers 1.3–4.2× as many queries per second as Zilliz’s Glass (the fastest of them) on GIST1M and DEEP10M and 1.12× as many as Meta’s FAISS at equal recall.
+  \item Ran VIBE, a public benchmark, with its own harness: Epzero ranked 1st of 11 methods on LAION at every recall level.
   \item Profiled search and found it bound by memory latency, not arithmetic. Batched prefetching and huge pages made it 31\% faster; 8-bit quantization added 48\% more at the same recall.
-  \item Built a sharded, replicated cluster of C++ nodes behind a Go router, with epochs that fence stale writers. Failover tests lose no acknowledged writes and strong reads pass a linearizability checker.
+  \item Built a sharded, replicated cluster of C++ nodes behind a Go router, with epoch fencing, quorum writes and TLS. Failover tests lose no acknowledged writes and strong reads pass a linearizability checker.
   \item Tested the write-ahead log by tearing a write at every byte offset; fuzzing every file parser found four crash bugs.
+  \item Shipped a REST server with OpenAPI, token auth, TLS and metrics, on a write-ahead log with group commit.
 \end{itemize}
 \gap
 \textbf{Maat} \textbar{} QR payment platform \textbar{} \href{https://maatwallet.app/}{\color{link}maatwallet.app}\hfill 2026\par

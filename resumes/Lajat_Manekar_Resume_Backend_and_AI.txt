@@ -25,12 +25,13 @@ Associate Software Engineer, ElasticRun (unicorn startup; promoted from Intern) 
 - Wrote a MySQL compatibility layer for a MariaDB-based framework ahead of its migration to TiDB.
 
 PROJECTS
-Epzero | vector database written from scratch in C++20 | epzero.dev | paper in preparation (CLEF 2027) | 2026
-- Wrote the whole engine myself: the HNSW index, hand-written AVX-512 and NEON distance kernels, lock-free reads, a crash-safe write-ahead log and a replicated cluster behind a Go router.
-- Benchmarked it on dedicated servers against five other libraries. It answers 1.3–4.2× as many queries per second as Zilliz’s Glass (the fastest of them) and 1.12× as many as Meta’s FAISS at equal recall.
-- Ran it through VIBE, a public benchmark, with VIBE’s own harness: it ranked 1st of 11 methods on LAION at every recall level.
+Epzero | vector database written from scratch in C++20 | epzero.dev | paper in preparation (SIGIR 2027) | 2026
+- Wrote the whole engine myself: the HNSW index, hand-written AVX-512 and NEON kernels, lock-free reads, a crash-safe write-ahead log, a replicated cluster behind a Go router and an optional CUDA backend.
+- Benchmarked it on dedicated servers against five other libraries. It answers 1.3–4.2× as many queries per second as Zilliz’s Glass (the fastest of them) on GIST1M and DEEP10M and 1.12× as many as Meta’s FAISS at equal recall.
+- Ran VIBE, a public benchmark, with its own harness: Epzero ranked 1st of 11 methods on LAION at every recall level.
+- Designed SAH-SQ4, a query-aware 4-bit quantization for Epzero Pro: 1.6–1.9× Epzero 1.0’s throughput on LAION and COCO.
 - Tested it like a database. A simulation checks strong reads for linearizability under crashes and partitions, failover tests lose no acknowledged writes and fuzzing every file parser found four crash bugs.
-- Published it on PyPI for Linux, macOS and Windows with LangChain, LlamaIndex and Haystack integrations.
+- Released 1.2.1 on PyPI for Linux, macOS and Windows with a REST server and LangChain, LlamaIndex and Haystack integrations.
 Allfather | finds the function behind a bug report | allfather.dev | paper in preparation (IISTA 2027) | 2026
 - Built a ranking pipeline that reads a bug report and returns the functions most likely to need the fix, using BM25, code embeddings, LambdaMART and a Qwen3 reranker I fine-tuned with LoRA.
 - Tested it on 580 recent bugs in six languages. It puts a changed function in the top 10 for 77.6% of them, level with SweRank’s retriever (76.9%) and far ahead of frontier models asked once (52.6% at best).
@@ -45,9 +46,9 @@ Georgia Institute of Technology, MS in Computer Science (AI specialization), GPA
 Vishwakarma Institute of Technology, Pune, B.Tech in Computer Science | Aug 2018 – Jul 2022
 
 SKILLS
-Languages: C++, Python, Java, Kotlin, Go, TypeScript, SQL, Shell
+Languages: C++, Python, Java, Kotlin, Go, TypeScript, CUDA, SQL, Shell
 Backend: Distributed Systems, Microservices, System Design, Concurrency, Spring Boot, gRPC, Kafka, Redis, TiDB, MySQL
-AI and ML: PyTorch, LLM Fine-Tuning (LoRA), RAG, Hybrid Retrieval, Learning to Rank, Embeddings, Vector Search
+AI and ML: PyTorch, LLM Fine-Tuning (LoRA), RAG, Hybrid Retrieval, Learning to Rank, Embeddings, Vector Search, Quantization
 Infrastructure: Linux, AWS, Azure, Docker, Kubernetes, Terraform, CI/CD, Prometheus, OpenTelemetry, Observability, Fuzzing
 Spoken Languages: English, Japanese (JLPT N3 equivalent / NAT-TEST), German (currently learning)
 

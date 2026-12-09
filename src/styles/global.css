@@ -151,7 +151,7 @@ svg {
   z-index: 100;
   padding: 0.5rem 0.9rem;
   background: var(--accent);
-  color: var(--ink);
+  color: var(--on-accent);
   transform: translateY(-200%);
 }
 .skip:focus {

@@ -66,16 +66,21 @@ export const careerBreak = {
 
 export const built = {
   epzeroEngine:
-    'Wrote the whole engine myself: the HNSW index, hand-written AVX-512 and NEON distance kernels, lock-free reads, a crash-safe write-ahead log and a replicated cluster behind a Go router.',
+    'Wrote the whole engine myself: the HNSW index, hand-written AVX-512 and NEON kernels, lock-free reads, a crash-safe write-ahead log, a replicated cluster behind a Go router and an optional CUDA backend.',
   epzeroSpeed:
-    'Benchmarked it on dedicated servers against five other libraries. It answers 1.3–4.2× as many queries per second as Zilliz’s Glass (the fastest of them) and 1.12× as many as Meta’s FAISS at equal recall.',
-  epzeroVibe: 'Ran it through VIBE, a public benchmark, with VIBE’s own harness: it ranked 1st of 11 methods on LAION at every recall level.',
+    'Benchmarked it on dedicated servers against five other libraries. It answers 1.3–4.2× as many queries per second as Zilliz’s Glass (the fastest of them) on GIST1M and DEEP10M and 1.12× as many as Meta’s FAISS at equal recall.',
+  epzeroVibe: 'Ran VIBE, a public benchmark, with its own harness: Epzero ranked 1st of 11 methods on LAION at every recall level.',
+  epzeroPro:
+    'Designed SAH-SQ4, a query-aware 4-bit quantization for Epzero Pro: 1.6–1.9× Epzero 1.0’s throughput on LAION and COCO.',
+  epzeroModal: 'Released 1.2.1 on PyPI with sparse, ColBERT and binary indexes, plus LangChain, LlamaIndex and Haystack stores.',
+  epzeroServer:
+    'Shipped a REST server with OpenAPI, token auth, TLS and metrics, on a write-ahead log with group commit.',
   epzeroMemory:
     'Profiled search and found it bound by memory latency, not arithmetic. Batched prefetching and huge pages made it 31% faster; 8-bit quantization added 48% more at the same recall.',
   epzeroScale: 'Scaled it to 109,186 queries per second on one two-socket server, with lock-free reads that scale 10× on 12 cores.',
   epzeroSafety:
     'Tested it like a database. A simulation checks strong reads for linearizability under crashes and partitions, failover tests lose no acknowledged writes and fuzzing every file parser found four crash bugs.',
-  epzeroRelease: 'Published it on PyPI for Linux, macOS and Windows with LangChain, LlamaIndex and Haystack integrations.',
+  epzeroRelease: 'Released 1.2.1 on PyPI for Linux, macOS and Windows with a REST server and LangChain, LlamaIndex and Haystack integrations.',
   allfatherPipeline:
     'Built a ranking pipeline that reads a bug report and returns the functions most likely to need the fix, using BM25, code embeddings, LambdaMART and a Qwen3 reranker I fine-tuned with LoRA.',
   allfatherResult:
@@ -91,7 +96,7 @@ export const built = {
 };
 
 export const project = {
-  epzero: { name: 'Epzero', paper: 'paper in preparation (CLEF 2027)', link: { text: 'epzero.dev', href: 'https://epzero.dev/' }, dates: '2026' },
+  epzero: { name: 'Epzero', paper: 'paper in preparation (SIGIR 2027)', link: { text: 'epzero.dev', href: 'https://epzero.dev/' }, dates: '2026' },
   allfather: { name: 'Allfather', paper: 'paper in preparation (IISTA 2027)', link: { text: 'allfather.dev', href: 'https://allfather.dev/' }, dates: '2026' },
   maat: { name: 'Maat', paper: '', link: { text: 'maatwallet.app', href: 'https://maatwallet.app/' }, dates: '2026' },
   khonsu: { name: 'Khonsu', paper: '', link: { text: 'lazeeez.github.io/Khonsu', href: 'https://lazeeez.github.io/Khonsu/' }, dates: '2026' },
@@ -133,16 +138,16 @@ export const resume = {
     {
       ...project.epzero,
       tagline: 'vector database written from scratch in C++20',
-      points: [built.epzeroEngine, built.epzeroSpeed, built.epzeroVibe, built.epzeroSafety, built.epzeroRelease],
+      points: [built.epzeroEngine, built.epzeroSpeed, built.epzeroVibe, built.epzeroPro, built.epzeroSafety, built.epzeroRelease],
     },
     { ...project.allfather, tagline: 'finds the function behind a bug report', points: [built.allfatherPipeline, built.allfatherResult, built.allfatherLite] },
     { ...project.maat, tagline: 'QR payment platform', points: [built.maatPlatform, built.maatChaosShort, built.maatLoad] },
   ],
   education,
   skills: [
-    { label: 'Languages', items: 'C++, Python, Java, Kotlin, Go, TypeScript, SQL, Shell' },
+    { label: 'Languages', items: 'C++, Python, Java, Kotlin, Go, TypeScript, CUDA, SQL, Shell' },
     { label: 'Backend', items: 'Distributed Systems, Microservices, System Design, Concurrency, Spring Boot, gRPC, Kafka, Redis, TiDB, MySQL' },
-    { label: 'AI and ML', items: 'PyTorch, LLM Fine-Tuning (LoRA), RAG, Hybrid Retrieval, Learning to Rank, Embeddings, Vector Search' },
+    { label: 'AI and ML', items: 'PyTorch, LLM Fine-Tuning (LoRA), RAG, Hybrid Retrieval, Learning to Rank, Embeddings, Vector Search, Quantization' },
     { label: 'Infrastructure', items: 'Linux, AWS, Azure, Docker, Kubernetes, Terraform, CI/CD, Prometheus, OpenTelemetry, Observability, Fuzzing' },
     spoken,
   ],

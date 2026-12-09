@@ -24,12 +24,12 @@ export interface Story {
 export const stories: Record<string, Story> = {
   epzero: {
     summary:
-      'A C++20 vector database I wrote from scratch. It configures itself, ships on PyPI and serves 1.3–4.2× Glass’s queries per second at equal recall.',
+      'A C++20 vector database I wrote from scratch. It configures itself, ships on PyPI as 1.2.1 and serves 1.3–4.2× Glass’s queries per second at equal recall on GIST1M and DEEP10M.',
     glance: [
       { label: 'Role', value: 'Sole engineer' },
-      { label: 'Research', value: 'Paper in preparation, CLEF 2027' },
-      { label: 'Ships as', value: 'pip install epzero, a live demo, a cluster' },
-      { label: 'Runs on', value: 'Linux, macOS, Windows, ARM64, WebAssembly' },
+      { label: 'Research', value: 'Paper in preparation, SIGIR 2027' },
+      { label: 'Ships as', value: 'pip install epzero (MIT) and a commercial Pro edition' },
+      { label: 'Runs on', value: 'Linux, macOS, Windows, ARM64, WebAssembly, CUDA GPUs' },
     ],
     idea: [
       'Every semantic search, recommendation feed and RAG system depends on the same operation: embed everything as vectors, then find the vectors nearest to a query. The exact answer means comparing against every vector, which is far too slow at scale, so every vector database answers approximately. The engineering is in how close and how fast.',
@@ -41,12 +41,16 @@ export const stories: Record<string, Story> = {
       { title: 'Hand-written SIMD', body: 'Distance kernels for AVX2, AVX-512, NEON and WebAssembly SIMD128, compiled separately and selected at runtime by CPU detection.' },
       { title: 'A storage engine', body: 'A write-ahead log and snapshots, proven by fault injection: a torn write at every byte offset, mid-log corruption and random kill -9s.' },
       { title: 'The recall guard', body: 'Re-answers a sample of real queries exactly, reports live recall with a confidence interval and moves search effort to hold a target. It can also explain why a document wasn’t returned.' },
-      { title: 'Filtered and hybrid search', body: 'A cost model picks between exact scan, inline filtering and a two-hop walk per query. Metadata filters run in the engine. Stemmed BM25 keywords merge with vectors by reciprocal rank fusion.' },
-      { title: 'A replicated cluster', body: 'C++ data nodes behind a Go router, with sharding, epoch-fenced replication and failover. Strong reads are checked for linearizability.' },
+      { title: 'Filtered and hybrid search', body: 'A cost model picks between exact scan, inline filtering and a two-hop walk per query. Metadata filters run in the engine, with arrays, geo radius and substring search. Stemmed BM25 keywords merge with vectors by reciprocal rank fusion.' },
+      { title: 'Multi-modal retrieval', body: 'Sparse vectors searched by Block-Max WAND (SPLADE, BGE-M3), ColBERT and ColPali late interaction and 1-bit codes searched by Hamming distance, all in one collection beside the dense index.' },
+      { title: 'A replicated cluster', body: 'C++ data nodes behind a Go router, with sharding, epoch-fenced replication, quorum writes, failover and TLS with token auth end to end. Strong reads are checked for linearizability.' },
+      { title: 'An optional GPU backend', body: 'A CUDA build adds exact search on Tensor Cores and a warp-cooperative HNSW walk on 8-bit codes, re-ranked exactly on the GPU. It can shard an index across several GPUs. CPU builds need no CUDA.' },
       { title: 'Self-configuring builds', body: 'epzero.build(vectors) picks the compression, the graph build and the search effort for your data and recall target. It saves each choice with its reason in the index.' },
-      { title: 'Upkeep after the build', body: 'health() reports drift and growth with plain advice. Its recalibrate() and requantize() methods fix them in place. Indexes grow without a rebuild.' },
-      { title: 'A Python package', body: 'pip install epzero on Linux, macOS and Windows. LangChain, LlamaIndex and Haystack stores pass each framework’s own test suite. Its epzero.ir module scores retrieval exactly as trec_eval does.' },
+      { title: 'Upkeep after the build', body: 'health() reports drift and growth with plain advice. auto_maintain() runs only the repairs it calls for. A query unlike the data switches to an exact full-dimension walk on its own. Indexes grow without a rebuild.' },
+      { title: 'A Python package', body: 'pip install epzero on Linux, macOS and Windows, under a 1.0 compatibility contract. LangChain, LlamaIndex and Haystack stores pass each framework’s own test suite. Its epzero.ir module scores retrieval exactly as trec_eval does.' },
+      { title: 'A REST server', body: 'epzero-serve puts a collection behind HTTP with an OpenAPI 3.0 schema, token auth, TLS and Prometheus metrics. Writes go through a write-ahead log whose group commit shares one fsync among concurrent writers.' },
       { title: 'A browser build', body: 'The same engine compiled to WebAssembly, with CLIP in the browser and a site that loads a prebuilt index of 29,825 photos.' },
+      { title: 'Epzero Pro', body: 'A commercial edition built on SAH-SQ4, a 4-bit quantization I designed for long embeddings and text-to-image search, with memory-mapped indexes that take live writes through a crash-safe overlay.' },
     ],
     how: [
       {
@@ -85,13 +89,14 @@ export const stories: Record<string, Story> = {
     exhibitIntro:
       'This is the real engine, not a recording: 195 KB of WebAssembly built from the same C++, searching 29,825 CLIP embeddings on your CPU. Click any photo. Every search also runs as an exact scan so you can check the answer.',
     achieved: [
-      '1.3–4.2× Glass’s queries per second at equal recall on GIST1M, DBpedia and DEEP10M, on Intel and AMD. Glass was the fastest of five other libraries.',
-      'Ranked first of 11 methods on the public VIBE benchmark’s LAION dataset at every recall level, run with VIBE’s own harness.',
-      '1.8–3.5× Glass on text-to-image search, where Glass stops short of recall 0.91–0.94.',
+      '1.3–4.2× Glass’s queries per second at equal recall on GIST1M and DEEP10M, on Intel and AMD. Glass was the fastest of five other libraries.',
+      'Ranked first of 11 methods on the public VIBE benchmark’s LAION dataset at every recall level, in my run of VIBE’s own harness.',
+      '1.8–2.4× Glass at its best on text-to-image search at recall 0.90, where Glass stops short of 0.91–0.94.',
+      'Designed SAH-SQ4 for Epzero Pro. In its first server runs it served 1.61–1.89× Epzero 1.0’s queries per second on two text-to-image sets and 1.06–1.20× on four text-embedding sets.',
       '1.08× hnswlib and 1.12× FAISS throughput at recall 0.95 on SIFT1M, with every library on huge pages.',
       'Index builds up to 5× faster than Glass, in less memory on the larger datasets.',
       'Automatic configuration that matched hand-tuned settings and held recall 0.949–0.957 against a 0.95 target.',
-      'Released as 0.5.0 on PyPI for Linux, macOS and Windows. Its LangChain, LlamaIndex and Haystack stores pass each framework’s own test suite.',
+      'Released 1.2.1 on PyPI for Linux, macOS and Windows, with sparse, ColBERT and binary indexes, a REST server and an optional CUDA backend. Its LangChain, LlamaIndex and Haystack stores pass each framework’s own test suite.',
       'Hybrid search reached nDCG@10 0.713 on BEIR SciFact, scored exactly as trec_eval scores it.',
       'A step-by-step guide reproduces every published benchmark. The head-to-head against five libraries reruns in two minutes from pip install.',
       '10× scaling on 12 cores and 109,186 QPS on a two-socket node.',
@@ -175,7 +180,7 @@ export const stories: Record<string, Story> = {
       'In the browser alone, 76.3% on the 198-bug agent subset, just ahead of the free gpt-6-luna coding agent (75.3%).',
       '79.4% of 291 SWE-bench Lite bugs had a changed function in the top 10, out of up to 30,836 candidates, up from 32.6% for plain BM25.',
       '79.7% on a sealed holdout of 311 bugs from 184 projects outside its training data, scored once after freezing the system with every model hashed.',
-      'A public nightly score on real new bugs: 70.8% on 1,265 bugs from 46 projects since mid-October.',
+      'A public nightly score on real new bugs: 70.6% on 1,534 bugs from 46 projects since mid-October.',
     ],
   },
 

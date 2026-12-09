@@ -28,6 +28,21 @@ export const deep: Record<string, Deep> = {
         paragraphs: [
           'Tuning an approximate index usually means sweeping knobs by hand. Calling epzero.build(vectors) does it from the data and the machine: it chooses 8-bit compression, whether to walk on principal directions, the build passes, the re-rank and the beam width that reaches a recall target. It calibrates on rows held out of the graph, because rows already in it made GloVe look like 0.95 recall when it was 0.87.',
           'It saves every choice with its reason inside the index. Any of them can be overridden. On two CPUs it matched hand-tuned settings and held recall 0.949–0.957 against a 0.95 target. After the build, health() reports growth, deletes and drift in the 8-bit codes. Its recalibrate() and requantize() methods fix them in place.',
+          'Since 1.2 it also looks after itself. auto_maintain() runs only the repairs health() calls for. A query that falls outside the learned directions switches to an exact full-dimension walk on its own, using a projection the search already computes.',
+        ],
+      },
+      {
+        title: 'Correcting my own lead',
+        paragraphs: [
+          'Glass has two modes. My harness ran only its 8-bit walk, but its best results in VIBE come from a 4-bit walk with a 16-bit re-rank. Once round 14 ran both, the lead held on the classic benchmarks, on text-to-image search and at recall 0.98–0.99 on most text embeddings. At recall 0.90–0.95 on most text embeddings and at 100 neighbors, Glass’s 4-bit walk is faster, by up to 2× on arXiv. My earlier ratios on text embeddings had overstated the lead, so the scoreboard now ranks both modes.',
+          'That gap is what 1.1 went after. Rotating the principal directions made 4-bit walks 1.03–1.17× faster on the four datasets that walk on them. It also let GIST1M reach recall 0.97, where plain 4-bit codes stopped at 0.93. On GooAQ, 4-bit codes on every dimension moved Epzero from 0.65× of Glass’s 4-bit walk to 0.92×.',
+        ],
+      },
+      {
+        title: 'Epzero Pro and a new 4-bit code',
+        paragraphs: [
+          'Epzero Pro is the commercial edition. Its core is SAH-SQ4, a 4-bit quantization I designed. It projects vectors onto a subspace chosen from both the data and a sample of queries, so text queries searching image vectors keep the directions they need. A randomized Hadamard rotation, folded into the codes ahead of time, then gives every coordinate the same variance at no cost per query.',
+          'In its first server runs, against Epzero 1.0 at recall 0.95, it served 1.06–1.20× the queries per second on four text-embedding sets and 1.61–1.89× on two text-to-image sets. It was even on ImageNet-ALIGN and slower on DBpedia, GIST1M and ImageNet-CLIP, so Pro 1.3 sends data with a flat spectrum to 8-bit codes and can time both widths on a sample before it builds. Its server runs are pending. The method is written up as a paper draft.',
         ],
       },
       {
@@ -48,9 +63,10 @@ export const deep: Record<string, Deep> = {
       {
         title: 'Research: does the index matter over time?',
         paragraphs: [
-          'Epzero also anchors a research study, now cut to CLEF 2027’s 12-page limit, that compares several indexes including FAISS, hnswlib and DiskANN. LongEval evaluates retrieval over successive snapshots of a growing collection, but its dense baselines use exact search. Real deployments run an approximate index that’s built once and updated in place. I measured whether conclusions drawn with exact search still hold, on three snapshots of up to 1.66 million documents, comparing Epzero, FAISS HNSW and FAISS IVF with exact search under a protocol frozen before any test query ran.',
-          'So far the answer is mostly yes. The approximate-minus-exact nDCG@10 gap stays below 0.012 at every snapshot. An index maintained in place is bit-identical to a rebuild from the same history in all 27 comparisons. For Epzero the change over time was inconclusive, because its calibration never widened the search while recall drifted from 94.5% to 93.5%.',
-          'The finding I didn’t expect: HNSW misses documents inserted later 1.5 to 1.6 times as often as older ones at the same exact rank. Building the same collection in reversed arrival order removes the excess, so it’s an insertion-order effect. Reordering doesn’t fix effectiveness, though. A wider search does: at about 98% recall the gap falls to 0.002–0.003, at about 9 ms per query.',
+          'Epzero also anchors a research study that compares several indexes, including FAISS, hnswlib and DiskANN. Its manuscript targets the SIGIR 2027 reproducibility track.LongEval evaluates retrieval over successive snapshots of a growing collection, but its dense baselines use exact search. Real deployments run an approximate index that’s built once and updated in place. I measured whether conclusions drawn with exact search still hold, on three snapshots of up to 1.66 million documents, comparing Epzero, FAISS HNSW and FAISS IVF with exact search under a protocol frozen before any test query ran.',
+          'So far the answer is mostly yes. The approximate-minus-exact nDCG@10 gap stays below 0.012 at every snapshot. An index maintained in place is bit-identical to a rebuild from the same history in all 27 comparisons. For Epzero the change over time was inconclusive, because its calibration never widened the search while recall drifted from 94.5% to 93.5%. I reran the whole frozen protocol on Epzero 1.0.1: 99.5% of the rankings were identical and no conclusion changed.',
+          'The finding I didn’t expect: HNSW misses documents inserted later 1.5 to 1.6 times as often as older ones at the same exact rank. Building all 1.66 million documents in reversed arrival order brings that ratio for the latest arrivals from 1.60–1.75 down to 0.97–0.98, so it’s an insertion-order effect. Reordering doesn’t fix effectiveness, though. A wider search does: at about 98% recall the gap falls to 0.002–0.003, at about 9 ms per query.',
+          'That effect became a second paper, in draft, on how incrementally built graph indexes treat their newest vectors across three HNSW and two Vamana implementations.',
         ],
       },
     ],
@@ -69,7 +85,7 @@ export const deep: Record<string, Deep> = {
       },
       {
         title: 'Against Glass on three CPUs',
-        note: 'QPS as a multiple of Glass’s at equal recall, one search thread, median of three interleaved rounds. Gold 6226 and Threadripper use epzero.build with no settings; EPYC uses hand-tuned settings.',
+        note: 'QPS as a multiple of Glass’s 8-bit walk at equal recall, one search thread, median of three interleaved rounds. Gold 6226 and Threadripper use epzero.build with no settings; EPYC uses hand-tuned settings.',
         columns: ['Dataset', 'Recall', 'Xeon Gold 6226', 'Threadripper 9985WX', 'EPYC 7513'],
         rows: [
           ['GIST1M, 960-D', '0.90 / 0.95', '2.97× / 4.12×', '2.23× / 3.02×', '3.01× / 4.16×'],
@@ -79,17 +95,38 @@ export const deep: Record<string, Deep> = {
         ],
       },
       {
-        title: 'Modern embeddings and text-to-image search',
-        note: 'VIBE’s datasets, epzero.build with no settings. QPS as a multiple of Glass’s at recall 0.90 / 0.95 / 0.98.',
-        columns: ['Dataset', 'Queries', 'Threadripper 9985WX', 'Xeon Gold 6226'],
+        title: 'Against Glass at its best',
+        note: 'Round 14 on a Xeon Gold 6226: epzero.build’s 8-bit path against the faster of Glass’s 8-bit and 4-bit walks. QPS as a multiple of Glass’s at recall 0.90 / 0.95 / 0.99. “Only”: Epzero reaches that recall and Glass doesn’t. “None”: neither does.',
+        columns: ['Dataset', '10 neighbors', '100 neighbors'],
         rows: [
-          ['AG News, mxbai, 1,024-D', 'Like the data', '1.41× / 1.57× / 1.63×', '1.21× / 1.31× / 1.38×'],
-          ['arXiv, Nomic, 768-D', 'Like the data', '1.04× / 1.17× / 1.17×', '1.07× / 1.18× / 1.15×'],
-          ['ImageNet, CLIP, 512-D', 'Like the data', '0.97× / 1.09× / 1.37×', '0.87× / 0.97× / 1.13×'],
-          ['LAION, CLIP, 512-D', 'Text against images', '3.18× at 0.90', '2.74× at 0.90'],
-          ['ImageNet, ALIGN, 640-D', 'Text against images', '2.30× at 0.90', '1.80× at 0.90'],
-          ['Yandex, 200-D', 'Text against images', '1.18× / 1.47× / 1.72×', '0.99× / 1.08× / 1.29×'],
+          ['GIST1M, 960-D', '3.07× / 3.91× / only', '1.45× / 1.93× / only'],
+          ['DEEP10M, 96-D', '1.45× / 1.38× / 1.57×', '1.22× / 1.18× / 1.19×'],
+          ['DBpedia OpenAI, 1,536-D', '1.04× / 1.17× / 1.64×', '0.90× / 0.82× / 0.95×'],
+          ['AG News, mxbai, 1,024-D', '0.89× / 0.95× / 1.26×', '0.83× / 0.66× / 0.79×'],
+          ['arXiv, Nomic, 768-D', '0.77× / 0.84× / 1.11×', '0.63× / 0.51× / 0.70×'],
+          ['GooAQ, DistilRoBERTa, 768-D', '0.67× / 0.64× / 0.66×', '0.66× / 0.66× / 0.68×'],
+          ['ImageNet, CLIP, 512-D', '0.78× / 0.98× / 1.48×', '0.76× / 0.81× / 1.04×'],
+          ['LAION, CLIP, 512-D (text queries)', '2.43× / only / none', '1.19× / only / none'],
+          ['ImageNet, ALIGN, 640-D (text queries)', '1.80× / only / none', '1.10× / 1.31× / none'],
         ],
+      },
+      {
+        title: 'Epzero Pro’s SAH-SQ4 against Epzero 1.0',
+        note: 'An early SAH-SQ4 build with 16-bit re-ranking against Epzero 1.0’s automatic configuration, Xeon Gold 6226, 10 neighbors. QPS as a multiple at recall 0.95.',
+        columns: ['Dataset', 'Queries', 'SAH-SQ4 / Epzero 1.0'],
+        rows: [
+          ['LAION, CLIP', 'Text against images', '1.89×'],
+          ['COCO, Nomic', 'Text against images', '1.61×'],
+          ['Yahoo, MiniLM', 'Like the data', '1.20×'],
+          ['GooAQ, DistilRoBERTa', 'Like the data', '1.20×'],
+          ['arXiv, Nomic', 'Like the data', '1.13×'],
+          ['AG News, mxbai', 'Like the data', '1.06×'],
+          ['ImageNet, ALIGN', 'Text against images', '0.98×'],
+          ['GIST1M', 'Like the data', '0.83×'],
+          ['DBpedia OpenAI', 'Like the data', '0.67×'],
+          ['ImageNet, CLIP', 'Like the data', '0.38×'],
+        ],
+        highlight: 0,
       },
       {
         title: 'VIBE: 11 methods, 100 neighbors per query',
@@ -124,6 +161,9 @@ export const deep: Record<string, Deep> = {
       { idea: 'AVX2 kernels by default on the older Xeon', result: '1 of 4 datasets', why: 'Faster only on Yandex. As fast or slower on AG News, arXiv and LAION, so the default stays.' },
       { idea: 'Searching on more principal directions', result: 'Failed its test', why: 'Predicted in advance, then wrong: DBpedia’s best was 512 directions rather than 384. GIST1M lost 3–13% at 10 neighbors.' },
       { idea: 'A 90%-of-variance rule for 100 neighbors', result: '2 of 4 fresh datasets', why: 'It had to win on at least three datasets it wasn’t fitted on. Yahoo lost two thirds of its speed.' },
+      { idea: '16-bit full vectors by default', result: 'Recall up to −0.006', why: 'They save up to half the memory, but at 10 neighbors close text embeddings swap places. They stay opt-in.' },
+      { idea: 'Rotating 8-bit walks too', result: '0.81–1.01×', why: 'Rotation fixes 4-bit codes, but 8-bit codes have almost no error to fix. GIST1M lost 19% at recall 0.98.' },
+      { idea: 'Each node’s full norm in the walk', result: 'Recall 0.938 → 0.715', why: 'It lifted text-to-image recall on COCO from 0.06 to 0.37 but broke AG News, where neighbors from the data’s own distribution rank better without it.' },
     ],
     broke: [
       { title: 'A retried write applied twice', body: 'When a write timed out, the router sent it again. But a timeout doesn’t mean failure: on a lossy link the primary had often applied it and only the reply was lost. A key went 4 → 2 → 4 with nobody writing 4 twice. The router now retries only writes it knows weren’t applied. Anything else comes back as outcome unknown.' },
@@ -131,6 +171,8 @@ export const deep: Record<string, Deep> = {
       { title: 'Recall capped at 0.93 on OpenAI embeddings', body: 'The integer kernel rounds weights on one scale. A few outlier dimensions made a query’s largest weight about 300× its median, so nearly everything else rounded to 0 or ±1. Keeping up to 8 of the largest weights exact in float fixed it, applied only to queries that need it.' },
       { title: 'A recall guard that reacted to noise', body: 'An early version widened the beam whenever the confidence bound fell short, which reacted to small samples rather than recall and over-provisioned. The rule became asymmetric: widen on measured shortfall, narrow only on confident surplus.' },
       { title: 'Four crash bugs in the loaders', body: 'libFuzzer found them in the code that parses untrusted index files. All are fixed and kept as regression cases. Fuzzing runs in CI.' },
+      { title: 'A walk that failed text-to-image search', body: 'On COCO, where text queries search image vectors, walking on the data’s principal directions reached recall 0.06 at ef 100. With check_walk on, the build times that walk against a full one whenever sample queries look unlike the data. COCO then reaches recall 0.996.' },
+      { title: 'New vectors nobody could reach', body: 'LangChain’s own test suite found it: once every existing vector had been deleted, newly added ones were unreachable from the entry point. It’s fixed. That suite runs in CI on every push.' },
     ],
   },
 
@@ -182,12 +224,12 @@ export const deep: Record<string, Deep> = {
       },
       {
         title: 'On bugs fixed since mid-October',
-        note: 'A nightly job scores bugs that popular projects fixed that week, in six languages. Nothing is tuned on them. Figures to 24 November 2026.',
+        note: 'A nightly job scores bugs that popular projects fixed that week, in six languages. Nothing is tuned on them. Bugs fixed up to 7 December 2026.',
         columns: ['Bugs', 'Count', 'Function in top 10', 'File in top 10'],
         rows: [
-          ['All, from 46 projects', '1,265', '70.8%', '89.0%'],
-          ['Projects the rankers never trained on', '674', '73.4%', '88.4%'],
-          ['Projects the rankers trained on', '591', '67.7%', '89.7%'],
+          ['All, from 46 projects', '1,534', '70.6%', '88.7%'],
+          ['Projects the rankers never trained on', '804', '72.0%', '87.6%'],
+          ['Projects the rankers trained on', '730', '69.0%', '89.9%'],
         ],
         highlight: 0,
       },

@@ -8,7 +8,7 @@ interface Props {
 const { table } = Astro.props;
 
 // Keeps a value and its unit, or the two ends of a range, on one line.
-const cellText = (cell: string) => cell.replace(/(\d) (µs|ms|ns|s|KiB|MiB|MB)/g, '$1 $2').replace(/(\d)–(\d)/g, '$1⁠–⁠$2');
+const cellText = (cell: string) => cell.replace(/(\d) (µs|ms|ns|s|KiB|MiB|MB)/g, '$1 $2').replace(/(\d)–(\d)/g, '$1⁠–⁠$2').replace(/(\d)-D\b/g, '$1⁠-⁠D');
 ---
 
 <div class="table-block">

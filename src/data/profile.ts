@@ -146,7 +146,7 @@ export const education = [
 export const skills = [
   {
     area: 'Systems and performance',
-    items: ['C++20/23', 'SIMD: AVX2, AVX-512, NEON', 'Lock-free concurrency', 'WebAssembly', 'Sanitizers', 'libFuzzer'],
+    items: ['C++20/23', 'SIMD: AVX2, AVX-512, NEON', 'CUDA', 'Lock-free concurrency', 'Quantization', 'WebAssembly', 'Sanitizers', 'libFuzzer'],
     proof: [
       { label: 'Epzero', href: '/work/epzero' },
       { label: 'Khonsu', href: '/work/khonsu' },

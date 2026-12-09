@@ -48,10 +48,10 @@ export const projects: Project[] = [
     kicker: 'Vector database · C++20',
     tagline: 'A vector database built from scratch and faster than the libraries it was measured against.',
     summary:
-      'An HNSW search engine with hand-written SIMD, lock-free reads, 8-bit quantization, a crash-safe write-ahead log and a replicated cluster. It compiles to WebAssembly, so the live demo searches 29,825 photos on the visitor’s own CPU.',
+      'An HNSW search engine with hand-written SIMD, lock-free reads, 8-bit and 4-bit quantization, a crash-safe write-ahead log, a replicated cluster and an optional CUDA backend. It compiles to WebAssembly, so the live demo searches 29,825 photos on the visitor’s own CPU.',
     live: { label: 'epzero.dev', url: 'https://epzero.dev/' },
-    stack: ['C++20', 'AVX2', 'AVX-512', 'NEON', 'WebAssembly', 'Go', 'gRPC', 'Svelte 5', 'three.js', 'CLIP'],
-    headline: { value: '1.3–4.2×', label: 'the queries per second of Glass, the fastest of five other libraries, at equal recall on three CPUs' },
+    stack: ['C++20', 'AVX2', 'AVX-512', 'NEON', 'CUDA', 'WebAssembly', 'Python', 'Go', 'gRPC', 'Svelte 5', 'three.js', 'CLIP'],
+    headline: { value: '1.3–4.2×', label: 'the queries per second of Glass, the fastest of five other libraries, at equal recall on GIST1M and DEEP10M, on three CPUs' },
     stats: [
       { value: '1.08×', label: 'hnswlib’s queries per second at recall 0.95 on SIFT1M' },
       { value: '1.12×', label: 'FAISS’s throughput at the same recall' },
@@ -68,7 +68,7 @@ export const projects: Project[] = [
       steps: [
         { title: 'C++20 engine', body: 'HNSW with lock-free search, SQ8 quantization and a database layer with a write-ahead log and snapshots.' },
         { title: 'Distance kernels', body: 'AVX2, AVX-512, NEON and WASM SIMD128, each compiled separately and selected at runtime.' },
-        { title: 'Native', body: 'Python bindings, benchmarks and a gRPC data node.' },
+        { title: 'Native', body: 'Python bindings, a REST server, benchmarks, a gRPC data node and an optional CUDA backend.' },
         { title: 'Cluster', body: 'A Go router over C++ nodes handles sharding, replication and failover.' },
         { title: 'Browser', body: 'The same engine in WebAssembly, with CLIP text and image encoders running in the tab.' },
       ],
@@ -89,14 +89,15 @@ export const projects: Project[] = [
       },
       {
         title: 'Against the field',
-        note: 'Dedicated PACE nodes, one search thread, median of three interleaved rounds. Every library on huge pages. The Glass rows use each dataset’s best settings.',
+        note: 'My own runs on dedicated PACE nodes, one search thread, median of three interleaved rounds. Every library on huge pages. The Glass rows use each dataset’s best settings. “Glass at its best” is the faster of its 8-bit and 4-bit walks.',
         columns: ['Comparison', 'Result'],
         rows: [
-          ['GIST1M, DBpedia and DEEP10M vs Glass, three CPUs', '1.3–4.2× QPS at equal recall'],
+          ['GIST1M and DEEP10M vs Glass, three CPUs', '1.3–4.2× QPS at equal recall'],
           ['GloVe-100 vs Glass, recall 0.90 and above', '1.1–1.5× QPS'],
-          ['Modern text embeddings (VIBE) vs Glass', '1.0–1.6× QPS'],
-          ['Text-to-image search (LAION, ImageNet-ALIGN) vs Glass', '1.8–3.5× QPS; Glass stops short of recall 0.91–0.94'],
-          ['Index builds vs Glass', 'Up to 5× faster, in less memory on the larger datasets'],
+          ['DBpedia vs Glass at its best', '1.0–1.6× QPS at 10 neighbors; 0.8–0.95× at 100'],
+          ['Text-to-image search (LAION, ImageNet-ALIGN) vs Glass at its best', '1.8–2.4× QPS at recall 0.90; Glass stops short of 0.91–0.94'],
+          ['Text embeddings (VIBE) vs Glass at its best', '1.0–1.8× QPS at recall 0.98–0.99; 0.64–0.96× at 0.90–0.95'],
+          ['Index builds vs Glass', 'Up to 5× faster than its full-precision build'],
           ['SIFT1M at recall 0.95 vs hnswlib and FAISS', '1.08× and 1.12× QPS'],
           ['1M build time, Epzero / hnswlib / FAISS', '24.0 / 27.8 / 37.8 s'],
         ],
@@ -119,8 +120,8 @@ export const projects: Project[] = [
         body: 'Profiling showed that search is bound by memory latency, so the work targeted the memory system: 2 MiB huge pages, each vector stored beside its neighbor list and prefetching so that up to 32 cache misses overlap instead of running in sequence.',
       },
       {
-        title: 'An epoch-tagged visited set',
-        body: 'An 8-bit tagged array takes 1 MiB for a million nodes, which fits in L2. It resets without clearing and allocates nothing per query.',
+        title: 'A one-bit visited set',
+        body: 'One bit per node takes 128 KiB for a million nodes, so it stays in L2. The byte-per-node version missed L2 on a share of its checks, about 8% of GloVe-100 search time. Clearing touches only the words a search marked. Nothing is allocated per query.',
       },
       {
         title: 'Lock-free reads, per-node writes',
@@ -151,10 +152,11 @@ export const projects: Project[] = [
     ],
     caveats: [
       'Where huge pages are opt-in, Epzero requests them and other libraries don’t. The lead then grows to 1.46×, but the headline figure gives every library huge pages.',
-      'Epzero still trails Glass in places. On the older Intel Xeon it’s 0.88× on ImageNet-CLIP at recall 0.90. No kernel setting closed that gap. At 100 neighbors it trails on arXiv (0.74–0.91×). At recall 0.80 on GloVe-100 it’s 3% behind on one CPU.',
+      'Glass’s 4-bit walk, its fastest mode, beats Epzero on most text embeddings at recall 0.90–0.95 (Epzero 0.64–0.96×), on GooAQ at every recall (0.63–0.68×) and at 100 neighbors on most text sets (0.51–0.87× at 0.95). My earlier comparisons quoted Glass’s 8-bit walk and overstated the lead there.',
       'The Glass comparison uses each dataset’s best settings, chosen on the queries it’s measured on. The public scoreboard lists every run, losses included.',
-      'In VIBE’s single-threaded builds, Epzero takes 2–3× as long as Glass to build and its indexes are larger, because it calibrates, refines and keeps full vectors for re-ranking.',
-      'The cluster is built and tested in CI with a real three-node failover. Its cloud deployment is on hold.',
+      'Builds take 1.1–2.2× as long as Glass’s 4-bit build. On text-to-image sets they take 2.5–5.5× as long, because the build also checks the walk on sample queries. The fast preset builds 2–3× faster at a small cost in recall.',
+      'These are my own runs on dedicated servers, not an independent ranking. Most server numbers predate 1.1 and are being rerun on 1.2.1. The GPU backend isn’t benchmarked on a server yet.',
+      'The cluster and the browser demo are experimental, outside the 1.2 support contract. The cluster is tested in CI with a real three-node failover. Its cloud deployment is on hold.',
     ],
   },
   {
