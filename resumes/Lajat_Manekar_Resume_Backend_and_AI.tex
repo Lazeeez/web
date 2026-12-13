@@ -55,11 +55,11 @@ I am a software engineer at NEC with nearly four years of experience in backend 
 \textbf{Epzero} \textbar{} vector database written from scratch in C++20 \textbar{} \href{https://epzero.dev/}{\color{link}epzero.dev} \textbar{} \textit{paper in preparation (SIGIR 2027)}\hfill 2026\par
 \begin{itemize}
   \item Wrote the whole engine myself: the HNSW index, hand-written AVX-512 and NEON kernels, lock-free reads, a crash-safe write-ahead log, a replicated cluster behind a Go router and an optional CUDA backend.
-  \item Benchmarked it on dedicated servers against five other libraries. It answers 1.3–4.2× as many queries per second as Zilliz’s Glass (the fastest of them) on GIST1M and DEEP10M and 1.12× as many as Meta’s FAISS at equal recall.
-  \item Ran VIBE, a public benchmark, with its own harness: Epzero ranked 1st of 11 methods on LAION at every recall level.
-  \item Designed SAH-SQ4, a query-aware 4-bit quantization for Epzero Pro: 1.6–1.9× Epzero 1.0’s throughput on LAION and COCO.
-  \item Tested it like a database. A simulation checks strong reads for linearizability under crashes and partitions, failover tests lose no acknowledged writes and fuzzing every file parser found four crash bugs.
-  \item Released 1.2.1 on PyPI for Linux, macOS and Windows with a REST server and LangChain, LlamaIndex and Haystack integrations.
+  \item Benchmarked the 1.3.0 release on dedicated servers. It beat hnswlib and Meta’s FAISS HNSW on all three datasets at both depths, serving 3,078 queries per second on GIST at 95\% recall against their 282 and 210.
+  \item Designed SAH-SQ4, a 4-bit quantization for Epzero Pro: fastest on GIST at 100 neighbors (1,560 vs 1,110 QPS).
+  \item Fixed recall decay as indexes grow: from 0.853 to 0.957 against a 0.95 target once grown to 262,000 rows.
+  \item Tested it like a database. A simulation checks strong reads for linearizability under crashes and partitions, failover tests lose no acknowledged writes and libFuzzer checks every file parser.
+  \item Released 1.3.1 on PyPI for Linux, macOS and Windows with a REST server and LangChain, LlamaIndex and Haystack integrations.
 \end{itemize}
 \gap
 \textbf{Allfather} \textbar{} finds the function behind a bug report \textbar{} \href{https://allfather.dev/}{\color{link}allfather.dev} \textbar{} \textit{paper in preparation (ISSTA 2027)}\hfill 2026\par

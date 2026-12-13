@@ -24,7 +24,7 @@ export interface Story {
 export const stories: Record<string, Story> = {
   epzero: {
     summary:
-      'A C++20 vector database I wrote from scratch. It configures itself, ships on PyPI as 1.2.1 and serves 1.3–4.2× Glass’s queries per second at equal recall on GIST1M and DEEP10M.',
+      'A C++20 vector database I wrote from scratch. It configures itself, ships on PyPI as 1.3.1 and, in its release benchmarks, beat hnswlib and FAISS HNSW on every dataset and depth tested.',
     glance: [
       { label: 'Role', value: 'Sole engineer' },
       { label: 'Research', value: 'Paper in preparation, SIGIR 2027' },
@@ -37,18 +37,18 @@ export const stories: Record<string, Story> = {
       'Along the way I found a gap worth solving. Approximate search makes a silent trade: recall depends on the data, the filters, the deletes and the queries. In production almost nobody measures it. When recall drifts, a RAG system answers from the wrong documents and nothing reports it. So Epzero also makes recall visible and holds it on target.',
     ],
     built: [
-      { title: 'The HNSW engine', body: 'A layered proximity graph with the paper’s diversity heuristic, lock-free search and an 8-bit quantized mode with exact re-ranking.' },
-      { title: 'Hand-written SIMD', body: 'Distance kernels for AVX2, AVX-512, NEON and WebAssembly SIMD128, compiled separately and selected at runtime by CPU detection.' },
+      { title: 'The HNSW engine', body: 'A layered proximity graph with the paper’s diversity heuristic, lock-free search and 8-bit or 4-bit codes with exact re-ranking.' },
+      { title: 'Hand-written SIMD', body: 'Distance kernels for AVX2, AVX-512 VNNI, ARM NEON with SDOT and WebAssembly SIMD128, compiled separately and picked at runtime by CPU detection.' },
       { title: 'A storage engine', body: 'A write-ahead log and snapshots, proven by fault injection: a torn write at every byte offset, mid-log corruption and random kill -9s.' },
       { title: 'The recall guard', body: 'Re-answers a sample of real queries exactly, reports live recall with a confidence interval and moves search effort to hold a target. It can also explain why a document wasn’t returned.' },
-      { title: 'Filtered and hybrid search', body: 'A cost model picks between exact scan, inline filtering and a two-hop walk per query. Metadata filters run in the engine, with arrays, geo radius and substring search. Stemmed BM25 keywords merge with vectors by reciprocal rank fusion.' },
+      { title: 'Filtered and hybrid search', body: 'Each filtered query picks between an exact scan and a graph walk by estimated cost. Metadata filters run in the engine, with arrays, geo radius and substring search. Stemmed BM25 keywords merge with vectors by reciprocal rank fusion.' },
       { title: 'Multi-modal retrieval', body: 'Sparse vectors searched by Block-Max WAND (SPLADE, BGE-M3), ColBERT and ColPali late interaction and 1-bit codes searched by Hamming distance, all in one collection beside the dense index.' },
       { title: 'A replicated cluster', body: 'C++ data nodes behind a Go router, with sharding, epoch-fenced replication, quorum writes, failover and TLS with token auth end to end. Strong reads are checked for linearizability.' },
       { title: 'An optional GPU backend', body: 'A CUDA build adds exact search on Tensor Cores and a warp-cooperative HNSW walk on 8-bit codes, re-ranked exactly on the GPU. It can shard an index across several GPUs. CPU builds need no CUDA.' },
       { title: 'Self-configuring builds', body: 'epzero.build(vectors) picks the compression, the graph build and the search effort for your data and recall target. It saves each choice with its reason in the index.' },
-      { title: 'Upkeep after the build', body: 'health() reports drift and growth with plain advice. auto_maintain() runs only the repairs it calls for. A query unlike the data switches to an exact full-dimension walk on its own. Indexes grow without a rebuild.' },
-      { title: 'A Python package', body: 'pip install epzero on Linux, macOS and Windows, under a 1.0 compatibility contract. LangChain, LlamaIndex and Haystack stores pass each framework’s own test suite. Its epzero.ir module scores retrieval exactly as trec_eval does.' },
-      { title: 'A REST server', body: 'epzero-serve puts a collection behind HTTP with an OpenAPI 3.0 schema, token auth, TLS and Prometheus metrics. Writes go through a write-ahead log whose group commit shares one fsync among concurrent writers.' },
+      { title: 'Upkeep after the build', body: 'health() reports drift and growth with plain advice. auto_maintain() runs only the repairs it calls for. A dry run lists them first. A growing index recalibrates itself. A query unlike the data switches to an exact full-dimension walk.' },
+      { title: 'A Python package', body: 'pip install epzero on Linux, macOS and Windows, under a 1.0 compatibility contract. LangChain, LlamaIndex and Haystack stores pass each framework’s own test suite. Retried imports apply once. An embedding fingerprint stops a collection from mixing two models.' },
+      { title: 'A REST server', body: 'epzero-serve puts a collection behind HTTP with an OpenAPI 3.0 schema, token auth, TLS, request ids, idempotency keys and Prometheus metrics. Past its concurrency limit it answers 503 with Retry-After instead of queuing.' },
       { title: 'A browser build', body: 'The same engine compiled to WebAssembly, with CLIP in the browser and a site that loads a prebuilt index of 29,825 photos.' },
       { title: 'Epzero Pro', body: 'A commercial edition built on SAH-SQ4, a 4-bit quantization I designed for long embeddings and text-to-image search, with memory-mapped indexes that take live writes through a crash-safe overlay.' },
     ],
@@ -56,20 +56,20 @@ export const stories: Record<string, Story> = {
       {
         title: 'Search turned out to be a memory problem',
         paragraphs: [
-          'On paper, the hot loop is arithmetic: a 128-dimensional distance is a handful of SIMD instructions. The first profile told a different story. Dividing kernel time by distances computed gave about 63 nanoseconds per distance, when the arithmetic takes a few. The rest was waiting on DRAM. A query touches about 1,500 nodes scattered across a 765 MB graph. Almost every one is a cache miss.',
-          'Once I saw search as a chain of dependent memory accesses, the useful work changed. Batched prefetching filters a node’s neighbors first, then issues prefetches for all of them, so up to 32 misses overlap instead of running in sequence: +15%. Huge pages shrink 190,000 pages to about 380 and remove most page-table walks: +13% throughput and −16% p99. Eight-bit quantization shrinks a node’s record from 704 to 320 bytes: +48% at identical recall.',
+          'On paper, the hot loop is arithmetic: a distance is a handful of SIMD instructions. Profiling told a different story. Most of the time went to waiting on DRAM, because a query touches nodes scattered across a graph far bigger than the cache. Almost every one is a miss.',
+          'So the work targeted the memory system. Each vector sits beside its neighbor list. Prefetching filters a node’s neighbors first and then requests all of them, so the misses overlap instead of running in sequence. Huge pages remove most page-table walks. Compact 8-bit and 4-bit codes shrink each record, with the best few candidates re-ranked on full vectors.',
         ],
       },
       {
         title: 'Reads never wait for writes',
         paragraphs: [
-          'Neighbor lists are atomics written with release stores and read with acquire loads, so a reader that sees a node id also sees that node’s vector. Writers are serialized per node. A thread never holds two node locks, which makes lock-order deadlocks impossible. ThreadSanitizer checks this with 8 writers and a concurrent reader. The result: 4,049 writes a second cost readers 9% of their throughput.',
+          'Neighbor lists are atomics written with release stores and read with acquire loads, so a reader that sees a node id also sees that node’s vector. Inserts wire the bottom layer first, so a reader descending from the top never reaches a node before its base links exist. Writers are serialized per node. A thread never holds two node locks, which makes lock-order deadlocks impossible. ThreadSanitizer checks all of this in CI.',
         ],
       },
       {
         title: 'Keeping recall honest',
         paragraphs: [
-          'The recall monitor re-answers a small sample of real queries exactly in the background and reports recall@k with a confidence interval. The guard widens the beam as soon as measured recall falls short and narrows it only on confident surplus. Under drift on SIFT1M it held 0.95 where a fixed setting fell to 0.948, at 6–15% less cost than over-provisioning, with estimates within 0.011 of the truth.',
+          'The recall monitor re-answers a sample of real queries exactly in the background and reports recall@k with a confidence interval that stays meaningful near 1. It samples by a hash of each query’s arrival number, so traffic with a regular pattern can’t hide from it. The guard widens the beam as soon as measured recall falls short and narrows it only on confident surplus.',
           'The miss explainer answers a question production teams actually ask: why wasn’t this document returned? It separates documents that were filtered out, weren’t near enough or were missed by the walk. It then reports which beam width finds them.',
         ],
       },
@@ -89,22 +89,17 @@ export const stories: Record<string, Story> = {
     exhibitIntro:
       'This is the real engine, not a recording: 195 KB of WebAssembly built from the same C++, searching 29,825 CLIP embeddings on your CPU. Click any photo. Every search also runs as an exact scan so you can check the answer.',
     achieved: [
-      '1.3–4.2× Glass’s queries per second at equal recall on GIST1M and DEEP10M, on Intel and AMD. Glass was the fastest of five other libraries.',
-      'Ranked first of 11 methods on the public VIBE benchmark’s LAION dataset at every recall level, in my run of VIBE’s own harness.',
-      '1.8–2.4× Glass at its best on text-to-image search at recall 0.90, where Glass stops short of 0.91–0.94.',
-      'Designed SAH-SQ4 for Epzero Pro. In its first server runs it served 1.61–1.89× Epzero 1.0’s queries per second on two text-to-image sets and 1.06–1.20× on four text-embedding sets.',
-      '1.08× hnswlib and 1.12× FAISS throughput at recall 0.95 on SIFT1M, with every library on huge pages.',
-      'Index builds up to 5× faster than Glass, in less memory on the larger datasets.',
-      'Automatic configuration that matched hand-tuned settings and held recall 0.949–0.957 against a 0.95 target.',
-      'Released 1.2.1 on PyPI for Linux, macOS and Windows, with sparse, ColBERT and binary indexes, a REST server and an optional CUDA backend. Its LangChain, LlamaIndex and Haystack stores pass each framework’s own test suite.',
+      'Beat hnswlib and FAISS HNSW in all six release comparisons at a 95% recall floor, across three datasets and two search depths.',
+      'On GIST, served 3,078 queries per second at 95% recall, against 282 for hnswlib, 210 for FAISS HNSW and 467 for Glass. It built the index in 58 seconds, against their 167 to 223.',
+      'Designed SAH-SQ4 for Epzero Pro. It was the fastest configuration on GIST at 100 neighbors: 1,560 queries per second, against 1,110 for the open-source build.',
+      'Released 1.3.1 on PyPI for Linux, macOS and Windows, with sparse, ColBERT and binary indexes, a REST server and an optional CUDA backend. Its LangChain, LlamaIndex and Haystack stores pass each framework’s own test suite.',
+      'Published all 1,432 benchmark settings and 7,160 timed batches, with a script that recomputes every summary from them.',
+      'Kept a growing index on target: grown from 2,000 to 262,000 rows, it now reaches 0.957 recall against a 0.95 target, up from 0.853.',
       'Hybrid search reached nDCG@10 0.713 on BEIR SciFact, scored exactly as trec_eval scores it.',
-      'A step-by-step guide reproduces every published benchmark. The head-to-head against five libraries reruns in two minutes from pip install.',
-      '10× scaling on 12 cores and 109,186 QPS on a two-socket node.',
-      'Linearizable strong reads under crashes, partitions and lossy links, with zero lost writes when a primary is killed mid-traffic.',
-      'Four crash bugs found by libFuzzer and two replication bugs found by simulation, all fixed and kept as regression tests.',
+      'Linearizable strong reads under crashes, partitions and lossy links across about 68,000 simulated operations, with no acknowledged write lost when a primary is killed mid-traffic.',
+      'Two replication bugs found by simulation, both fixed and kept as regression tests. libFuzzer runs on every file parser in CI.',
     ],
   },
-
   allfather: {
     summary:
       'A learning-to-rank engine that finds the function a bug report needs changed. On 580 recent bugs it matched SweRank and beat every frontier model asked once.',
@@ -180,7 +175,7 @@ export const stories: Record<string, Story> = {
       'In the browser alone, 76.3% on the 198-bug agent subset, just ahead of the free gpt-6-luna coding agent (75.3%).',
       '79.4% of 291 SWE-bench Lite bugs had a changed function in the top 10, out of up to 30,836 candidates, up from 32.6% for plain BM25.',
       '79.7% on a sealed holdout of 311 bugs from 184 projects outside its training data, scored once after freezing the system with every model hashed.',
-      'A public nightly score on real new bugs: 70.6% on 1,534 bugs from 46 projects since mid-October.',
+      'A public nightly score on real new bugs: 70.8% on 1,632 bugs from 46 projects since mid-October.',
     ],
   },
 

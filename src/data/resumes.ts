@@ -38,9 +38,9 @@ export const variants = {
         ...project.epzero,
         tagline: 'vector database and retrieval research',
         points: [
-          'Wrote a vector search engine in C++20 with hand-written SIMD kernels and lock-free reads. It answers 1.3–4.2× as many queries per second as Zilliz’s Glass on GIST1M and DEEP10M and 1.12× as many as Meta’s FAISS at equal recall.',
-          built.epzeroVibe,
+          'Wrote a vector search engine in C++20 with hand-written SIMD kernels and lock-free reads. In release benchmarks it beat hnswlib and FAISS HNSW on all three datasets at both depths (GIST: 3,078 vs 282 and 210 QPS).',
           built.epzeroPro,
+          built.epzeroGrowth,
           'Ran a pre-registered study on LongEval (1.66M documents) of approximate indexes in a growing collection. HNSW misses newly inserted documents 1.5–1.6× as often; reversing the build order removed the excess.',
           built.epzeroModal,
         ],
@@ -87,11 +87,10 @@ export const variants = {
         tagline: 'replicated vector database in C++20',
         points: [
           built.epzeroSpeed,
-          built.epzeroVibe,
-          built.epzeroMemory,
           'Built a sharded, replicated cluster of C++ nodes behind a Go router, with epoch fencing, quorum writes and TLS. Failover tests lose no acknowledged writes and strong reads pass a linearizability checker.',
-          'Tested the write-ahead log by tearing a write at every byte offset; fuzzing every file parser found four crash bugs.',
+          'Tested the write-ahead log by tearing a write at every byte offset; libFuzzer checks every file parser in CI.',
           built.epzeroServer,
+          built.epzeroGrowth,
         ],
       },
       {

@@ -1,7 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
-import ComparePlot from '../../components/ComparePlot.astro';
 import DataTable from '../../components/DataTable.astro';
 import FlowDiagram from '../../components/FlowDiagram.astro';
 import ProjectViz from '../../components/viz/ProjectViz.astro';
@@ -141,7 +140,6 @@ const sections = [
       <section id="benchmarks">
         <h2>Benchmarks</h2>
         <div class="figure"><ProjectViz slug={project.slug} /></div>
-        {project.slug === 'epzero' && <ComparePlot />}
         <div class="tables">
           {project.results.map((table) => <DataTable table={table} />)}
           {more.tables.map((table) => <DataTable table={table} />)}

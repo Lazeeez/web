@@ -131,14 +131,14 @@ export const flows: Record<string, Flow> = {
     scenarios: [
       {
         name: 'A search',
-        intro: 'One query, answered in about 175 µs at 97% recall, on a million vectors.',
+        intro: 'One query, from the router down to the bottom layer of the graph and back.',
         steps: [
           { from: 'client', to: 'router', title: 'A query arrives', body: 'The router fans it out to one live copy of every shard. If one copy is slow, it hedges to the other.' },
           { from: 'router', to: 'primary', title: 'Into the index', body: 'Reads take no locks, so a search never waits behind an insert.' },
           { from: 'primary', to: 'upper', title: 'Take the express lanes', body: 'Starting from one entry point, the search hops greedily through sparse layers. A few long hops cover most of the distance.' },
           { from: 'upper', to: 'base', title: 'Drop to the dense layer', body: 'A beam of the ef best candidates expands the closest unexplored node until nothing left can beat the beam.' },
-          { from: 'base', to: 'simd', title: 'Overlap the cache misses', body: 'Instead of scoring neighbors one at a time, it prefetches them all first. Search is bound by DRAM latency, so overlapping up to 32 misses is the biggest win.' },
-          { from: 'simd', to: 'base', title: 'Score with SIMD', body: 'Hand-written kernels compute distances. About 1,500 of a million vectors are touched, so the search runs about 243× faster than an exact scan.' },
+          { from: 'base', to: 'simd', title: 'Overlap the cache misses', body: 'Instead of scoring neighbors one at a time, it prefetches them all first. Search waits mostly on DRAM, so overlapping the misses is the biggest win.' },
+          { from: 'simd', to: 'base', title: 'Score with SIMD', body: 'Hand-written kernels score compact 8-bit or 4-bit codes, then re-rank the best few on full vectors. The search touches only a small fraction of the vectors, which is why it beats an exact scan.' },
           { from: 'primary', to: 'router', title: 'Merge and return', body: 'The router merges each shard’s top-k and returns the answer.' },
         ],
       },
@@ -170,9 +170,9 @@ export const flows: Record<string, Flow> = {
         intro: 'Accuracy quietly drops in production. Almost nobody measures this. Epzero does.',
         steps: [
           { from: 'client', to: 'base', title: 'Real traffic flows', body: 'Deletes, filters and new query patterns change recall. No error is raised.' },
-          { from: 'base', to: 'guard', title: 'Sample without slowing search', body: 'A lock-free counter copies every n-th query to a bounded queue. When the queue is full, samples are dropped rather than waited for.' },
+          { from: 'base', to: 'guard', title: 'Sample without slowing search', body: 'A hash of each query’s arrival number picks the sample, so regular traffic patterns can’t hide from it. Samples go to a bounded queue. When it’s full, they’re dropped rather than waited for.' },
           { from: 'guard', to: 'base', title: 'Answer it a better way', body: 'The guard re-answers the sample exactly, then compares results to estimate recall with a confidence interval.' },
-          { from: 'guard', to: 'base', title: 'Move the beam', body: 'It widens the beam as soon as measured recall falls short and narrows it only on confident surplus. On SIFT1M it held 0.95 at 6–15% less cost than over-provisioning.' },
+          { from: 'guard', to: 'base', title: 'Move the beam', body: 'It widens the beam as soon as measured recall falls short and narrows it only on confident surplus. After every change it measures afresh.' },
         ],
       },
     ],
