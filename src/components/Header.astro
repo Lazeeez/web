@@ -85,6 +85,21 @@ import { projects } from '../data/projects';
     cursor: pointer;
     transition: color 0.15s ease;
   }
+  nav > a, .menu > button { position: relative; }
+  nav > a::after, .menu > button::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .28s var(--ease);
+  }
+  nav > a:is(:hover,[aria-current])::after, .menu > button:is([aria-expanded="true"],[aria-current])::after {
+    transform: scaleX(1);
+  }
+  nav [aria-current],
   nav > a:hover,
   .menu > button:hover,
   .menu > button[aria-expanded='true'] {

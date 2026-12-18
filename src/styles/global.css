@@ -400,9 +400,11 @@ h2 {
   text-wrap: balance;
 }
 
-/* Motion. Everything here runs on the compositor and each effect is optional. */
-@view-transition {
-  navigation: auto;
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  html { scroll-behavior: smooth; }
+  .text-link .icon, .btn .icon { transition: translate .24s var(--ease); }
+  .text-link:hover .icon, .btn-primary:hover .icon { translate: .17rem 0; }
 }
 ::view-transition-old(root),
 ::view-transition-new(root) {

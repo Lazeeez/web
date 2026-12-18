@@ -39,6 +39,30 @@ const observer = new IntersectionObserver(
 
 document.querySelectorAll<HTMLElement>('[data-exhibit]').forEach((root) => observer.observe(root));
 
+// Observe a narrow band of the viewport, without work on every scroll event.
+if (document.querySelector('.hello')) {
+  const nav = document.querySelector('.site-header nav')!;
+  const chapters = document.querySelectorAll<HTMLElement>('main > section');
+  let tracking: IntersectionObserver | undefined;
+  const track = () => {
+    tracking?.disconnect();
+    const line = Math.round(innerHeight * .32);
+    tracking = new IntersectionObserver(entries => {
+      const active = entries.findLast(entry => entry.isIntersecting);
+      if (!active) return;
+      const id = active.target.id;
+      const key = id === 'also' || id === 'skills' ? 'about' : id;
+      const link = id === 'work' || id === 'inside' ? nav.querySelector('[data-menu-button]')
+        : nav.querySelector(`a[href="/#${key}"]`);
+      nav.querySelector('[aria-current]')?.removeAttribute('aria-current');
+      link?.setAttribute('aria-current', 'location');
+    }, { rootMargin: `-${line}px 0px -${innerHeight - line - 1}px 0px` });
+    chapters.forEach(chapter => tracking!.observe(chapter));
+  };
+  track();
+  addEventListener('resize', track);
+}
+
 // Marks the section being read in a project page's contents.
 const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
 if (links.length) {
@@ -49,7 +73,7 @@ if (links.length) {
         links.forEach((link) => {
           const current = link.hash === `#${entry.target.id}`;
           link.setAttribute('aria-current', String(current));
-          if (current) link.parentElement!.scrollTo({ left: link.offsetLeft - 24, behavior: 'smooth' });
+          if (current) link.parentElement!.scrollTo({ left: link.offsetLeft - 24, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
         });
       }
     },
@@ -158,6 +182,15 @@ document.querySelectorAll<HTMLElement>('[data-inside]').forEach((root) => {
       });
     }),
   );
+  const openTour = () => buttons.find(button => '#' + button.id === location.hash)?.click();
+  addEventListener('hashchange', openTour);
+  openTour();
+  // Following a link to the same hash after switching panels won't fire hashchange.
+  document.querySelectorAll<HTMLAnchorElement>('a[href^="#tour-"]').forEach(link => {
+    link.addEventListener('click', () => {
+      if (link.hash === location.hash) openTour();
+    });
+  });
 });
 
 // The Projects menu opens on click, or on hover where a mouse exists.

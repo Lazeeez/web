@@ -1,57 +1,78 @@
-<!-- Decorative point field. Render once per size and theme, with no animation loop. -->
-<canvas class="field" aria-hidden="true" data-field></canvas>
+---
+const shapes = [
+  { name: 'Wave', path: 'M1 10Q5 -3 10 10T19 10M1 15Q5 2 10 15T19 15' },
+  { name: 'Orbit', path: 'M10 2a8 8 0 1 0 .01 0M2 14Q-1 11 8 7T18 6Q21 9 12 13T2 14Z' },
+  { name: 'Helix', path: 'M1 4C9 4 11 16 19 16M1 16C9 16 11 4 19 4M4 6V14M16 6V14' },
+];
+---
+
+<div class="signal" data-signal>
+  <canvas aria-hidden="true" data-field></canvas>
+  <div class="controls" role="group" aria-label="Particle artwork" hidden>
+    {shapes.map(({ name, path }, i) => (
+      <button type="button" data-shape aria-pressed={String(i === 0)}>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d={path} /></svg>{name}
+      </button>
+    ))}
+    <button type="button" data-motion aria-label="Pause artwork">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4V16M13 4V16" /></svg>
+    </button>
+  </div>
+</div>
 
 <script>
-  const canvas = document.querySelector<HTMLCanvasElement>('[data-field]')!;
-  const ctx = canvas.getContext('2d')!;
-  function draw() {
-    const scale = Math.min(2, devicePixelRatio);
-    canvas.width = Math.round(canvas.clientWidth * scale);
-    canvas.height = Math.round(canvas.clientHeight * scale);
-    if (!canvas.width || !canvas.height) return;
-    ctx.setTransform(canvas.width / 660, 0, 0, canvas.height / 480, 0, 0);
-    const light = document.documentElement.dataset.theme === 'light';
-    const colors = light ? ['#a42509', '#d44115', '#f15b1e', '#9f2600'] : ['#da3a13', '#ff5826', '#ff8853', '#ffe1b7'];
-    const bell = (x: number) => Math.exp(-x * x);
-    const glow = ctx.createRadialGradient(348, 234, 0, 348, 234, 285);
-    glow.addColorStop(0, light ? '#ff621011' : '#ff4a0c19');
-    glow.addColorStop(1, '#ff4a0c00');
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, 660, 480);
-
-    // Project a regular lattice onto a folded surface, drawing distant rows first.
-    for (let j = 0; j < 98; j++) {
-      const z = j / 97;
-      for (let i = 0; i < 151; i++) {
-        const u = i / 150;
-        const x = 330 + (u - .5) * (535 + 215 * z) + 85 * (z - .5);
-        const ridge = .36 + .15 * Math.sin(6 * u - .55) + .13 * Math.cos(10 * u);
-        const crest = bell((z - ridge) * 4.3);
-        const height = crest * (44 + 137 * bell((u - .59) * 6) + 60 * bell((u - .17) * 6))
-          + 106 * bell((z - .73 + .19 * Math.cos(6 * u - .6)) * 6) * bell((u - .68) * 3.1)
-          + 28 * Math.sin(11 * u + 7 * z) + 18 * Math.sin(15 * u - 8 * z);
-        const y = 205 + z * 229 - height - 48 * (u - .5);
-        const fade = Math.min(1, u * 6, (1 - u) * 6, z * 6, (1 - z) * 7, x / 75, (660 - x) / 75);
-        if (fade <= 0) continue;
-        const glint = .5 + .5 * Math.cos(14 * u - 9 * z);
-        const intensity = Math.max(0, Math.min(1, (height + 25) / 223 + .24 * glint));
-        ctx.globalAlpha = fade * (.28 + .68 * intensity);
-        ctx.fillStyle = colors[Math.floor(3.5 * intensity)];
-        ctx.beginPath();
-        ctx.arc(x, y, .55 + z * .67 + intensity * .48, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-  }
-  new ResizeObserver(draw).observe(canvas);
-  new MutationObserver(draw).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+  import { startField } from '../scripts/field';
+  const root = document.querySelector<HTMLElement>('[data-signal]');
+  if (root) startField(root);
 </script>
 
 <style>
-  .field {
+  .signal { position: relative; padding-bottom: 1.2rem; }
+  canvas {
+    display: block;
     width: 100%;
     aspect-ratio: 660 / 480;
-    height: auto;
-    pointer-events: none;
+    mask-image: linear-gradient(to right, transparent, #000 13%);
+    touch-action: pan-y pinch-zoom;
   }
+  .controls:not([hidden]) {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: clamp(.25rem, .8vw, .75rem);
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+  }
+  button {
+    background: transparent;
+    color: var(--muted);
+    font: 400 .75rem var(--mono);
+    border: 0;
+    border-bottom: 1px solid transparent;
+    padding: 0 .45rem;
+    min-height: 2.6rem;
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    cursor: pointer;
+    transition: color .2s, border-color .2s;
+  }
+  button:hover { color: var(--ink); }
+  button[aria-pressed="true"] { color: var(--accent); border-color: currentColor; }
+  svg { width: 1.05rem; height: 1.05rem; fill: none; stroke: currentColor; stroke-width: 1.5; }
+  [data-motion] { justify-content: center; width: 2.6rem; margin-left: .5rem; position: relative; }
+  [data-motion]::before { content: ''; position: absolute; left: -.25rem; width: 1px; height: 1rem; background: var(--line-strong); }
+  [data-motion] svg { stroke-width: 2.5; }
+  @media (max-width: 800px) {
+    .signal { max-width: 26rem; margin: auto; padding-bottom: 1rem; }
+    canvas { mask-image: none; }
+    button { padding: 0 .2rem; gap: .3rem; }
+  }
+  @media (max-width: 360px) {
+    button { font-size: .7rem; }
+    [data-motion] { margin-left: 0; }
+  }
+  @media (scripting: none) { .signal { display: none; } }
+  @media print { .controls:not([hidden]) { display: none; } }
 </style>

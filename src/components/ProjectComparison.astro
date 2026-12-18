@@ -1,0 +1,124 @@
+---
+import type { Project } from '../data/projects';
+import { comparison } from '../data/comparisons';
+interface Props { project: Project }
+const { project } = Astro.props;
+const chart = comparison(project);
+const samples = chart.samples.map(s => {
+  const max = s.ceiling ?? Math.max(...s.values);
+  return {
+    label: s.label,
+    caption: s.caption,
+    bars: s.values.map(value => {
+      if (!Number.isFinite(value) || !(max > 0)) throw Error('Invalid benchmark for ' + project.name);
+      return { value: value.toLocaleString('en-US'), fraction: value / max };
+    }),
+  };
+});
+const initial = samples[0];
+---
+
+<div class="compare" data-comparison>
+  <div class="options" role="group" aria-label={chart.name} hidden>
+    {samples.map((sample, i) => (
+      <button type="button" aria-pressed={String(i === 0)} data-sample={JSON.stringify(sample)}>{sample.label}</button>
+    ))}
+  </div>
+  <div aria-live="polite" aria-atomic="true">
+    <p>{initial.caption}</p>
+    <dl>
+      {chart.rows.map((row, i) => (
+        <div>
+          <dt>{row}</dt>
+          <dd>
+            <span aria-hidden="true"><i style={`--amount:${initial.bars[i].fraction}`}></i></span>
+            <b>{initial.bars[i].value}</b>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</div>
+
+<script>
+  for (const chart of document.querySelectorAll<HTMLElement>('[data-comparison]')) {
+    const controls = chart.querySelector<HTMLElement>('.options')!;
+    const buttons = [...chart.querySelectorAll<HTMLButtonElement>('[data-sample]')];
+    const rows = chart.querySelectorAll('dd');
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        const sample = JSON.parse(button.dataset.sample!);
+        for (const b of buttons) b.setAttribute('aria-pressed', String(button === b));
+        chart.querySelector('p')!.textContent = sample.caption;
+        rows.forEach((row, i) => {
+          const { value, fraction } = sample.bars[i];
+          row.querySelector('b')!.textContent = value;
+          row.querySelector('i')!.style.setProperty('--amount', String(fraction));
+        });
+      });
+    }
+    controls.hidden = false;
+  }
+</script>
+
+<style>
+  .compare {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--line);
+    padding: .75rem 0 1.25rem;
+    font: .78rem/1.55 var(--mono);
+  }
+  .options:not([hidden]) {
+    display: flex;
+    gap: 1.1rem;
+    flex-wrap: wrap;
+  }
+  button {
+    border: none;
+    border-bottom: 1px solid transparent;
+    color: var(--muted);
+    background: transparent;
+    padding: 0 .1rem;
+    font: inherit;
+    cursor: pointer;
+    min-height: 2.35rem;
+    transition: color .2s, border-color .2s;
+  }
+  button:hover { color: var(--ink); }
+  button[aria-pressed="true"] { color: var(--accent); border-color: currentColor; }
+  p { margin: .7rem 0; color: var(--muted); }
+  dl { display: grid; gap: .35rem; }
+  dl div, dd { display: grid; align-items: center; gap: .8rem; }
+  dl div { grid-template-columns: 15ch 1fr; }
+  dd { grid-template-columns: 1fr 6ch; }
+  span { background: var(--line); }
+  i {
+    display: block;
+    height: .48rem;
+    background: var(--muted);
+    transform-origin: left;
+    transform: scaleX(var(--amount));
+    transition: transform .55s var(--ease);
+  }
+  dl div:first-child i { background: var(--accent); }
+  b { text-align: right; font-weight: 500; color: var(--ink); }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      dl {
+        animation: trace linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 100%;
+      }
+      @keyframes trace {
+        from { clip-path: inset(0 100% 0 0); }
+        to { clip-path: inset(0); }
+      }
+    }
+  }
+  @media (max-width: 480px) {
+    .compare { font-size: .72rem; }
+    dl div, dd { gap: .4rem; }
+    .options:not([hidden]) { gap: .85rem; }
+  }
+</style>
