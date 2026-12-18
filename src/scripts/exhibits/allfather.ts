@@ -55,6 +55,19 @@ export async function mount(root: HTMLElement) {
     fragment.append(block);
   }
   grid.replaceChildren(fragment);
+  // Keep the grid to one tab stop. Move in display order, grouped by repository.
+  const displayed = [...grid.querySelectorAll<HTMLButtonElement>('[data-i]')];
+  grid.addEventListener('keydown', (event) => {
+    const current = displayed.indexOf(event.target as HTMLButtonElement);
+    if (current === -1) return;
+    const offsets: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1 };
+    if (!(event.key in offsets)) return;
+    event.preventDefault();
+    clearInterval(timer);
+    const target = displayed[(current + offsets[event.key] + displayed.length) % displayed.length];
+    detail(Number(target.dataset.i));
+    target.focus();
+  });
 
   function paint() {
     data.bugs.forEach((bug, i) => {
@@ -71,8 +84,11 @@ export async function mount(root: HTMLElement) {
 
   function detail(i: number) {
     selected = i;
-    cells.forEach((c) => c.classList.remove('picked'));
-    cells[i].classList.add('picked');
+    cells.forEach((cell, index) => {
+      cell.tabIndex = index === i ? 0 : -1;
+      cell.classList.toggle('picked', index === i);
+      cell.setAttribute('aria-pressed', String(index === i));
+    });
     const bug = data.bugs[i];
     const row = (rank: number | null, index: number) => `<li class="${index === stage ? 'now' : ''}"><span>${data.stages[index].label}</span><b>${rank && rank <= 10 ? `#${rank}` : 'not in top 10'}</b></li>`;
     card.hidden = false;

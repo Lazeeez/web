@@ -82,7 +82,7 @@ export const flows: Record<string, Flow> = {
           { from: 'edge', to: 'wallet', title: 'The API doesn’t guess', body: 'It answers 202 Accepted: “we don’t know yet”. Claiming success or failure here is how real systems lose money.' },
           { from: 'pay', to: 'ledger', title: 'Recovery re-drives the call', body: 'Every few seconds a recovery job finds work stuck in a write-ahead state and repeats the call with the same key.' },
           { from: 'ledger', to: 'pay', title: 'The ledger recognizes the repeat', body: 'A unique index finds the existing entry, so it returns what it already did instead of doing it again. The money moved exactly once.' },
-          { from: 'pay', to: 'relay', title: 'Finish normally', body: 'The payment completes. In the run where the ledger was killed twice, 4,005 payments ended like this. Every one resolved to exactly one outcome.' },
+          { from: 'pay', to: 'relay', title: 'Finish normally', body: 'The payment completes. After two ledger crashes, 4,005 operations still had unknown outcomes at the end of the test. Replaying the original keys resolved each one.' },
         ],
       },
       {

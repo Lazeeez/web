@@ -83,7 +83,6 @@ html {
   transition: background-color 0.3s ease;
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: 7rem;
-  scroll-behavior: smooth;
 }
 
 body {
@@ -335,6 +334,7 @@ svg {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .rise { animation-delay: 0s !important; }
   *,
   *::before,
   *::after {

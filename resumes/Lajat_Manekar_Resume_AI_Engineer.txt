@@ -1,53 +1,44 @@
 Lajat Manekar
-AI and Machine Learning Engineer
-Tokyo, Japan | lajatm9@gmail.com | lajatbeinga.dev | https://github.com/Lazeeez | https://www.linkedin.com/in/lajat-manekar-50137317a/
-
-SUMMARY
-I build retrieval, ranking and LLM systems, at NEC and on my own, with nearly four years of engineering experience. My bug localizer Allfather matches the best published retriever on 580 recent bugs. I have two research papers in preparation and am pursuing an MS in Computer Science (AI) at Georgia Tech.
+Machine Learning Engineer | Search, Ranking & LLM Inference
+Tokyo, Japan | lajatm9@gmail.com | lajatbeinga.dev | github.com/Lazeeez | linkedin.com/in/lajat-manekar-50137317a
 
 EXPERIENCE
-Backend Engineer, NEC Corporation (via Human Resocia) | Tokyo, Japan | Feb 2024 – Present
-NGS: NEC’s in-house generative AI platform, 20,000 users
-- Added BM25 hybrid search and a cross-encoder reranker for RAG, raising recall@10 from 0.71 to 0.89 across 2M documents.
-- Cut p95 time to first token by 35% with semantic caching and pooled connections to the inference servers. Added dynamic request batching, which raised GPU utilization by 30% and cut inference cost per request by 25%.
-- Built backend services for the gateway, which holds 500 concurrent streams with 25 ms of p99 overhead. Kept availability at 99.9% with rate limiting, circuit breakers and automatic failover between inference servers.
-HYDRAstor: scale-out backup storage, rated to 350 PB and 5 PB per hour
-- Rebuilt the backend’s CI/CD test pipeline from scratch to run across 10+ servers in parallel. Coverage reached 90%, manual testing fell by 40% and deployments got 20% faster for every team.
-- Found and removed lock contention in critical backend paths, which improved system performance by 20%.
-- Received NEC’s Value Engineering (VE) President’s Award.
-Career break: moved to Japan and learned Japanese from scratch (NAT-TEST N3) | Jan 2023 – Feb 2024
-Associate Software Engineer, ElasticRun (unicorn startup; promoted from Intern) | Pune, India | Jan 2022 – Jan 2023
-- Co-led the Central Authentication Service optimization that made peak-hour logins about 10× faster.
-- Designed a multi-provider SMS routing service that stayed about 99% available during provider outages.
+NEC Corporation | Backend Engineer (via Human Resocia) | Tokyo, Japan | Feb 2024 – Present
+NEC Generative AI Service (NGS) — Internal AI platform
+- Owned retrieval, LLM inference and the API gateway. Helped train and refine NGS.
+- Raised recall@10 from 71% to 89% across 2 million documents by combining BM25 and vector search, then reranking results with a cross-encoder.
+- Added dynamic batching, cutting inference cost per request by 25% and raising GPU utilization by 30%.
+- Cut p95 time to first token by 35% with semantic caching and pooled connections to inference servers.
+- Built an API gateway that handled 500 concurrent streams with 25 ms of p99 overhead.
+HYDRAstor — Distributed backup storage
+- Identified and eliminated lock contention in HYDRAstor’s backend, improving performance by 20%.
+- Parallelized CI/CD tests across 10+ servers, cutting manual testing by 40% and deployment time by 20%.
+ElasticRun | Associate Software Engineer (promoted from intern) | Pune, India | Jan 2022 – Jan 2023
+- Co-led improvements to central authentication that made peak-hour logins about 10× faster.
+- Designed routing across SMS providers to keep delivery available during individual provider outages.
 
-PROJECTS AND RESEARCH
-Allfather | finds the function behind a bug report | allfather.dev | paper in preparation (ISSTA 2027) | 2026
-- Built a ranking pipeline that reads a bug report and returns the functions most likely to need the fix, using BM25, code embeddings, LambdaMART and a Qwen3 reranker I fine-tuned with LoRA.
-- Fine-tuned the reranker on in-domain hard negatives on a university GPU cluster (L40S, A100, H100). Top-10 accuracy on SWE-bench Lite rose from 32.6% with plain BM25 to 79.4%, with 79.7% on a sealed holdout of 184 projects kept out of training.
-- Built a benchmark of 580 recent bugs in six languages from 9,270 GitHub issues. Allfather puts a changed function in the top 10 for 77.6% of them, level with SweRank’s retriever (76.9%) and far ahead of frontier models asked once (52.6% at best).
-- Ran coding agents and open-weight models (served with vLLM) on the same bugs; agents still lead at 86.4%.
-- Trained its browser rankers on 7,843 issues from 192 projects and shipped it as a website and a GitHub Action.
-- Checked every change with a paired significance test and logged every test-set run. When an audit showed my SweRank comparison was scored unevenly, I rescored every system and withdrew the claim.
-Epzero | vector database and retrieval research | epzero.dev | paper in preparation (SIGIR 2027) | 2026
-- Wrote a vector search engine in C++20 with hand-written SIMD kernels and lock-free reads. In release benchmarks it beat hnswlib and FAISS HNSW on all three datasets at both depths (GIST: 3,078 vs 282 and 210 QPS).
-- Designed SAH-SQ4, a 4-bit quantization for Epzero Pro: fastest on GIST at 100 neighbors (1,560 vs 1,110 QPS).
-- Fixed recall decay as indexes grow: from 0.853 to 0.957 against a 0.95 target once grown to 262,000 rows.
-- Ran a pre-registered study on LongEval (1.66M documents) of approximate indexes in a growing collection. HNSW misses newly inserted documents 1.5–1.6× as often; reversing the build order removed the excess.
-- Released 1.3.1 on PyPI with sparse, ColBERT and binary indexes, plus LangChain, LlamaIndex and Haystack stores.
-Khonsu | time-travel debugger for AI agents | lazeeez.github.io/Khonsu | 2026
-- Built a debugger that records an AI agent’s run, replays it exactly with the model switched off and forks it from any call. All 24 replays matched the recording, while all 16 live re-runs differed.
+INDEPENDENT RESEARCH AND OPEN SOURCE
+Allfather | Learning to rank for bug localization | allfather.dev | https://lajatbeinga.dev/work/allfather#benchmarks | 2026
+- Trained a LambdaMART ranker and fine-tuned a Qwen3 reranker with LoRA on hard negatives to locate functions from bug reports.
+- Ranked a changed function in the top 10 for 231 of 291 SWE-bench Lite bugs, up from 95 with BM25.
+- Reached 79.7% hit@10 on a held-out set of 311 bugs from 184 projects excluded from training.
+- Cached embeddings by content hash across Git snapshots, reducing 6.67 million inputs to 185,000 unique texts and cutting GPU time from 9 hours to about 15 minutes.
+Epzero | Vector search and index maintenance | epzero.dev | https://lajatbeinga.dev/work/epzero#benchmarks | 2026
+- Built an HNSW index with lock-free reads in C++20. Stored each vector next to its neighbor list and prefetched candidates in parallel to reduce time spent waiting on memory.
+- On GIST, Epzero served 3,078 queries/s on one CPU thread, versus 282 for hnswlib and 210 for FAISS HNSW at the same 95% recall floor (k=10).
+- Found that HNSW missed later insertions 1.5–1.6× as often at the same exact rank on LongEval. Reversing insertion order across 1.66 million documents eliminated the gap.
+- Shipped tools in Epzero 1.4 to detect and repair weak graph connections without rebuilding the index.
+
+RECOGNITION
+NEC Value Engineering (VE) President’s Award
+Google Summer of Code 2023 — Selected as one of six MariaDB contributors (ColumnStore fuzzing).
 
 EDUCATION
 Georgia Institute of Technology, MS in Computer Science (AI specialization), GPA 3.66 | Expected Fall 2027
 Vishwakarma Institute of Technology, Pune, B.Tech in Computer Science | Aug 2018 – Jul 2022
 
 SKILLS
-Machine Learning: PyTorch, Transformers, LoRA Fine-Tuning (PEFT), Cross-Encoders, Learning to Rank, LightGBM, Quantization
-LLM Systems and NLP: RAG, Information Retrieval, Embeddings, Vector Search, Reranking, Inference Batching, Agents, vLLM
-Evaluation: Benchmark Design, Pre-registered Studies, Significance Testing, SWE-bench, BEIR, LongEval
-Programming: Python, C++, CUDA, TypeScript, Java, Go, SQL, Linux, Docker, Kubernetes, AWS, Slurm GPU Clusters
-Spoken Languages: English, Japanese (JLPT N3 equivalent / NAT-TEST), German (currently learning)
-
-OPEN SOURCE
-- One of the 50 most active contributors to TheAlgorithms/C-Plus-Plus (34,800+ GitHub stars).
-- Selected as one of six MariaDB contributors for Google Summer of Code 2023 (ColumnStore fuzzing).
+Programming — Python, C++, CUDA, SQL, TypeScript, Java, Go
+Machine learning — PyTorch, Transformers, LoRA, LightGBM, vLLM, RAG, embeddings, quantization
+Evaluation — Benchmark design, ablation studies, bootstrap intervals, SWE-bench, BEIR, LongEval
+Languages at work — English, Japanese (NAT-TEST N3)

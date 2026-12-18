@@ -28,10 +28,13 @@ interface Props {
 }
 
 const { project, next } = Astro.props;
+const repository = `${profile.github}/${project.name}`;
 const story = stories[project.slug];
 const more = deep[project.slug];
+const chapters = [...story.how, ...more.how];
+const research = chapters.find(part => part.id === 'research');
 const exhibits = { epzero: EpzeroExhibit, allfather: AllfatherExhibit, khonsu: KhonsuExhibit, maat: MaatExhibit };
-const Exhibit = exhibits[project.slug as keyof typeof exhibits];
+const Exhibit = exhibits[project.slug];
 const subject = encodeURIComponent(`Code walkthrough: ${project.name}`);
 const titles: Record<string, string> = {
   epzero: 'Epzero: C++ Vector Database Built from Scratch',
@@ -65,9 +68,10 @@ const jsonLd = {
 };
 const sections = [
   ['idea', 'The idea'],
-  ['live', 'See it running'],
+  ['live', project.demo],
   ['built', 'What I built'],
   ['how', 'How it works'],
+  ...(research ? [['research', 'Research']] : []),
   ['benchmarks', 'Benchmarks'],
   ['rejected', more.rejectedTitle],
   ['broke', 'What broke'],
@@ -89,7 +93,9 @@ const sections = [
       {story.glance.map((item) => <div><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
     </dl>
     <p class="actions">
-      <a class="btn btn-primary" href={project.live.url} target="_blank" rel="noopener">Open {project.live.label} <Icon name="external" /></a>
+      <a class="btn btn-primary" href="#live">{project.demo} <Icon name="down" /></a>
+      <a class="btn" href={repository} target="_blank" rel="noopener">GitHub <Icon name="external" /></a>
+      <a class="btn" href={project.live.url} target="_blank" rel="noopener">Open {project.live.label} <Icon name="external" /></a>
       <a class="btn" href={`mailto:${profile.email}?subject=${subject}`}>Ask for a code walkthrough</a>
     </p>
   </header>
@@ -106,7 +112,7 @@ const sections = [
       </section>
 
       <section id="live">
-        <h2>See it running</h2>
+        <h2>{project.demo}</h2>
         <div class="prose"><p>{story.exhibitIntro}</p></div>
       </section>
     </article>
@@ -123,11 +129,11 @@ const sections = [
 
       <section id="how">
         <h2>How it works</h2>
-        <div class="prose"><p>Pick a scenario to follow a real request through the system, or click any component to see what it does.</p></div>
+        <div class="prose"><p>Choose a scenario to trace a request, or select a component to see what it does.</p></div>
         <div class="walk"><FlowDiagram flow={flows[project.slug]} /></div>
         <div class="chapters">
           {
-            [...story.how, ...more.how].map((part) => (
+            chapters.filter(part => part !== research).map((part) => (
               <div class="reveal">
                 <h3>{part.title}</h3>
                 <div class="prose">{part.paragraphs.map((text) => <p>{text}</p>)}</div>
@@ -137,8 +143,17 @@ const sections = [
         </div>
       </section>
 
+      {research && (
+        <section id="research">
+          <p class="kicker">Research · manuscript in preparation</p>
+          <h2>{research.title}</h2>
+          <div class="prose">{research.paragraphs.map(text => <p>{text}</p>)}</div>
+        </section>
+      )}
+
       <section id="benchmarks">
         <h2>Benchmarks</h2>
+        <a class="text-link report" href={`${repository}/blob/main/${project.report}`} target="_blank" rel="noopener">Read the results on GitHub <Icon name="external" /></a>
         <div class="figure"><ProjectViz slug={project.slug} /></div>
         <div class="tables">
           {project.results.map((table) => <DataTable table={table} />)}
@@ -181,8 +196,11 @@ const sections = [
 </Base>
 
 <style>
+  #research .kicker { color: var(--accent); margin-bottom: .75rem; }
+  #research .prose { max-width: 45rem; }
+  .report { margin-bottom: 1.5rem; }
   .head {
-    padding-block: 7rem 3.5rem;
+    padding-block: 6.25rem 2.5rem;
   }
   .kicker {
     font-family: var(--mono);
@@ -193,14 +211,14 @@ const sections = [
   }
   h1 {
     margin-top: 0.75rem;
-    font-size: clamp(4.5rem, 14vw, 13rem);
+    font-size: clamp(4.5rem, 9vw, 8rem);
     line-height: 0.9;
   }
   .summary {
     max-width: 48rem;
     margin-top: 1.75rem;
     font-family: var(--serif);
-    font-size: clamp(1.625rem, 3vw, 2.5rem);
+    font-size: clamp(1.5rem, 2.45vw, 2.125rem);
     line-height: 1.15;
     letter-spacing: -0.01em;
     text-wrap: pretty;

@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 const facts = [
   { title: 'Static, with no framework at runtime', body: 'Astro renders every page to HTML at build time. There’s no client-side framework. The only JavaScript on a page is a few small hand-written modules.' },
   { title: 'Real engines, off the main thread', body: 'Project pages run the production Epzero WebAssembly build (195 KB) and the Khonsu kernel (461 KB) inside Web Workers, so a search or a parse can’t block scrolling. Each one loads only as you approach it.' },
-  { title: 'Numbers extracted, not typed', body: 'A script pulls benchmark data from each project’s raw results and fails if Allfather’s stage counts don’t match its published summaries. The charts and exhibits read that output.' },
+  { title: 'Inspect the evidence', body: 'The Allfather and Maat demos use exported evaluation records. The extraction script checks Allfather’s stage counts against its summaries. The case studies link to the source reports behind the benchmark tables.' },
   { title: 'Motion that stays on the compositor', body: 'Reveals and the reading progress bar use CSS scroll-driven animations. Page changes use cross-document view transitions. Browsers without them show the content immediately. Reduced-motion settings are respected.' },
   { title: 'Strict by default', body: 'A strict content security policy allows only this site’s own scripts. Cross-origin isolation gives the engines 5 µs timers, which is what makes their live measurements meaningful.' },
   { title: 'Profiled while scrolling', body: 'Lighthouse never scrolls and missed a 646 ms freeze in an earlier version of this site. So the site is also profiled by scrolling the real pages and checking for long tasks.' },

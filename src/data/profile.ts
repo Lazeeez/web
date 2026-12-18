@@ -7,125 +7,72 @@ export const profile = {
   linkedin: 'https://www.linkedin.com/in/lajat-manekar-50137317a/',
   resume: '/resume',
   description:
-    'I’m Lajat Manekar, a backend and AI engineer in Tokyo. Outside of work, I skate, surf or build systems developers can use in their own work.',
+    'Tokyo-based backend and AI engineer at NEC via Human Resocia. I build retrieval and inference services, distributed storage systems and open-source search tools.',
 };
 
 export const experience = [
   {
     period: 'Feb 2024 – Present',
     title: 'Backend Engineer',
-    org: 'Human Resocia, assigned to NEC · HYDRAstor and NGS',
+    org: 'NEC Corporation',
     place: 'Tokyo, Japan',
+    note: 'via Human Resocia',
     groups: [
       {
-        label: 'HYDRAstor backend',
-        points: [
-          'Engineer the backend of NEC HYDRAstor, a storage grid rated to **350 PB** and 5 PB/hr.',
-          'Raised system performance **20%** with better algorithms and high-performance modules.',
-          'Resolved **100+** bugs and shipped module updates as patches on an enterprise codebase.',
-        ],
-      },
-      {
-        label: 'Testing and reliability',
-        points: [
-          'Rebuilt the backend CI/CD testing pipeline from scratch on **10+** concurrent servers.',
-          'Reached **90%** test coverage, cut manual testing **40%** and sped up deployments **20%**.',
-          'Cut incident response time **30%** with support teams, on systems at **99.9%** uptime.',
-        ],
-      },
-      {
+        id: 'ngs',
         label: 'Generative AI',
-        points: ['Work on NGS, NEC’s in-house LLM platform, which NEC reports at **20,000** users.'],
-      },
-      {
-        label: 'Recognition',
-        points: ['Received the **NEC Value Engineering (VE) President’s Award**.'],
-      },
-    ],
-  },
-  {
-    period: '2023',
-    title: 'Relocation to Japan',
-    org: 'Offer from a Tokyo employer',
-    place: 'Pune, India',
-    groups: [
-      {
+        reference: { label: 'NEC’s technical overview of NGS', href: 'https://www.nec.com/en/global/techrep/journal/g23/n02/230208.html' },
+        name: 'NEC Generative AI Service',
+        intro: 'I owned backend services for NEC’s internal AI platform, from retrieving documents to streaming model responses. I also worked with the NGS team on training and refinement.',
         points: [
-          'Learned Japanese from scratch to NAT-TEST N3 and moved to Tokyo in February 2024.',
-          'Selected as one of MariaDB’s six Google Summer of Code contributors for ColumnStore.',
+          'Improved retrieval across **2 million documents**. Combining BM25 and vector search with a cross-encoder reranker raised recall@10 from **71% to 89%**.',
+          'Introduced dynamic batching to serve more requests together. GPU utilization rose 30% and **inference cost per request fell 25%**.',
+          'Reduced **p95 time to first token by 35%** with semantic caching and pooled connections to inference servers.',
+          'Built gateway services that handled **500 concurrent streams** with 25 ms of p99 overhead. Added automatic failover, rate limits and circuit breakers.',
+        ],
+      },
+      {
+        id: 'hydrastor',
+        label: 'Storage infrastructure',
+        name: 'NEC HYDRAstor',
+        intro: 'I take backend features from design through release for NEC’s distributed backup system. My work spans concurrency, automated testing and incident response.',
+        points: [
+          'Traced a performance bottleneck to threads waiting on locks. Removing that contention improved **system performance by 20%**.',
+          'Rebuilt the CI/CD pipeline to run tests in parallel across **10+ servers**. Coverage reached **90%**, manual testing fell 40% and deployments became 20% faster.',
+          'Refactored **5,000+ lines** of legacy code while delivering new modules and releasing patches for more than 100 bugs.',
+          'Worked with support engineers to cut **incident response time by 30%** on systems running at 99.9% uptime.',
         ],
       },
     ],
   },
   {
     period: 'Jan 2022 – Jan 2023',
-    title: 'Intern, then Associate Software Engineer',
+    title: 'Associate Software Engineer',
     org: 'ElasticRun',
     place: 'Pune, India',
+    note: 'promoted from intern',
     groups: [
       {
-        label: 'Performance and data',
+        id: 'authentication',
+        label: 'Backend services',
+        name: 'Authentication and messaging',
+        intro: '',
         points: [
-          'Co-led Central Authentication Service optimization for about **10x** faster peak logins.',
-          'Co-led performance optimization of a high-volume shipment app’s APIs and database.',
-          'Built a MySQL compatibility layer for a MariaDB framework, readying TiDB migration.',
+          'Co-led performance work on the central authentication service. Peak-hour logins became **about 10× faster**.',
+          'Designed SMS routing across multiple providers, keeping availability near **99%** during provider outages.',
         ],
       },
       {
-        label: 'Platforms',
+        id: 'platform',
+        label: 'Platform engineering',
+        name: 'Databases and cloud automation',
+        intro: '',
         points: [
-          'Designed multi-provider SMS routing that held about **99%** availability during outages.',
-          'Built a cloud automation and change management platform across Kubernetes clusters.',
-          'Owned the core application framework, turning requirements into reusable capabilities.',
+          'Built the MySQL compatibility layer that prepared a MariaDB-based framework for migration to **TiDB**.',
+          'Owned the core application framework and built a platform for managing changes across **Kubernetes clusters**.',
         ],
       },
     ],
-  },
-];
-
-// The day job, told in the detail the public record and confidentiality allow.
-export const workstreams = [
-  {
-    title: 'Backend engineering on NEC HYDRAstor',
-    summary: 'Engineer on the backend of a scale-out storage grid rated to 350 PB, optimizing core code and raising system performance by 20%.',
-    body: 'HYDRAstor is a grid of storage nodes that backs up enterprise data. It deduplicates inline across the whole grid and erasure-codes data for resilience, so a change in the backend has to stay correct on systems customers rely on to recover. I work inside that backend, finding where it spends its time and rewriting the code that matters. That work raised system performance by about 20%.',
-    stat: '+20%',
-    statLabel: 'system performance',
-  },
-  {
-    title: 'Rebuilt the backend CI/CD testing pipeline',
-    summary: 'Rebuilt the entire backend CI/CD testing pipeline, reaching 90% coverage, cutting manual testing by 40% and speeding deployments by 20%.',
-    body: 'When a storage system’s tests are slow or manual, every release is a risk. I rebuilt the entire backend CI/CD testing pipeline from scratch, on 10+ concurrent servers. It reached 90% test coverage, cut manual testing by 40% and made deployments 20% faster, so the team could ship with more confidence and less ceremony.',
-    stat: '90%',
-    statLabel: 'test coverage',
-  },
-  {
-    title: 'Shipped features into a production platform',
-    summary: 'Shipped new product features end to end and refactored 5,000+ lines of legacy code to make them safe to change.',
-    body: 'I’ve taken new product features from requirements through to release on a mature enterprise codebase. Much of that work is making old code safe to change first, so I refactored more than 5,000 lines of legacy code for maintainability along the way.',
-    stat: '5,000+',
-    statLabel: 'legacy lines refactored',
-  },
-  {
-    title: 'Keeping enterprise systems healthy',
-    summary: 'Worked with support and engineering to cut incident response time by 30%, on systems running at 99.9% uptime.',
-    body: 'Enterprise systems don’t get to be down. I work with support and engineering teams on production issues. We cut incident response time by 30% on systems running at 99.9% uptime.',
-    stat: '−30%',
-    statLabel: 'incident response time',
-  },
-  {
-    title: 'Generative AI at NEC',
-    summary: 'I work on NGS, the NEC Generative AI Service: NEC’s in-house LLM platform, which NEC reports at 20,000 users.',
-    body: 'NGS, the NEC Generative AI Service, is the in-house LLM platform NEC built for its own employees, which NEC reports at 20,000 users. I work on it, which puts me at the point where backend reliability meets production AI.',
-    stat: '20,000',
-    statLabel: 'NGS users, reported by NEC',
-  },
-  {
-    title: 'Raising the team around me',
-    summary: 'Led 20+ knowledge-transfer sessions, spreading system knowledge across the team.',
-    body: 'Large systems live or die on shared understanding. I’ve led more than 20 knowledge-transfer sessions, working in a Japanese engineering environment after learning the language from scratch to join it.',
-    stat: '20+',
-    statLabel: 'knowledge-transfer sessions',
   },
 ];
 
@@ -157,13 +104,15 @@ export const skills = [
     items: ['Java', 'Kotlin', 'Go', 'Python', 'gRPC', 'Kafka', 'Redis', 'TiDB', 'DynamoDB', 'Envoy'],
     proof: [
       { label: 'Maat', href: '/work/maat' },
-      { label: 'Epzero cluster', href: '/work/epzero' },
+      { label: 'Epzero cluster', href: '/work/epzero#how' },
+      { label: 'HYDRAstor', href: '/#hydrastor' },
     ],
   },
   {
-    area: 'AI and retrieval',
-    items: ['PyTorch', 'LambdaMART', 'LoRA fine-tuning', 'Embeddings', 'Hybrid search', 'HNSW', 'ONNX Runtime', 'Offline evaluation'],
+    area: 'AI infrastructure and retrieval',
+    items: ['LLM inference', 'RAG', 'Hybrid search', 'PyTorch', 'LambdaMART', 'LoRA fine-tuning', 'Embeddings', 'HNSW', 'Offline evaluation'],
     proof: [
+      { label: 'NEC NGS', href: '/#ngs' },
       { label: 'Allfather', href: '/work/allfather' },
       { label: 'Epzero', href: '/work/epzero' },
     ],
@@ -174,21 +123,6 @@ export const skills = [
     proof: [
       { label: 'Maat', href: '/work/maat' },
     ],
-  },
-];
-
-export const principles = [
-  {
-    title: 'If it isn’t measured, it didn’t happen',
-    body: 'Every Allfather improvement ships with a paired significance test. Every Epzero optimization had to win an interleaved A/B test or be deleted.',
-  },
-  {
-    title: 'Kill your darlings in public',
-    body: 'Graph reordering, LTO and call-graph expansion all sounded right. The numbers disagreed, so they’re gone and the write-ups say why.',
-  },
-  {
-    title: 'Break it before production does',
-    body: 'I plant bugs to test the tests. I kill -9 mid-write. I check reads for linearizability under partitions. A guarantee that has never been attacked is only a hope.',
   },
 ];
 
@@ -203,12 +137,14 @@ export const openSource = [
   },
   {
     title: 'TheAlgorithms/C-Plus-Plus',
-    body: 'Top 50 all-time contributor to this 34,800-star project, adding Graham scan, partition problem and tree traversal algorithms.',
+    body: 'Six merged contributions, including Graham scan, recursive tree traversals and a solution to the partition problem.',
     links: [
       {
-        label: 'Contributors',
-        href: 'https://github.com/TheAlgorithms/C-Plus-Plus/graphs/contributors',
+        label: 'All six contributions',
+        href: 'https://github.com/TheAlgorithms/C-Plus-Plus/commits/master/?author=Lazeeez',
       },
+      { label: 'Graham scan', href: 'https://github.com/TheAlgorithms/C-Plus-Plus/pull/1836' },
+      { label: 'Tree traversals', href: 'https://github.com/TheAlgorithms/C-Plus-Plus/pull/1865' },
     ],
   },
 ];

@@ -1,3 +1,5 @@
+import { audit, lite } from './evidence';
+
 export interface Stat {
   value: string;
   label: string;
@@ -18,11 +20,15 @@ export interface Item {
 }
 
 export interface Project {
-  slug: string;
+  slug: 'epzero' | 'allfather' | 'khonsu' | 'maat';
   name: string;
   kicker: string;
   tagline: string;
   claim: string;
+  evidence: string;
+  result: Stat;
+  report: string;
+  demo: string;
   pitch: string;
   labCta: string;
   summary: string;
@@ -41,7 +47,11 @@ export interface Project {
 export const projects: Project[] = [
   {
     slug: 'epzero',
-    claim: 'Faster than FAISS HNSW. Written from scratch.',
+    claim: 'Vector search that adapts as data grows',
+    evidence: 'I wrote a C++20 search engine with lock-free reads and SIMD distance kernels. When recall slipped as the index grew, I added automatic recalibration.',
+    result: { value: '3,078', label: 'queries/s vs. 210 for FAISS HNSW on GIST at k=10, one CPU thread and a 95% recall floor' },
+    report: 'docs/server-cpu-20261213.md',
+    demo: 'Search photos',
     pitch: 'A C++20 vector database with hand-written SIMD, lock-free reads and crash-safe replication. In its release benchmarks it beat hnswlib and FAISS HNSW on every dataset and depth. It runs in your browser tab.',
     labCta: 'Tune a live index',
     name: 'Epzero',
@@ -51,9 +61,9 @@ export const projects: Project[] = [
       'An HNSW search engine with hand-written SIMD, lock-free reads, 8-bit and 4-bit quantization, a crash-safe write-ahead log, a replicated cluster and an optional CUDA backend. It compiles to WebAssembly, so the live demo searches 29,825 photos on the visitor’s own CPU.',
     live: { label: 'epzero.dev', url: 'https://epzero.dev/' },
     stack: ['C++20', 'AVX2', 'AVX-512', 'NEON', 'CUDA', 'WebAssembly', 'Python', 'Go', 'gRPC', 'Svelte 5', 'three.js', 'CLIP'],
-    headline: { value: '6 of 6', label: 'release comparisons in which Epzero beat hnswlib and FAISS HNSW at a 95% recall floor' },
+    headline: { value: '6 of 6', label: 'comparisons ahead of hnswlib and FAISS HNSW at a 95% recall floor' },
     stats: [
-      { value: '3,078', label: 'queries per second on GIST at 95% recall, against 282 for hnswlib and 210 for FAISS HNSW' },
+      { value: '3,078', label: 'queries/s on GIST at k=10, versus 282 for hnswlib and 210 for FAISS HNSW' },
       { value: '1,560', label: 'queries per second for Pro SAH4 on GIST at 100 neighbors, the fastest configuration tested' },
       { value: '1,432', label: 'benchmark settings published, with a script that recomputes every summary' },
       { value: '0', label: 'acknowledged writes lost when a primary is killed under traffic' },
@@ -148,7 +158,11 @@ export const projects: Project[] = [
   },
   {
     slug: 'allfather',
-    claim: 'Bug report in. Broken function out.',
+    claim: 'Finding the function behind a bug report',
+    evidence: 'I combined keyword search, embeddings and a learned ranker, then fine-tuned a model to rerank the most promising functions. I scored predictions against maintainers’ fixes.',
+    result: { value: `${lite.baseline} → ${lite.final}`, label: `of ${lite.total} SWE-bench Lite bugs with a changed function in the top 10, from plain BM25 to the full pipeline` },
+    report: 'README.md#headline-results',
+    demo: 'Inspect bug rankings',
     pitch: 'On 580 recent bugs it’s level with SweRank’s retriever and far ahead of frontier models asked once, ranking on the visitor’s own device.',
     labCta: 'Run the ranker',
     name: 'Allfather',
@@ -158,12 +172,11 @@ export const projects: Project[] = [
       'A ranking cascade over every function in a repository: code-aware BM25 and embeddings for recall, LambdaMART and a fine-tuned reranker for precision. It works in six languages and runs in the browser. It is scored on bugs that real maintainers fixed.',
     live: { label: 'allfather.dev', url: 'https://allfather.dev/' },
     stack: ['Python', 'TypeScript', 'PyTorch', 'LightGBM', 'LoRA', 'Tree-sitter', 'WebAssembly', 'Cloudflare Workers', 'Modal'],
-    headline: { value: '77.6%', label: 'of 580 recent bugs had a changed function in the top 10, level with SweRank and far ahead of frontier models asked once' },
+    headline: { value: '77.6%', label: 'of 580 recent bugs had a changed function in the top 10 with GPU reranking' },
     stats: [
-      { value: '79.4%', label: 'function hit@10 on SWE-bench Lite' },
+      { value: '79.4%', label: `function hit@10 on SWE-bench Lite (${lite.final} of ${lite.total} bugs)` },
       { value: '79.7%', label: 'function hit@10 on a sealed holdout from 184 projects outside its training data' },
-      { value: '+25', label: 'points over the best frontier model asked once, on the same 580 bugs' },
-      { value: '6', label: 'languages searched in the browser, on the visitor’s own device' },
+      { value: '6', label: 'languages supported by the on-device search engine' },
     ],
     problem: [
       'Before anyone can fix a bug, they have to find the code behind it. Agents can do this, but a Claude 3.5 agent costs tens of cents per issue, as their papers report. The question here was how far a cheap, measured retrieval cascade can go.',
@@ -297,7 +310,11 @@ export const projects: Project[] = [
   },
   {
     slug: 'khonsu',
-    claim: 'Undo for AI agents.',
+    claim: 'A time-travel debugger for AI agents',
+    evidence: 'I built a proxy that records model calls, tool results and file changes. Developers can replay a failure offline, change a single step and resume from there.',
+    result: { value: '24 / 24', label: 'offline replays matched the original across eight coding tasks. All 16 live reruns produced different code.' },
+    report: 'docs/RESULTS.md',
+    demo: 'Replay a recording',
     pitch: 'Record any agent once. Replay it bit-exactly with the model switched off. Fork a new future from any call. Works with every framework and ships on PyPI and npm.',
     labCta: 'Rewind an agent',
     name: 'Khonsu',
@@ -309,7 +326,7 @@ export const projects: Project[] = [
     stack: ['C++23', 'OpenSSL', 'WebAssembly', 'Python SDK', 'TypeScript SDK', 'React 19', 'Merkle trees', 'CRDTs'],
     headline: { value: '24 / 24', label: 'replays identical to the recorded run, with the model server switched off' },
     stats: [
-      { value: '1.3 ns', label: 'to fork 64 MiB of state, vs 8.5 ms for a deep copy' },
+      { value: '1.3 ns', label: 'to copy the root handle for 64 MiB of state. A full kernel fork took 0.63 µs.' },
       { value: '76%', label: 'of tokens served from the recording after editing the last prompt' },
       { value: '34 ms', label: 'for a later workspace snapshot of a 20,000-file repo' },
       { value: '30 vs 0', label: 'calls kept after kill -9, against vcrpy' },
@@ -413,7 +430,11 @@ export const projects: Project[] = [
   },
   {
     slug: 'maat',
-    claim: 'Kill the ledger. Lose nothing.',
+    claim: 'QR payments that survive retries and crashes',
+    evidence: 'I built a double-entry ledger with idempotent retries. When I deliberately disabled duplicate detection, the ledger still balanced. The verifier I wrote caught errors in all 200 wallets.',
+    result: { value: audit.attempts, label: `simulated transaction attempts across ${audit.runs} load and fault tests. Every wallet reconciled in those runs.` },
+    report: 'docs/results/README.md',
+    demo: 'Inspect the audits',
     pitch: 'A full payment platform on Kafka, TiDB, Redis, DynamoDB, Envoy and Kubernetes. Thirteen verified runs, from retry storms to six faults in 90 seconds. Not one yen lost or duplicated.',
     labCta: 'Try to lose a yen',
     name: 'Maat',
@@ -425,7 +446,8 @@ export const projects: Project[] = [
     stack: ['Java', 'Kotlin', 'gRPC', 'TiDB', 'Kafka', 'Redis', 'DynamoDB', 'Envoy', 'Kubernetes', 'Terraform', 'Prometheus'],
     headline: { value: '¥0', label: 'lost or double-charged across 13 verified load and failure runs' },
     stats: [
-      { value: '150/s', label: 'sustained with no failed requests, on one machine' },
+      { value: audit.attempts, label: 'simulated transaction attempts across all passing runs, excluding retries and setup' },
+      { value: '150/s', label: 'operations at steady load on one machine with no failed requests' },
       { value: '63 ms', label: 'payment p99 at steady load (p50 44 ms)' },
       { value: '300', label: 'of 1,000 concurrent debits succeed on a ¥300 wallet, exactly' },
       { value: '200 / 200', label: 'wallets flagged wrong when a bug was planted to test the verifier' },

@@ -46,12 +46,13 @@ export const deep: Record<string, Deep> = {
         ],
       },
       {
-        title: 'Research: does the index matter over time?',
+        id: 'research',
+        title: 'Does the index matter over time?',
         paragraphs: [
           'Epzero also anchors a research study that compares several indexes, including FAISS, hnswlib and DiskANN. Its manuscript targets the SIGIR 2027 reproducibility track. LongEval evaluates retrieval over successive snapshots of a growing collection, but its dense baselines use exact search. Real deployments run an approximate index that’s built once and updated in place. I measured whether conclusions drawn with exact search still hold, on three snapshots of up to 1.66 million documents, comparing Epzero, FAISS HNSW and FAISS IVF with exact search under a protocol frozen before any test query ran.',
           'So far the answer is mostly yes. The approximate-minus-exact nDCG@10 gap stays below 0.012 at every snapshot. An index maintained in place is bit-identical to a rebuild from the same history in all 27 comparisons. For Epzero the change over time was inconclusive, because its calibration never widened the search while recall drifted from 94.5% to 93.5%. I reran the whole frozen protocol on Epzero 1.0.1: 99.5% of the rankings were identical and no conclusion changed.',
           'The finding I didn’t expect: HNSW misses documents inserted later 1.5 to 1.6 times as often as older ones at the same exact rank. Building all 1.66 million documents in reversed arrival order brings that ratio for the latest arrivals from 1.60–1.75 down to 0.97–0.98, so it’s an insertion-order effect. Reordering doesn’t fix effectiveness, though. A wider search does: at about 98% recall the gap falls to 0.002–0.003, at about 9 ms per query.',
-          'That effect became a second paper, in draft, on how incrementally built graph indexes treat their newest vectors across three HNSW and two Vamana implementations.',
+          'I’m studying this effect across three HNSW and two Vamana implementations in a follow-up draft. In Epzero 1.4.0, I added a way to spot the problem without running queries. The engine counts incoming links to recent vectors and can repair weak connections within the existing graph capacity, without rebuilding the index.',
         ],
       },
     ],

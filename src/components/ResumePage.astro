@@ -1,7 +1,7 @@
 ---
 // The résumé as a web page. The PDF is set separately with LaTeX from the same data.
 import Base from '../layouts/Base.astro';
-import type { resume as Resume } from '../data/resume';
+import { splitOutcome, type resume as Resume } from '../data/resume';
 
 interface Props {
   resume: typeof Resume;
@@ -25,33 +25,24 @@ const { resume, title, description } = Astro.props;
     <article class="sheet" data-resume>
       <header>
         <h1>{resume.name}</h1>
-        <p class="title">{resume.title}</p>
+        <p class="title">{resume.title} <span>{resume.focus}</span></p>
         <p class="contact">{resume.location}{resume.links.map((item) => <> | <a href={item.href}>{item.text}</a></>)}</p>
       </header>
 
       <section>
-        <h2>Summary</h2>
-        <p>{resume.summary}</p>
-      </section>
-
-      <section>
         <h2>Experience</h2>
         {
-          resume.experience.map((job) =>
-            'line' in job ? (
-              <p class="row entry"><span><b>{job.line}</b>: {job.text}</span><span class="when">{job.dates}</span></p>
-            ) : (
-              <div class="entry">
-                <p class="row"><span><b>{job.role}, {job.company}</b>{job.note ? ` (${job.note})` : ''} | {job.location}</span><span class="when">{job.dates}</span></p>
-                {job.groups.map((group) => (
-                  <>
-                    {group.label && <p class="group"><b>{group.label}</b>: {group.detail}</p>}
-                    <ul>{group.points.map((point) => <li>{point}</li>)}</ul>
-                  </>
-                ))}
-              </div>
-            ),
-          )
+          resume.experience.map((job) => (
+            <div class="entry">
+              <p class="row"><span><b>{job.company}</b> | <b>{job.role}</b> ({job.note}) · {job.location}</span><span class="when">{job.dates}</span></p>
+              {job.groups.map((group) => (
+                <>
+                  {group.label && <p class="group"><b>{group.label}</b> — {group.detail}</p>}
+                  <ul>{group.points.map((point) => <li>{splitOutcome(point).map((part, i) => i === 1 ? <b>{part}</b> : part)}</li>)}</ul>
+                </>
+              ))}
+            </div>
+          ))
         }
       </section>
 
@@ -61,12 +52,26 @@ const { resume, title, description } = Astro.props;
           resume.projects.map((project) => (
             <div class="entry">
               <p class="row">
-                <span><b>{project.name}</b> | {project.tagline} | <a href={project.link.href}>{project.link.text}</a>{project.paper && <> | <i>{project.paper}</i></>}</span><span class="when">{project.dates}</span>
+                <span><b><a href={project.source}>{project.name}</a></b> — {project.tagline} | <a href={project.link.href}>{project.link.text}</a> | <a href={project.evidence.href}>{project.evidence.text}</a></span><span class="when">{project.dates}</span>
               </p>
-              <ul>{project.points.map((point) => <li>{point}</li>)}</ul>
+              <ul>{project.points.map((point) => <li>{splitOutcome(point).map((part, i) => i === 1 ? <b>{part}</b> : part)}</li>)}</ul>
             </div>
           ))
         }
+      </section>
+
+      <section>
+        <h2>Research</h2>
+        {resume.research.map((study) => (
+          <p><b><a href={study.href}>{study.text}</a></b> — {study.detail}</p>
+        ))}
+      </section>
+
+      <section>
+        <h2>{resume.extras.title}</h2>
+        {resume.extras.items.map((item) => (
+          <p><b>{item.href ? <a href={item.href}>{item.text}</a> : item.text}</b>{item.detail && ` — ${item.detail}`}</p>
+        ))}
       </section>
 
       <section>
@@ -76,12 +81,7 @@ const { resume, title, description } = Astro.props;
 
       <section>
         <h2>Skills</h2>
-        {resume.skills.map((group) => <p><b>{group.label}:</b> {group.items}</p>)}
-      </section>
-
-      <section>
-        <h2>{resume.extras.title}</h2>
-        <ul>{resume.extras.items.map((item) => <li><a href={item.href}>{item.text}</a></li>)}</ul>
+        {resume.skills.map((group) => <p><b>{group.label}</b> — {group.items}</p>)}
       </section>
     </article>
   </div>
@@ -112,14 +112,14 @@ const { resume, title, description } = Astro.props;
   .sheet {
     padding: clamp(1.25rem, 5vw, 3rem);
     background: #fff;
-    color: #111;
+    color: #14283b;
     font-family: Charter, 'Bitstream Charter', Georgia, 'Times New Roman', serif;
     font-size: 0.9375rem;
     line-height: 1.4;
     box-shadow: 0 16px 50px rgb(0 0 0 / 0.3);
   }
   header {
-    text-align: center;
+    text-align: left;
   }
   h1 {
     font-family: inherit;
@@ -132,22 +132,28 @@ const { resume, title, description } = Astro.props;
   .title {
     margin-top: 0.2rem;
     font-size: 1.0625rem;
+    font-weight: 700;
+  }
+  .title span {
+    display: block;
+    color: #006962;
   }
   .contact {
     margin-top: 0.2rem;
     overflow-wrap: anywhere;
   }
   section {
-    margin-top: 0.75rem;
+    margin-top: 1rem;
   }
   h2 {
     margin-bottom: 0.4rem;
     padding-bottom: 0.1rem;
-    border-bottom: 1px solid #111;
+    border-bottom: 1px solid #aac5c5;
+    color: #006962;
     font-family: inherit;
     font-size: 0.875rem;
     font-weight: 700;
-    letter-spacing: 0;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     text-wrap: initial;
   }
@@ -168,19 +174,16 @@ const { resume, title, description } = Astro.props;
   .group {
     margin-top: 0.3rem;
   }
-  .group b {
-    font-style: italic;
+  .entry .row b:first-child {
+    font-size: 1.08em;
   }
   b {
     font-weight: 700;
   }
   .sheet a {
-    color: #0b3d91;
+    color: #006962;
     text-decoration: underline;
     text-underline-offset: 2px;
-  }
-  .sheet li a {
-    color: inherit;
   }
   ul {
     margin-top: 0.15rem;
@@ -200,23 +203,26 @@ const { resume, title, description } = Astro.props;
   /* On larger screens the sheet keeps A4's proportions, like the PDF. */
   @media screen and (min-width: 48rem) {
     .sheet {
-      padding: 4.4cqi 5cqi;
-      font-size: 1.5cqi;
+      padding: 3.2cqi 3.7cqi;
+      font-size: 1.68cqi;
     }
     h1 {
-      font-size: 3.6cqi;
+      font-size: 4cqi;
     }
     .title {
-      font-size: 1.8cqi;
+      font-size: 2cqi;
+    }
+    .title span {
+      display: inline;
+      padding-left: 0.6em;
+      margin-left: 0.45em;
+      border-left: 1px solid;
     }
     h2 {
       font-size: 1.5cqi;
     }
   }
   @media screen and (max-width: 47.99rem) {
-    header {
-      text-align: left;
-    }
     .row {
       display: block;
     }
@@ -225,9 +231,9 @@ const { resume, title, description } = Astro.props;
       white-space: normal;
       color: #444;
     }
-    li a {
-      line-height: 1.9;
-    }
+  }
+  @page {
+    margin: 0.33in 0.38in;
   }
   @media print {
     .tools {
@@ -237,10 +243,43 @@ const { resume, title, description } = Astro.props;
       max-width: none;
       padding: 0;
     }
+    .row {
+      display: block;
+    }
+    .when::before {
+      content: ' | ';
+    }
+    .entry {
+      margin-bottom: 3pt;
+    }
+    section {
+      margin-top: 5pt;
+    }
+    h1 {
+      font-size: 20pt;
+    }
+    .title, h2 {
+      font-size: 10pt;
+    }
+    h2 {
+      margin-bottom: 2pt;
+      line-height: 1.1;
+    }
+    ul {
+      margin-top: 1pt;
+    }
+    li {
+      margin-top: 0.6pt;
+    }
+    .title span {
+      display: inline;
+      margin-left: 1em;
+    }
     .sheet {
       padding: 0;
       box-shadow: none;
-      font-size: 9.5pt;
+      font-size: 9.25pt;
+      line-height: 1.14;
     }
   }
 </style>

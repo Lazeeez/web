@@ -7,6 +7,7 @@ export interface Item {
 }
 
 export interface Section {
+  id?: string;
   title: string;
   paragraphs: string[];
 }
@@ -24,17 +25,17 @@ export interface Story {
 export const stories: Record<string, Story> = {
   epzero: {
     summary:
-      'A C++20 vector database I wrote from scratch. It configures itself, ships on PyPI as 1.3.1 and, in its release benchmarks, beat hnswlib and FAISS HNSW on every dataset and depth tested.',
+      'I built a C++20 vector database that recalibrates search as new data arrives. On an index that grew from 2,000 to 262,000 rows, recalibration raised recall from 85.3% to 95.7% against a 95% target.',
     glance: [
       { label: 'Role', value: 'Sole engineer' },
-      { label: 'Research', value: 'Paper in preparation, SIGIR 2027' },
+      { label: 'Research', value: 'Manuscript in preparation · targeting SIGIR 2027' },
       { label: 'Ships as', value: 'pip install epzero (MIT) and a commercial Pro edition' },
       { label: 'Runs on', value: 'Linux, macOS, Windows, ARM64, WebAssembly, CUDA GPUs' },
     ],
     idea: [
-      'Every semantic search, recommendation feed and RAG system depends on the same operation: embed everything as vectors, then find the vectors nearest to a query. The exact answer means comparing against every vector, which is far too slow at scale, so every vector database answers approximately. The engineering is in how close and how fast.',
+      'For a retrieval system that answers questions over millions of passages, checking every passage can be expensive. A graph index searches a fraction of them. The trade-off is that it can miss the right one.',
       'Most engineers only meet this through a library call. I wanted to understand every layer, so I built all of it: the graph algorithm, the distance kernels, lock-free concurrency, quantization, a crash-safe storage engine, replication with failover and a browser build. The rule was that every design choice had to be measured against the best existing libraries. Anything that didn’t pay off had to be removed.',
-      'Along the way I found a gap worth solving. Approximate search makes a silent trade: recall depends on the data, the filters, the deletes and the queries. In production almost nobody measures it. When recall drifts, a RAG system answers from the wrong documents and nothing reports it. So Epzero also makes recall visible and holds it on target.',
+      'An index tuned on launch day can lose recall as the collection changes. I wanted the database to tell me when this happened, explain which documents it missed and adapt its search effort automatically.',
     ],
     built: [
       { title: 'The HNSW engine', body: 'A layered proximity graph with the paper’s diversity heuristic, lock-free search and 8-bit or 4-bit codes with exact re-ranking.' },
@@ -90,9 +91,9 @@ export const stories: Record<string, Story> = {
       'This is the real engine, not a recording: 195 KB of WebAssembly built from the same C++, searching 29,825 CLIP embeddings on your CPU. Click any photo. Every search also runs as an exact scan so you can check the answer.',
     achieved: [
       'Beat hnswlib and FAISS HNSW in all six release comparisons at a 95% recall floor, across three datasets and two search depths.',
-      'On GIST, served 3,078 queries per second at 95% recall, against 282 for hnswlib, 210 for FAISS HNSW and 467 for Glass. It built the index in 58 seconds, against their 167 to 223.',
+      'On GIST at 10 neighbors, served 3,078 queries per second at a 95% recall floor, against 282 for hnswlib, 210 for FAISS HNSW and 467 for Glass. It built the index in 58 seconds, against their 167 to 223.',
       'Designed SAH-SQ4 for Epzero Pro. It was the fastest configuration on GIST at 100 neighbors: 1,560 queries per second, against 1,110 for the open-source build.',
-      'Released 1.3.1 on PyPI for Linux, macOS and Windows, with sparse, ColBERT and binary indexes, a REST server and an optional CUDA backend. Its LangChain, LlamaIndex and Haystack stores pass each framework’s own test suite.',
+      'Shipped a Python library for Linux, macOS and Windows, with sparse, ColBERT and binary indexes, a REST server and an optional CUDA backend. Its LangChain, LlamaIndex and Haystack stores pass each framework’s own test suite.',
       'Published all 1,432 benchmark settings and 7,160 timed batches, with a script that recomputes every summary from them.',
       'Kept a growing index on target: grown from 2,000 to 262,000 rows, it now reaches 0.957 recall against a 0.95 target, up from 0.853.',
       'Hybrid search reached nDCG@10 0.713 on BEIR SciFact, scored exactly as trec_eval scores it.',
@@ -102,10 +103,10 @@ export const stories: Record<string, Story> = {
   },
   allfather: {
     summary:
-      'A learning-to-rank engine that finds the function a bug report needs changed. On 580 recent bugs it matched SweRank and beat every frontier model asked once.',
+      'I trained a ranker to find the functions behind a bug report. On SWE-bench Lite, it raised the share of bugs with a correct function in the top ten from 32.6% for keyword search to 79.4% with a fine-tuned reranker.',
     glance: [
       { label: 'Role', value: 'Sole engineer and researcher' },
-      { label: 'Research', value: 'Paper in preparation, ISSTA 2027' },
+      { label: 'Research', value: 'Manuscript in preparation · targeting ISSTA 2027' },
       { label: 'Tests', value: '341 Python, 97 unit and 71 end-to-end' },
       { label: 'Ships as', value: 'Website, GitHub Action, research pipeline' },
     ],
@@ -126,9 +127,10 @@ export const stories: Record<string, Story> = {
     ],
     how: [
       {
-        title: 'On recent bugs, against published retrievers and frontier AI',
+        id: 'research',
+        title: 'Locating bugs across six languages',
         paragraphs: [
-          'I built fresh-2026 to test Allfather on bugs newer than the models it’s compared with: 580 bugs from 74 projects in six languages, all reported between 1 August and 2 November 2026. I sealed the answer keys by hash and wrote the comparison down before anything ran. Every answer is matched against the full list of declarations in the bug’s code, the same way for every system.',
+          'I built fresh-2026 to compare retrievers on recent issues. It covers 580 bugs from 74 projects in six languages, all reported between 1 August and 2 November 2026. I sealed the answer keys by hash and wrote the comparison down before anything ran. Every answer is matched against the full list of declarations in the bug’s code, the same way for every system.',
           'With the GPU reranker, Allfather found a changed function in its top 10 for 77.6% of them. SweRank’s retriever reached 76.9%, so neither is ahead. Both are far ahead of frontier models asked once, which reached 52.6% at best.',
           'Coding agents that read the code do better. On the 198 bugs where agents ran, the paid gpt-6-astra agent reached 86.4%. Allfather in the browser reached 76.3%, just ahead of the free gpt-6-luna agent at 75.3%. It answers in seconds on the visitor’s own device.',
         ],
@@ -175,13 +177,13 @@ export const stories: Record<string, Story> = {
       'In the browser alone, 76.3% on the 198-bug agent subset, just ahead of the free gpt-6-luna coding agent (75.3%).',
       '79.4% of 291 SWE-bench Lite bugs had a changed function in the top 10, out of up to 30,836 candidates, up from 32.6% for plain BM25.',
       '79.7% on a sealed holdout of 311 bugs from 184 projects outside its training data, scored once after freezing the system with every model hashed.',
-      'A public nightly score on real new bugs: 70.8% on 1,632 bugs from 46 projects since mid-October.',
+      'Nightly evaluation through 12 December 2026, 70.8% on 1,632 bugs from 46 projects since mid-October.',
     ],
   },
 
   khonsu: {
     summary:
-      'A time-travel debugger for AI agents. It records any agent run, replays it bit-exactly with no model and forks a new future from any call.',
+      'A coding agent passed and failed the same tests across repeated runs on five of eight tasks. I built a debugger that records model calls, tool results and workspace changes so developers can reproduce a failure offline.',
     glance: [
       { label: 'Role', value: 'Sole engineer' },
       { label: 'Code', value: '28,000 lines: C++23, TypeScript, Python' },
@@ -249,7 +251,7 @@ export const stories: Record<string, Story> = {
 
   maat: {
     summary:
-      'A complete QR-payment platform built to one promise: it never loses or duplicates a yen, even when its services are killed in the middle of payments.',
+      'When the ledger stops answering, a payment may already have gone through. I built a QR wallet that records the intent before it sends money and can safely retry. After two ledger crashes left 4,005 operations unresolved, replay produced one outcome for each.',
     glance: [
       { label: 'Role', value: 'Sole engineer' },
       { label: 'Code', value: '56,500 lines: Java, Kotlin, JavaScript, Python' },
@@ -257,8 +259,8 @@ export const stories: Record<string, Story> = {
     ],
     idea: [
       'Payment systems rarely fail in the happy path. They fail in the gaps: a response that never arrives, a retry after a timeout, a crash between two writes. If a ledger call times out, the money may or may not have moved. The system has to behave correctly without knowing which.',
-      'I wanted to build the real thing, not a CRUD demo with a balance column. So Maat is a complete wallet: an installable app, a till for shops, an operator console and behind them the services that move money on the stack production payment platforms use. All the money is play money, because holding real money takes a license, not software, but everything else is built to a production standard.',
-      'Its one promise is that it never loses or duplicates a yen. That promise isn’t asserted. It’s attacked: tests race a thousand payments against one wallet, a load tool kills services mid-payment and a verifier compares what every client asked for with what the ledger did.',
+      'I built both sides of the transaction, an installable wallet for customers and a till for merchants, along with an operator console. The wallet uses simulated money. Each payment goes through a double-entry ledger, settlement and reconciliation with a simulated bank.',
+      'A ledger can balance perfectly even when someone was charged twice. I built a verifier that compares the final balances with the original requests, then deliberately disabled duplicate detection to check that the verifier would catch it.',
     ],
     built: [
       { title: 'A double-entry ledger', body: 'Append-only postings in Kotlin. It’s the only place a balance exists, it makes no outbound calls and its database user has no permission to update or delete history.' },
@@ -304,10 +306,10 @@ export const stories: Record<string, Story> = {
       },
     ],
     exhibitIntro:
-      'These receipts are generated from the reports my load tool wrote after each run. Pick a failure and read what was left behind. Look at “Ledger killed twice”: when the load stopped, 4,005 payments had no known outcome. Every one resolved to exactly one result. The last receipt is the planted bug, to prove this audit can fail.',
+      'These receipts are generated from the reports my load tool wrote after each run. Pick a failure and read what was left behind. Look at “Ledger killed twice”: when the load stopped, 4,005 operations still had no known outcome. The audit replayed the original requests and verified every wallet. The last receipt is the planted bug, to prove this audit can fail.',
     achieved: [
       '¥0 lost or double-charged across 13 verified load and failure runs, including six faults in 90 seconds.',
-      '150 payments a second sustained with no failed requests, at 44 ms p50 and 63 ms p99, on one machine.',
+      'Sustained 150 operations per second with no failed requests on one machine. Payment latency was 44 ms at p50 and 63 ms at p99.',
       'Exactly 300 of 1,000 concurrent debits succeed on a ¥300 wallet.',
       'A verifier proven by a planted bug, which flagged 200 of 200 wallets.',
       'One payment traced as a single trace from the edge through Kafka to settlement, across the outbox’s thread hop.',

@@ -116,7 +116,13 @@ document.querySelectorAll<HTMLTableElement>('table[data-sortable]').forEach((tab
   const body = table.tBodies[0];
   const value = (row: HTMLTableRowElement, index: number) => {
     const text = row.cells[index].textContent ?? '';
-    const number = parseFloat(text.replace(/[,×%−+<~$¥]/g, ''));
+    const normalized = text.replace(/,/g, '').replace(/−/g, '-').trim();
+    const duration = normalized.match(/^([\d.]+)\s*(ns|µs|ms|s)$/);
+    if (duration) {
+      const nanos: Record<string, number> = { ns: 1, 'µs': 1e3, ms: 1e6, s: 1e9 };
+      return Number(duration[1]) * nanos[duration[2]];
+    }
+    const number = parseFloat(normalized.replace(/^[<~$¥]/, ''));
     return Number.isNaN(number) ? text.toLowerCase() : number;
   };
   table.querySelectorAll<HTMLElement>('th').forEach((heading, index) => {
@@ -175,7 +181,7 @@ document.querySelectorAll<HTMLElement>('[data-menu]').forEach((menu) => {
     });
   }
   document.addEventListener('click', (event) => {
-    if (!menu.contains(event.target as Node)) set(false);
+    if (!menu.contains(event.target as Node) || (event.target as Element).closest('a')) set(false);
   });
   menu.addEventListener('keydown', (event: KeyboardEvent) => {
     if (event.key === 'Escape') {
@@ -203,33 +209,6 @@ document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => 
     setTimeout(() => (button.textContent = label), 1600);
   });
 });
-
-// Counts headline figures up as they enter the view, keeping their prefix and suffix.
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const counters = new IntersectionObserver(
-  (entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      counters.unobserve(entry.target);
-      const node = entry.target as HTMLElement;
-      const text = node.textContent ?? '';
-      const match = text.match(/^(\D*)([\d,]+)(.*)$/);
-      if (!match) continue;
-      const end = Number(match[2].replace(/,/g, ''));
-      const grouped = match[2].includes(',');
-      const started = performance.now();
-      const step = (now: number) => {
-        const t = Math.min(1, (now - started) / 900);
-        const value = Math.round(end * (1 - (1 - t) ** 3));
-        node.textContent = `${match[1]}${grouped ? value.toLocaleString('en-US') : value}${match[3]}`;
-        if (t < 1) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    }
-  },
-  { threshold: 0.6 },
-);
-if (!reduced) document.querySelectorAll('[data-count]').forEach((node) => counters.observe(node));
 
 // A live reading of this page, measured in the visitor's own browser.
 function measure() {
