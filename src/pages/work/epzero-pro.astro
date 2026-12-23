@@ -5,7 +5,7 @@ import { pro } from '../../data/portfolio';
 <Study
   project={pro}
   introduction="I built the commercial edition of Epzero for applications that need to share memory with a large vector index. It combines 4-bit search, disk-backed storage and live updates."
-  prompt="I ran OSS 1.3.0 and Pro 1.4.0 on one Xeon Gold 6226 thread. Each configuration had to return 100 neighbors and clear 95% recall. Switch datasets to see where compression paid off. The chart predates the planner in Pro 1.5."
+  prompt="I ran OSS 1.3.0 and Pro 1.4.0 on one Xeon Gold 6226 thread. Each configuration had to return 100 neighbors and clear 95% recall. Switch datasets to see where compression paid off. The chart predates Pro 1.5."
   report="docs/server-cpu-20261213.md"
   reportLabel="Read the public benchmark"
   sections={[['compression', 'Compression'], ['writes', 'Live updates'], ['limits', 'When to use OSS']]}
@@ -14,8 +14,8 @@ import { pro } from '../../data/portfolio';
     <h2>Trading memory for search quality</h2>
     <div>
       <p>Following a graph of nearest neighbors means reading vectors scattered across memory. Smaller codes reduce the bytes fetched at each step, but aggressive compression can change which paths the search takes.</p>
-      <p>I designed SAH-SQ4 to concentrate the useful signal in a shorter representation and encode each retained dimension in four bits. A second pass can rerank promising candidates using higher precision.</p>
-      <p>In version 1.5, I added a planner that examines the distribution of the data and suggests either the projected representation or a full-dimensional 4-bit transform. It’s a starting point. The suggestion was the faster choice on 3 of 5 further datasets, and one miss cost 31% of the throughput. When speed matters, I build both and time them.</p>
+      <p>Epzero Pro stores a compact 4-bit code for each vector and searches on those codes. A second pass can rerank promising candidates using higher precision.</p>
+      <p>No single setting wins everywhere. Version 1.5 can suggest one from the data, but the suggestion is only a starting point and can miss the faster option. When speed matters, I build the candidates and time them.</p>
     </div>
   </section>
   <section id="writes">
@@ -23,7 +23,7 @@ import { pro } from '../../data/portfolio';
     <div>
       <p>Memory mapping lets the operating system bring pages into RAM as the search needs them. Rewriting a large mapped file for every update would erase much of that benefit.</p>
       <p>I kept the base index immutable and added a writable overlay. Searches merge its changes with the base, so a newer value can supersede an older one before compaction. Applications have to read through the overlay to see pending writes.</p>
-      <p>Pro also includes the graph repair work from <a href="/work/epzero#research">Epzero 1.4</a>. The engine can identify poorly connected vectors and reconnect them without rebuilding the whole graph.</p>
+      <p>Pro also includes the graph repair work from <a href="/work/epzero#built">Epzero 1.4</a>. The engine can identify poorly connected vectors and reconnect them without rebuilding the whole graph.</p>
     </div>
   </section>
   <section id="limits">

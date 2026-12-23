@@ -71,7 +71,7 @@ export const projects: Project[] = [
     headline: { value: '6 of 6', label: 'comparisons ahead of hnswlib and FAISS HNSW at a 95% recall floor' },
     stats: [
       { value: '3,078', label: 'queries/s on GIST at k=10 and 0.954 recall, versus 282 for hnswlib at 0.952' },
-      { value: '1,560', label: 'queries per second for Pro SAH4 on GIST at 100 neighbors, the fastest configuration tested' },
+      { value: '1,560', label: 'queries per second for Pro 4-bit on GIST at 100 neighbors, the fastest configuration tested' },
       { value: '1,432', label: 'benchmark settings published, with a script that recomputes every summary' },
       { value: '0', label: 'fully replicated writes lost when a primary is killed under traffic, in tests' },
     ],
@@ -94,7 +94,7 @@ export const projects: Project[] = [
       {
         title: 'Release comparison at a 95% recall floor',
         note: 'OSS 1.3.0 and Pro 1.4.0 on a dedicated Intel Xeon Gold 6226, one search thread, 13 December 2026. Queries per second: the median across three fresh builds, each at its fastest setting that reached 95% recall, chosen on the measured queries. k is the number of neighbors returned. A dash means fewer than three builds qualified. Glass is its faster mode in each row. Pro’s automatic mode stayed within 6% of the open-source one.',
-        columns: ['Dataset, k', 'OSS auto', 'Pro SAH4', 'Glass', 'hnswlib', 'FAISS HNSW'],
+        columns: ['Dataset, k', 'OSS auto', 'Pro 4-bit', 'Glass', 'hnswlib', 'FAISS HNSW'],
         rows: [
           ['COCO, 10', '1,512', '1,290', '—', '1,103', '1,044'],
           ['COCO, 100', '1,073', '656', '1,282', '800', '746'],
@@ -111,7 +111,7 @@ export const projects: Project[] = [
         columns: ['Configuration', 'QPS', 'Recall', 'p99', 'Build'],
         rows: [
           ['OSS auto', '3,078', '0.954', '0.39 ms', '58 s'],
-          ['Pro SAH4, 16-bit re-rank', '3,088', '0.953', '0.37 ms', '29 s'],
+          ['Pro 4-bit, 16-bit re-rank', '3,088', '0.953', '0.37 ms', '29 s'],
           ['Glass', '467', '0.967', '2.74 ms', '223 s'],
           ['hnswlib', '282', '0.952', '4.53 ms', '167 s'],
           ['FAISS HNSW', '210', '0.969', '6.04 ms', '219 s'],
@@ -157,9 +157,9 @@ export const projects: Project[] = [
     ],
     caveats: [
       'These are my own measurements on one CPU family, with settings chosen on the queries they were measured on. They are not an independent ranking. They say nothing about concurrent service latency or GPUs.',
-      'Glass leads in places: at 100 neighbors on COCO (1,282 against 1,073) and GooAQ (5,394 against 4,475, or 4,854 for Pro SAH4). Glass also leads at 10 neighbors on a small Fashion-MNIST pilot.',
+      'Glass leads in places: at 100 neighbors on COCO (1,282 against 1,073) and GooAQ (5,394 against 4,475, or 4,854 for Pro 4-bit). Glass also leads at 10 neighbors on a small Fashion-MNIST pilot.',
       'Methods cleared the 95% floor at different recall levels, so a ratio between two of them is not always a speedup at equal recall. On GIST at 10 neighbors, FAISS HNSW reached 0.969 and Glass 0.967 against Epzero’s 0.954. Epzero’s own setting at 0.983 recall still served 1,678 queries per second, 8 times FAISS HNSW and 3.6 times Glass.',
-      'Pro SAH4 isn’t a universal win. It was fastest on GIST at 100 neighbors but trailed both automatic modes on COCO at that depth (656 against 1,073).',
+      'Pro 4-bit isn’t a universal win. It was fastest on GIST at 100 neighbors but trailed both automatic modes on COCO at that depth (656 against 1,073).',
       'In releases up to 1.4, the cluster by default acknowledges a write that reached only the primary, marked replicated: false, and it can be lost if that node dies. Quorum writes refuse it instead.',
       'The stable scope is the embedded CPU library. The cluster and the browser demo are experimental. The CUDA backend needs a separate build. GPU, browser and cluster deployments need testing on their own platforms.',
     ],

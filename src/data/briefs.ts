@@ -66,7 +66,7 @@ export const briefs = {
     edition: 'Commercial · v1.5.0',
     source: 'https://epzero.dev/download#editions',
     evidence: [
-      ['4 bits', 'per encoded dimension, with a choice of projected or full-dimensional codes', 'https://epzero.dev/download#editions'],
+      ['4 bits', 'per encoded dimension in the compact search codes', 'https://epzero.dev/download#editions'],
       ['1,560', 'queries/s for Pro 1.4 on GIST at k=100, compared with 1,110 for OSS 1.3', epzeroReport],
       ['656', 'queries/s on COCO at the same depth, where OSS reached 1,073', epzeroReport],
     ],

@@ -102,27 +102,6 @@ const jsonLd = {
     ))}
   </section>
 
-  <section class="wrap chapter" id="research">
-    <div class="heading">
-      <h2>Research</h2>
-      <span>Manuscripts in preparation</span>
-    </div>
-    <div class="studies">
-      <article class="reveal">
-        <p class="eyebrow">Information retrieval</p>
-        <h3>Does a search index overlook new documents?</h3>
-        <p>I compared exact and approximate retrieval as the LongEval collection grew to 1.66 million documents. Overall ranking quality changed little. In a follow-up experiment, HNSW missed newer documents 1.3–1.4 times as often as older ones for the same query and rank. Reversing the insertion order removed the gap.</p>
-        <a class="text-link" href="/work/epzero#research">Study and implications for Epzero <Icon name="arrow" /></a>
-      </article>
-      <article class="reveal">
-        <p class="eyebrow">Software testing</p>
-        <h3>How far can retrieval get in locating a bug?</h3>
-        <p>I built a benchmark of 580 bugs from 74 projects. With GPU reranking, Allfather found a changed function in the top 10 for 77.6% of bugs, on par with SweRank’s retriever at 76.9%. I tested every system against the same code snapshots and measured uncertainty across projects.</p>
-        <a class="text-link" href="/work/allfather#research">Evaluation and comparisons <Icon name="arrow" /></a>
-      </article>
-    </div>
-  </section>
-
   <section class="band wrap reveal" id="skills">
     <h2>Technical strengths</h2>
     <div class="skills">
@@ -142,9 +121,9 @@ const jsonLd = {
     <div class="text">
       <p>I grew up in Nagpur, studied computer science in Pune and started my career at ElasticRun. In 2023, MariaDB selected me for Google Summer of Code to work on fuzz testing for ColumnStore.</p>
       <p>I learned Japanese from scratch, passed NAT-TEST N3 and moved to Tokyo in February 2024. I work in Japanese, speak English and am learning German. Outside engineering, I skate and surf.</p>
-      <p>I’m pursuing an MS in Computer Science at Georgia Tech, specializing in artificial intelligence. My research asks what changes when retrieval systems move from a fixed benchmark to a growing collection.</p>
+      <p>I’m pursuing an MS in Computer Science at Georgia Tech, specializing in artificial intelligence.</p>
       <ul class="schools">
-        {education.map(item => <li><b>{item.org}</b><span>{item.title} · {item.period}</span></li>)}
+        {education.map(item => <li><b>{item.org}</b><span>{item.title}</span></li>)}
       </ul>
     </div>
   </section>
@@ -300,12 +279,12 @@ const jsonLd = {
   .job-head h3 span { margin-left: .45rem; }
   .job-head .period { margin-left: auto; }
   .job + .job { margin-top: 2.75rem; }
-  .tracks, .studies {
+  .tracks {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 2.25rem clamp(2rem, 6vw, 6rem);
   }
-  .track, .studies article {
+  .track {
     color: var(--muted);
     font-size: clamp(1rem, 1.15vw, 1.125rem);
     text-wrap: pretty;
@@ -318,7 +297,7 @@ const jsonLd = {
     font-size: .75rem;
     line-height: 1.5;
   }
-  .track h4, .studies h3 {
+  .track h4 {
     color: var(--ink);
     font: 400 clamp(2rem, 2.8vw, 2.875rem)/1.08 var(--serif);
     margin-block: .6rem 1rem;
@@ -351,9 +330,6 @@ const jsonLd = {
   }
   .recognition :global(.icon) { color: var(--accent); font-size: 1.25rem; }
   .recognition span { margin-left: auto; }
-  .studies .text-link, .proof { color: var(--ink); }
-  .studies .text-link { margin-top: 1rem; }
-  .studies .text-link:hover { color: var(--accent); }
   .proof { margin-top: .65rem; }
   .schools { display: grid; gap: 1rem; font-size: 1rem; }
   .schools b, .schools span { display: block; }
@@ -470,7 +446,7 @@ const jsonLd = {
     h1 { font-size: clamp(4rem, 11vw, 5.5rem); }
     .role { font-size: clamp(2rem, 6vw, 3rem); }
     .lead { max-width: 30rem; }
-    .tracks, .studies, .skills, .also { grid-template-columns: minmax(0, 1fr); }
+    .tracks, .skills, .also { grid-template-columns: minmax(0, 1fr); }
     .job-head { display: grid; gap: .45rem; }
     .job-head .period { margin-left: 0; }
     .job-head h3 span { margin-left: .3rem; }

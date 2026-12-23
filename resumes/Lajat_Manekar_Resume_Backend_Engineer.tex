@@ -14,12 +14,12 @@
 \setlength{\parskip}{0pt}
 \raggedright
 \hyphenpenalty=10000 \exhyphenpenalty=10000
-\setlist[itemize]{leftmargin=1.2em,labelsep=0.5em,itemsep=2.3pt,parsep=0pt,topsep=3.3pt,partopsep=0pt,label=\textbullet}
-\newcommand{\heading}[1]{\vspace{11pt}{\color{link}\fontsize{9.4}{11}\selectfont\bfseries\MakeUppercase{#1}}\par\vspace{2pt}{\color{rule}\hrule height 0.6pt}\vspace{4pt}}
+\setlist[itemize]{leftmargin=1.2em,labelsep=0.5em,itemsep=2pt,parsep=0pt,topsep=3pt,partopsep=0pt,label=\textbullet}
+\newcommand{\heading}[1]{\vspace{10pt}{\color{link}\fontsize{9.4}{11}\selectfont\bfseries\MakeUppercase{#1}}\par\vspace{2pt}{\color{rule}\hrule height 0.6pt}\vspace{4pt}}
 \newcommand{\gap}{\vspace{6pt}}
 \begin{document}
 \color{ink}
-\fontsize{10.4}{13.4}\selectfont
+\fontsize{10.1}{13}\selectfont
 {\fontsize{24}{27}\selectfont\bfseries Lajat Manekar}\par\vspace{3pt}
 {\fontsize{12}{15}\selectfont\bfseries Backend Software Engineer \enspace{\color{link}\textbar{}\enspace Distributed Systems \& Storage}}\par\vspace{4pt}
 {\fontsize{9.5}{11.2}\selectfont Tokyo, Japan \textbar{} \href{mailto:lajatm9@gmail.com}{\color{link}lajatm9@gmail.com} \textbar{} \href{https://lajatbeinga.dev}{\color{link}lajatbeinga.dev} \textbar{} \href{https://github.com/Lazeeez}{\color{link}github.com/Lazeeez} \textbar{} \href{https://www.linkedin.com/in/lajat-manekar-50137317a/}{\color{link}linkedin.com/in/lajat-manekar-50137317a}\par}
@@ -27,46 +27,48 @@
 {\fontsize{11.5}{14}\selectfont\bfseries NEC Corporation} \enspace\textbar{}\enspace \textbf{Backend Engineer} (via Human Resocia) \enspace\textbar{}\enspace Tokyo, Japan \enspace\textbar{}\enspace Feb 2024 – Present\par
 \vspace{3pt}\textbf{HYDRAstor} \textemdash{} Distributed backup storage\par
 \begin{itemize}
-  \item Identified and eliminated lock contention in HYDRAstor’s backend, improving performance by 20\%.
-  \item Parallelized CI/CD tests across 10+ servers, cutting manual testing by 40\% and deployment time by 20\%.
-  \item Worked with support engineers to cut incident response time by 30\% and shipped patches for over 100 bugs.
-  \item Led 20+ technical sessions for NEC’s Japanese-speaking engineering team.
+  \item Own backend features from design through release for a distributed backup system running at 99.9\% uptime.
+  \item Led \textbf{20+ technical sessions} for NEC’s Japanese-speaking engineering team.
+  \item Traced a bottleneck to threads waiting on locks and removed the contention, improving system performance by 20\%.
+  \item Rebuilt CI/CD to test in parallel on 10+ servers: 90\% coverage, 40\% less manual testing and 20\% faster deployments.
+  \item Refactored 5,000+ lines of legacy code while delivering new modules and patches for more than 100 bugs.
+  \item Worked with support engineers to cut incident response time by 30\%.
 \end{itemize}
 \vspace{3pt}\textbf{NEC Generative AI Service (NGS)} \textemdash{} Internal AI platform\par
 \begin{itemize}
-  \item Owned the gateway for LLM inference, serving \textbf{500 concurrent streams} with 25~ms of p99 overhead. Added rate limits, circuit breakers and automatic failover between inference servers.
+  \item Owned three services: retrieval, LLM inference and the API gateway. Helped build NGS from scratch and train its models.
+  \item Built gateway failover, rate limits and circuit breakers. Served \textbf{500 concurrent streams} with 25~ms of p99 overhead.
   \item Added dynamic batching, cutting \textbf{inference cost per request by 25\%} and raising GPU utilization by 30\%.
   \item Cut p95 time to first token by 35\% with semantic caching and pooled connections to inference servers.
 \end{itemize}
 \gap
 {\fontsize{11.5}{14}\selectfont\bfseries ElasticRun} \enspace\textbar{}\enspace \textbf{Associate Software Engineer} (promoted from intern) \enspace\textbar{}\enspace Pune, India \enspace\textbar{}\enspace Jan 2022 – Jan 2023\par
 \begin{itemize}
-  \item Co-led improvements to central authentication that made peak-hour logins about \textbf{10× faster}.
-  \item Owned the application framework and built tools to manage changes across Kubernetes clusters.
-  \item Built a MySQL compatibility layer to prepare a MariaDB-based application framework for migration to TiDB.
+  \item Co-led performance work on the central authentication service that made peak-hour logins about \textbf{10× faster}.
+  \item Owned the core application framework and built a platform for managing changes across Kubernetes clusters.
+  \item Designed SMS routing across several providers that kept availability near 99\% during provider outages.
+  \item Built the MySQL compatibility layer that prepared a MariaDB-based framework for migration to TiDB.
 \end{itemize}
-\heading{Independent projects}
+\heading{Selected projects}
 {\fontsize{11.5}{14}\selectfont\bfseries \href{https://github.com/Lazeeez/Epzero}{\color{link}Epzero}} \textemdash{} Replicated vector database \enspace\textbar{}\enspace \href{https://epzero.dev/}{\color{link}epzero.dev} \enspace\textbar{}\enspace \href{https://lajatbeinga.dev/work/epzero\#benchmarks}{\color{link}Benchmarks} \enspace\textbar{}\enspace 2026\par
 \begin{itemize}
-  \item Built a Go router for sharded C++20 nodes with quorum writes. Used epoch fencing to prevent stale primaries from accepting writes after failover.
-  \item Found and fixed \textbf{two replication bugs} by checking linearizability across roughly 68,000 simulated operations under crashes, partitions and packet loss.
+  \item Built a Go router with quorum writes and epoch fencing, so a stale primary cannot accept writes after failover.
+  \item Found and fixed \textbf{two replication bugs} by checking linearizability across about 68,000 simulated operations under crashes, network partitions and packet loss.
   \item Stopped the router from replaying writes after ambiguous timeouts and required the primary to confirm a replica was in sync before routing reads to it.
-  \item On GIST, Epzero served \textbf{3,078 queries/s} on one CPU thread, versus 282 for hnswlib, both at about 95\% recall (k=10).
+  \item Served \textbf{3,078 queries/s} on GIST with one CPU thread, versus 282 for hnswlib, both at about 95\% recall (k=10).
+  \item Restored recall from \textbf{85.3\% to 95.7\%} on an index grown from 2,000 to 262,000 vectors with automatic recalibration.
 \end{itemize}
 \gap
 {\fontsize{11.5}{14}\selectfont\bfseries \href{https://github.com/Lazeeez/Maat}{\color{link}Maat}} \textemdash{} Payment processing and recovery \enspace\textbar{}\enspace \href{https://maatwallet.app/}{\color{link}maatwallet.app} \enspace\textbar{}\enspace \href{https://lajatbeinga.dev/work/maat\#benchmarks}{\color{link}Benchmarks} \enspace\textbar{}\enspace 2026\par
 \begin{itemize}
-  \item Built a double-entry ledger in Kotlin and Java. Recorded payment intent before calling the ledger so retries could reuse the original idempotency key after a lost response.
-  \item Recovered all \textbf{4,005 unresolved operations} after two simulated ledger crashes by replaying each request under its original key.
+  \item Built a double-entry ledger in Kotlin and Java with Spring Boot, Kafka and TiDB. Recorded payment intent before calling the ledger so retries could reuse the original idempotency key after a lost response.
+  \item Recovered all \textbf{4,005 unresolved operations} after two simulated ledger crashes by replaying each under its original key.
   \item Reconciled every wallet after 84,087 simulated transaction attempts across 13 load and failure tests.
   \item Injected a retry bug that duplicated payments while the ledger still balanced. An audit comparing balances with payment intents caught the error in \textbf{200 of 200 wallets}.
 \end{itemize}
-\heading{Recognition}
-\textbf{NEC Value Engineering (VE) President’s Award}\par
-\textbf{\href{https://mariadb.org/mariadb-is-part-of-google-summer-of-code-2023/}{\color{link}Google Summer of Code 2023}} \textemdash{} Selected as one of six MariaDB contributors (ColumnStore fuzzing).\par
 \heading{Education}
-\textbf{Georgia Institute of Technology}, MS in Computer Science (AI specialization), GPA 3.66 \enspace\textbar{}\enspace Expected Fall 2027\par
-\textbf{Vishwakarma Institute of Technology, Pune}, B.Tech in Computer Science \enspace\textbar{}\enspace Aug 2018 – Jul 2022\par
+\textbf{Georgia Institute of Technology}, MS in Computer Science (AI specialization), GPA 3.81\par
+\textbf{Vishwakarma Institute of Technology, Pune}, B.Tech in Computer Science\par
 \heading{Skills}
 \textbf{Programming} \textemdash{} Java, Kotlin, C++, Go, Python, SQL\par
 \textbf{Services and data} \textemdash{} Spring Boot, gRPC, Kafka, TiDB, MySQL, DynamoDB, Redis, Testcontainers\par

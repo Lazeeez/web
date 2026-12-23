@@ -3,7 +3,7 @@ import { benchmark, projects } from '../../data/projects';
 
 // Queries per second at a 95% recall floor, from the release comparison table: one case where
 // Epzero leads by a wide margin and one where Glass leads.
-const table = benchmark(projects.find(p => p.slug === 'epzero')!, 'Dataset, k', 'OSS auto', 'Pro SAH4');
+const table = benchmark(projects.find(p => p.slug === 'epzero')!, 'Dataset, k', 'OSS auto', 'Pro 4-bit');
 const methods = table.columns.slice(1);
 const groups = [
   { label: 'GIST, 10 neighbors', row: 'GIST, 10' },
@@ -12,7 +12,7 @@ const groups = [
   const cells = table.rows.find((r) => r[0] === row)!.slice(1);
   const values = cells.map((cell) => Number(cell.replace(/,/g, '')));
   const max = Math.max(...values.filter((v) => !Number.isNaN(v)));
-  return { label, bars: methods.map((name, i) => ({ name, text: cells[i], width: (values[i] / max) * 100, epzero: ['OSS auto', 'Pro SAH4'].includes(name) })) };
+  return { label, bars: methods.map((name, i) => ({ name, text: cells[i], width: (values[i] / max) * 100, epzero: ['OSS auto', 'Pro 4-bit'].includes(name) })) };
 });
 ---
 

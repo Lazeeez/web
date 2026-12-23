@@ -5,40 +5,41 @@ Tokyo, Japan | lajatm9@gmail.com | lajatbeinga.dev | github.com/Lazeeez | linked
 EXPERIENCE
 NEC Corporation | Backend Engineer (via Human Resocia) | Tokyo, Japan | Feb 2024 – Present
 NEC Generative AI Service (NGS) — Internal AI platform
-- Owned retrieval, LLM inference and the API gateway. Helped train and refine NGS.
-- Raised recall@10 from 71% to 89% across 2 million documents by combining BM25 and vector search, then reranking results with a cross-encoder.
+- Owned three services: retrieval, LLM inference and the API gateway. Helped build NGS from scratch and train its models.
+- Raised recall@10 from 71% to 89% on 2 million documents with BM25, vector search and cross-encoder reranking.
 - Added dynamic batching, cutting inference cost per request by 25% and raising GPU utilization by 30%.
 - Cut p95 time to first token by 35% with semantic caching and pooled connections to inference servers.
-- Built an API gateway that handled 500 concurrent streams with 25 ms of p99 overhead.
+- Built gateway failover, rate limits and circuit breakers. Served 500 concurrent streams with 25 ms of p99 overhead.
 HYDRAstor — Distributed backup storage
-- Identified and eliminated lock contention in HYDRAstor’s backend, improving performance by 20%.
-- Parallelized CI/CD tests across 10+ servers, cutting manual testing by 40% and deployment time by 20%.
+- Own backend features from design through release for a distributed backup system running at 99.9% uptime.
+- Led 20+ technical sessions for NEC’s Japanese-speaking engineering team.
+- Traced a bottleneck to threads waiting on locks and removed the contention, improving system performance by 20%.
+- Rebuilt CI/CD to test in parallel on 10+ servers: 90% coverage, 40% less manual testing and 20% faster deployments.
 ElasticRun | Associate Software Engineer (promoted from intern) | Pune, India | Jan 2022 – Jan 2023
-- Co-led improvements to central authentication that made peak-hour logins about 10× faster.
-- Designed routing across SMS providers to keep delivery available during individual provider outages.
+- Co-led performance work on the central authentication service that made peak-hour logins about 10× faster.
+- Owned the core application framework and built a platform for managing changes across Kubernetes clusters.
+- Designed SMS routing across several providers that kept availability near 99% during provider outages.
 
-INDEPENDENT RESEARCH AND OPEN SOURCE
+SELECTED PROJECTS
 Allfather | Learning to rank for bug localization | allfather.dev | https://lajatbeinga.dev/work/allfather#benchmarks | 2026
-- Trained a LambdaMART ranker and fine-tuned a Qwen3 reranker with LoRA on hard negatives to locate functions from bug reports.
+- Trained a LambdaMART ranker and fine-tuned Qwen3 with LoRA on hard negatives to find functions from bug reports.
 - Ranked a changed function in the top 10 for 231 of 291 SWE-bench Lite bugs, up from 95 with BM25.
 - Reached 79.7% hit@10 on a held-out set of 311 bugs from 184 projects excluded from training.
+- Built a benchmark of 580 bugs from 74 projects in six languages and fixed the evaluation rules before testing. Allfather reached 77.6% hit@10, level with SweRankEmbed-Large at 76.9%.
 - Cached embeddings by content hash across Git snapshots, reducing 6.67 million inputs to 185,000 unique texts and cutting GPU time from 9 hours to about 15 minutes.
 Epzero | Vector search and index maintenance | epzero.dev | https://lajatbeinga.dev/work/epzero#benchmarks | 2026
-- Built an HNSW index with lock-free graph traversal in C++20. Stored each vector next to its neighbor list and prefetched candidates in parallel to reduce time spent waiting on memory.
-- On GIST, Epzero served 3,078 queries/s on one CPU thread, versus 282 for hnswlib, both at about 95% recall (k=10).
-- Found that HNSW missed later insertions 1.3–1.4× as often within the same query and exact rank on LongEval. Reversing insertion order across 1.66 million documents eliminated the gap.
+- Built an HNSW index with lock-free graph traversal, SIMD kernels and a layout that cuts time spent waiting on memory.
+- Served 3,078 queries/s on GIST with one CPU thread, versus 282 for hnswlib, both at about 95% recall (k=10).
+- Restored recall from 85.3% to 95.7% on an index grown from 2,000 to 262,000 vectors with automatic recalibration.
 - Shipped tools in Epzero 1.4 to detect and repair weak graph connections without rebuilding the index.
-
-RECOGNITION
-NEC Value Engineering (VE) President’s Award
-Google Summer of Code 2023 — Selected as one of six MariaDB contributors (ColumnStore fuzzing).
+- Released Python packages for three operating systems, a REST server and a WebAssembly build for in-browser search.
 
 EDUCATION
-Georgia Institute of Technology, MS in Computer Science (AI specialization), GPA 3.66 | Expected Fall 2027
-Vishwakarma Institute of Technology, Pune, B.Tech in Computer Science | Aug 2018 – Jul 2022
+Georgia Institute of Technology, MS in Computer Science (AI specialization), GPA 3.81
+Vishwakarma Institute of Technology, Pune, B.Tech in Computer Science
 
 SKILLS
 Programming — Python, C++, CUDA, SQL, TypeScript, Java, Go
 Machine learning — PyTorch, Transformers, LoRA, LightGBM, vLLM, RAG, embeddings, quantization
-Evaluation — Benchmark design, ablation studies, bootstrap intervals, SWE-bench, BEIR, LongEval
+Evaluation — Benchmark design, ablation studies, bootstrap intervals, SWE-bench, BEIR
 Languages at work — English, Japanese (NAT-TEST N3)

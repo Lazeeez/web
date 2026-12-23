@@ -5,7 +5,7 @@ const github = 'https://github.com/Lazeeez';
 
 // Emphasize only a few results. Keep plain text free of markup.
 export function splitOutcome(point: string) {
-  const metric = /71% to 89%|500 concurrent streams|3,078 queries\/s|\d+ of \d+ SWE-bench Lite bugs|10× faster|inference cost per request by 25%|4,005 unresolved operations|200 of 200 wallets|79\.7% hit@10|two replication bugs|9 hours to about 15 minutes|85\.3% to 95\.7%/;
+  const metric = /71% to 89%|500 concurrent streams|3,078 queries\/s|\d+ of \d+ SWE-bench Lite bugs|10× faster|inference cost per request by 25%|4,005 unresolved operations|200 of 200 wallets|79\.7% hit@10|two replication bugs|9 hours to about 15 minutes|85\.3% to 95\.7%|20\+ technical sessions|580 bugs/;
   const match = metric.exec(point);
   if (!match) return [point];
   return [point.slice(0, match.index), match[0], point.slice(match.index + match[0].length)];
@@ -41,38 +41,47 @@ export const elasticrun = {
 export const hydrastor = { label: 'HYDRAstor', detail: 'Distributed backup storage' };
 export const ngs = { label: 'NEC Generative AI Service (NGS)', detail: 'Internal AI platform' };
 
+// What I owned or led comes first, then what I built and what changed.
 export const did = {
-  ngsScope: 'Owned retrieval, LLM inference and the API gateway. Helped train and refine NGS.',
-  retrieval: 'Raised recall@10 from 71% to 89% across 2 million documents by combining BM25 and vector search, then reranking results with a cross-encoder.',
+  ngsScope: 'Owned three services: retrieval, LLM inference and the API gateway. Helped build NGS from scratch and train its models.',
+  retrieval: 'Raised recall@10 from 71% to 89% on 2 million documents with BM25, vector search and cross-encoder reranking.',
   batching: 'Added dynamic batching, cutting inference cost per request by 25% and raising GPU utilization by 30%.',
   firstToken: 'Cut p95 time to first token by 35% with semantic caching and pooled connections to inference servers.',
-  gateway: 'Owned the gateway for LLM inference, serving 500 concurrent streams with 25 ms of p99 overhead. Added rate limits, circuit breakers and automatic failover between inference servers.',
-  gatewayShort: 'Built an API gateway that handled 500 concurrent streams with 25 ms of p99 overhead.',
-  storage: 'Identified and eliminated lock contention in HYDRAstor’s backend, improving performance by 20%.',
-  pipeline: 'Parallelized CI/CD tests across 10+ servers, cutting manual testing by 40% and deployment time by 20%.',
-  operations: 'Worked with support engineers to cut incident response time by 30% and shipped patches for over 100 bugs.',
+  gateway: 'Built gateway failover, rate limits and circuit breakers. Served 500 concurrent streams with 25 ms of p99 overhead.',
+  storageScope: 'Own backend features from design through release for a distributed backup system running at 99.9% uptime.',
+  storage: 'Traced a bottleneck to threads waiting on locks and removed the contention, improving system performance by 20%.',
+  pipeline: 'Rebuilt CI/CD to test in parallel on 10+ servers: 90% coverage, 40% less manual testing and 20% faster deployments.',
+  legacy: 'Refactored 5,000+ lines of legacy code while delivering new modules and patches for more than 100 bugs.',
+  operations: 'Worked with support engineers to cut incident response time by 30%.',
   mentor: 'Led 20+ technical sessions for NEC’s Japanese-speaking engineering team.',
-  logins: 'Co-led improvements to central authentication that made peak-hour logins about 10× faster.',
-  sms: 'Designed routing across SMS providers to keep delivery available during individual provider outages.',
-  compatibility: 'Built a MySQL compatibility layer to prepare a MariaDB-based application framework for migration to TiDB.',
-  platform: 'Owned the application framework and built tools to manage changes across Kubernetes clusters.',
+  logins: 'Co-led performance work on the central authentication service that made peak-hour logins about 10× faster.',
+  sms: 'Designed SMS routing across several providers that kept availability near 99% during provider outages.',
+  compatibility: 'Built the MySQL compatibility layer that prepared a MariaDB-based framework for migration to TiDB.',
+  platform: 'Owned the core application framework and built a platform for managing changes across Kubernetes clusters.',
 };
 
 export const built = {
-  epzeroEngine: 'Built an HNSW index with lock-free graph traversal in C++20. Stored each vector next to its neighbor list and prefetched candidates in parallel to reduce time spent waiting on memory.',
-  epzeroSpeed: 'On GIST, Epzero served 3,078 queries/s on one CPU thread, versus 282 for hnswlib, both at about 95% recall (k=10).',
-  epzeroStudy: 'Found that HNSW missed later insertions 1.3–1.4× as often within the same query and exact rank on LongEval. Reversing insertion order across 1.66 million documents eliminated the gap.',
+  epzeroEngine: 'Built an HNSW index with lock-free graph traversal, SIMD kernels and a layout that cuts time spent waiting on memory.',
+  epzeroSpeed: 'Served 3,078 queries/s on GIST with one CPU thread, versus 282 for hnswlib, both at about 95% recall (k=10).',
+  epzeroGrowth: 'Restored recall from 85.3% to 95.7% on an index grown from 2,000 to 262,000 vectors with automatic recalibration.',
   epzeroRepair: 'Shipped tools in Epzero 1.4 to detect and repair weak graph connections without rebuilding the index.',
-  epzeroCluster: 'Built a Go router for sharded C++20 nodes with quorum writes. Used epoch fencing to prevent stale primaries from accepting writes after failover.',
-  epzeroSafety: 'Found and fixed two replication bugs by checking linearizability across roughly 68,000 simulated operations under crashes, partitions and packet loss.',
+  epzeroRelease: 'Released Python packages for three operating systems, a REST server and a WebAssembly build for in-browser search.',
+  epzeroCluster: 'Built a Go router with quorum writes and epoch fencing, so a stale primary cannot accept writes after failover.',
+  epzeroSafety: 'Found and fixed two replication bugs by checking linearizability across about 68,000 simulated operations under crashes, network partitions and packet loss.',
   epzeroFix: 'Stopped the router from replaying writes after ambiguous timeouts and required the primary to confirm a replica was in sync before routing reads to it.',
-  allfatherPipeline: 'Trained a LambdaMART ranker and fine-tuned a Qwen3 reranker with LoRA on hard negatives to locate functions from bug reports.',
+  allfatherPipeline: 'Trained a LambdaMART ranker and fine-tuned Qwen3 with LoRA on hard negatives to find functions from bug reports.',
   allfatherLite: `Ranked a changed function in the top 10 for ${lite.final} of ${lite.total} SWE-bench Lite bugs, up from ${lite.baseline} with BM25.`,
   allfatherHoldout: 'Reached 79.7% hit@10 on a held-out set of 311 bugs from 184 projects excluded from training.',
+  allfatherBenchmark: 'Built a benchmark of 580 bugs from 74 projects in six languages and fixed the evaluation rules before testing. Allfather reached 77.6% hit@10, level with SweRankEmbed-Large at 76.9%.',
+  allfatherLocal: 'Built a persistent index across repositories and ten MCP tools that let coding agents query it.',
   allfatherCompute: 'Cached embeddings by content hash across Git snapshots, reducing 6.67 million inputs to 185,000 unique texts and cutting GPU time from 9 hours to about 15 minutes.',
-  maatPlatform: 'Built a double-entry ledger in Kotlin and Java. Recorded payment intent before calling the ledger so retries could reuse the original idempotency key after a lost response.',
+  kairoSpeed: 'Averaged 91.9 tokens/s with Qwen2.5-1.5B on an RTX 4050 Laptop GPU using ONNX Runtime and DirectML.',
+  kairoCache: 'Reused the KV cache to cut CPU time to first token on a follow-up prompt from 3,396 ms to 424 ms.',
+  kairoMemory: 'Released GPU memory for games and other apps, and moved work to the CPU when memory, heat or battery required it.',
+  kairoMeetings: 'Transcribed meetings on the device with separate channels for the user and the call, then made them searchable with Epzero.',
+  maatPlatform: 'Built a double-entry ledger in Kotlin and Java with Spring Boot, Kafka and TiDB. Recorded payment intent before calling the ledger so retries could reuse the original idempotency key after a lost response.',
   maatChaos: `Reconciled every wallet after ${audit.attempts} simulated transaction attempts across ${audit.runs} load and failure tests.`,
-  maatCrash: 'Recovered all 4,005 unresolved operations after two simulated ledger crashes by replaying each request under its original key.',
+  maatCrash: 'Recovered all 4,005 unresolved operations after two simulated ledger crashes by replaying each under its original key.',
   maatControl: 'Injected a retry bug that duplicated payments while the ledger still balanced. An audit comparing balances with payment intents caught the error in 200 of 200 wallets.',
 };
 
@@ -91,19 +100,40 @@ export const project = {
 };
 
 export const education = [
-  { school: 'Georgia Institute of Technology', degree: 'MS in Computer Science (AI specialization), GPA 3.66', dates: 'Expected Fall 2027' },
-  { school: 'Vishwakarma Institute of Technology, Pune', degree: 'B.Tech in Computer Science', dates: 'Aug 2018 – Jul 2022' },
+  { school: 'Georgia Institute of Technology', degree: 'MS in Computer Science (AI specialization), GPA 3.81' },
+  { school: 'Vishwakarma Institute of Technology, Pune', degree: 'B.Tech in Computer Science' },
 ];
 
 export const spoken = { label: 'Languages at work', items: 'English, Japanese (NAT-TEST N3)' };
 
-export const extras = {
-  title: 'Recognition',
-  items: [
-    { text: 'NEC Value Engineering (VE) President’s Award', detail: '' },
-    { text: 'Google Summer of Code 2023', detail: 'Selected as one of six MariaDB contributors (ColumnStore fuzzing).', href: 'https://mariadb.org/mariadb-is-part-of-google-summer-of-code-2023/' },
-  ],
+// Every project the general résumé can use, with its strongest points first.
+const catalog = {
+  epzero: {
+    ...project.epzero,
+    tagline: 'Replicated vector database in C++20',
+    points: [built.epzeroEngine, built.epzeroSpeed, built.epzeroGrowth, built.epzeroCluster, built.epzeroSafety, built.epzeroRelease],
+  },
+  allfather: {
+    ...project.allfather,
+    tagline: 'Code search for developers and AI agents',
+    points: [built.allfatherPipeline, built.allfatherLite, built.allfatherBenchmark, built.allfatherLocal, built.allfatherCompute],
+  },
+  maat: {
+    ...project.maat,
+    tagline: 'Payment microservices and crash recovery',
+    points: [built.maatPlatform, built.maatCrash, built.maatChaos, built.maatControl],
+  },
+  kairo: {
+    name: 'Kairo', source: github + '/kairo', dates: '2026',
+    link: { text: 'github.com/Lazeeez/kairo', href: github + '/kairo' },
+    evidence: { text: 'Benchmarks', href: github + '/kairo/blob/main/docs/BENCHMARKS.md' },
+    tagline: 'On-device AI assistant for Windows',
+    points: [built.kairoSpeed, built.kairoCache, built.kairoMemory, built.kairoMeetings],
+  },
 };
+
+// The three projects on the public résumé. Change this list to suit a job description.
+const featured: (keyof typeof catalog)[] = ['epzero', 'allfather', 'maat'];
 
 export const resume = {
   ...contact,
@@ -113,94 +143,14 @@ export const resume = {
     {
       ...nec,
       groups: [
-        {
-          ...ngs,
-          points: [
-            'Owned retrieval, LLM inference and the API gateway. Helped build NGS from scratch and train its models.',
-            'Raised RAG recall@10 from 71% to 89% on 2 million documents with BM25, vector search and reranking.',
-            did.batching,
-            did.firstToken,
-            'Served 500 concurrent streams at 25 ms p99 gateway overhead with rate limits, circuit breakers and failover.',
-          ],
-        },
-        {
-          ...hydrastor,
-          points: [
-            did.storage,
-            did.pipeline,
-            'Shipped patches for 100+ bugs and worked with support engineers to cut incident response time by 30%.',
-            did.mentor,
-          ],
-        },
+        { ...ngs, points: [did.ngsScope, did.retrieval, did.batching, did.firstToken, did.gateway] },
+        { ...hydrastor, points: [did.storageScope, did.mentor, did.storage, did.pipeline, did.legacy, did.operations] },
       ],
     },
-    {
-      ...elasticrun,
-      groups: [{
-        label: '',
-        detail: '',
-        points: [
-          did.logins,
-          'Designed multi-provider SMS routing that maintained about 99% availability during provider outages.',
-          'Automated changes across Kubernetes clusters and built the MySQL layer for a MariaDB-to-TiDB migration.',
-        ],
-      }],
-    },
+    { ...elasticrun, groups: [{ label: '', detail: '', points: [did.logins, did.platform, did.sms, did.compatibility] }] },
   ],
   projectsTitle: 'Selected projects',
-  projects: [
-    {
-      ...project.epzero,
-      tagline: 'Replicated vector database in C++20',
-      points: [
-        'Built an HNSW index with lock-free graph traversal, SIMD kernels and a Go router with quorum writes and epoch fencing.',
-        'Served 3,078 queries/s on GIST vs. 282 for hnswlib, both at about 95% recall (one thread, k=10).',
-        'Restored recall from 85.3% to 95.7% on a growing index. Built a 4-bit compression planner for Epzero Pro.',
-        'Found and fixed two replication bugs by checking linearizability across 68,000 simulated operations.',
-      ],
-    },
-    {
-      ...project.allfather,
-      tagline: 'Code intelligence for developers and AI agents',
-      points: [
-        'Trained LambdaMART and fine-tuned Qwen3 with LoRA on hard negatives to rank functions for bug reports.',
-        built.allfatherLite,
-        'Built a persistent multi-repository index with SQLite caching, Epzero vector search and ten MCP tools.',
-        'Cached embeddings by Git content hash, cutting GPU time from 9 hours to about 15 minutes.',
-      ],
-    },
-    {
-      name: 'Kairo', source: github + '/kairo', dates: '2026',
-      link: { text: 'github.com/Lazeeez/kairo', href: github + '/kairo' },
-      evidence: { text: 'Benchmarks', href: github + '/kairo/blob/main/docs/BENCHMARKS.md' },
-      tagline: 'On-device AI runtime for Windows',
-      points: [
-        'Averaged 91.9 tokens/s with Qwen2.5-1.5B on an RTX 4050 Laptop GPU using ONNX Runtime and DirectML.',
-        'Reused the KV cache to cut CPU time to first token on a follow-up prompt from 3,396 ms to 424 ms.',
-      ],
-    },
-    {
-      ...project.maat,
-      tagline: 'Payment microservices and crash recovery',
-      points: [
-        'Built a double-entry ledger and retry-safe payment services with Kotlin, Java, Spring Boot, Kafka and TiDB.',
-        'Replayed 4,005 unresolved operations with their original idempotency keys after two simulated ledger crashes.',
-        built.maatChaos,
-      ],
-    },
-  ],
-  research: [
-    {
-      text: 'LongEval | Approximate nearest neighbor search',
-      href: 'https://lajatbeinga.dev/work/epzero#research',
-      detail: 'For the same query and exact-search rank, HNSW missed newer documents 1.3–1.4× as often as older ones. Reversing the insertion order of 1.66 million documents erased the gap.',
-    },
-    {
-      text: 'Allfather | Bug localization',
-      href: 'https://lajatbeinga.dev/work/allfather#research',
-      detail: 'Built a benchmark of 580 bugs across 74 projects in six languages. Froze the evaluation protocol before testing. Allfather scored 77.6% function hit@10, level with SweRankEmbed-Large (76.9%).',
-    },
-  ],
+  projects: featured.map((name) => catalog[name]),
   education,
   skills: [
     { label: 'Programming', items: 'C++, Python, Java, Kotlin, Go, C#, TypeScript, SQL' },
@@ -209,15 +159,4 @@ export const resume = {
     { label: 'Infrastructure', items: 'Linux, AWS, Docker, Kubernetes, Terraform, CI/CD, Prometheus, OpenTelemetry' },
     spoken,
   ],
-  extras: {
-    title: 'Recognition and open source',
-    items: [
-      ...extras.items,
-      {
-        text: 'TheAlgorithms/C-Plus-Plus',
-        detail: 'Six merged contributions, including Graham scan and tree traversals.',
-        href: 'https://github.com/TheAlgorithms/C-Plus-Plus/commits/master/?author=Lazeeez',
-      },
-    ],
-  },
 };

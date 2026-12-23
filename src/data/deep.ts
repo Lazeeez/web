@@ -35,25 +35,15 @@ export const deep: Record<string, Deep> = {
         title: 'Benchmarks pinned to releases',
         paragraphs: [
           'My early comparisons ran on development builds, chose settings on the queries they measured and spread across many rounds and machines. For a release I wanted numbers anyone can check against the exact code they install. So the published comparison uses only the released OSS 1.3.0 and Pro 1.4.0 wheels against Glass, hnswlib and FAISS HNSW, with three fresh builds per method, rotated method order, a fresh process for each method and a recall floor every build has to clear.',
-          'The result is less flattering in places, which is the point. Epzero’s automatic build beat hnswlib and FAISS HNSW in all six dataset and depth combinations at a 95% floor. On GIST it served 3,078 queries per second, against 282 for hnswlib and 210 for FAISS HNSW. Glass led at 100 neighbors on COCO and GooAQ. On GooAQ at 10 neighbors, Glass’s 4-bit mode and Pro SAH4 were within 2% of each other.',
+          'The result is less flattering in places, which is the point. Epzero’s automatic build beat hnswlib and FAISS HNSW in all six dataset and depth combinations at a 95% floor. On GIST it served 3,078 queries per second, against 282 for hnswlib and 210 for FAISS HNSW. Glass led at 100 neighbors on COCO and GooAQ. On GooAQ at 10 neighbors, Glass’s 4-bit mode and Pro 4-bit were within 2% of each other.',
           'All 1,432 settings and 7,160 timed batches are published, with a script that recomputes every summary from them. I also wrote Epzero’s adapter for VIBE, a public benchmark of modern embeddings. I submitted it upstream. Its results won’t be a ranking until VIBE’s maintainers publish them.',
         ],
       },
       {
-        title: 'Epzero Pro and a new 4-bit code',
+        title: 'Epzero Pro and 4-bit search',
         paragraphs: [
-          'Epzero Pro is the commercial edition. Its core is SAH-SQ4, a 4-bit quantization I designed. It projects vectors onto a subspace chosen from both the data and a sample of queries, so text queries searching image vectors keep the directions they need. A randomized Hadamard rotation, folded into the codes ahead of time, then gives every coordinate the same variance at no cost per query.',
-          'In the release runs it was the fastest configuration on GIST at 100 neighbors: 1,560 queries per second, against 1,110 for the open-source build and 458 for Glass. At 10 neighbors it built the GIST index in 29 seconds, against 58. It isn’t a universal win. On COCO at 100 neighbors it trailed both automatic modes, 656 against 1,073. Pro also maps vectors from disk and takes live writes through an overlay with its own write-ahead log. The method is written up as a paper draft.',
-        ],
-      },
-      {
-        id: 'research',
-        title: 'Does the index matter over time?',
-        paragraphs: [
-          'Epzero also anchors a research study that compares several indexes, including FAISS, hnswlib and DiskANN. The manuscript is in preparation. LongEval evaluates retrieval over successive snapshots of a growing collection, but its dense baselines use exact search. Real deployments run an approximate index that’s built once and updated in place. I measured whether conclusions drawn with exact search still hold, on three snapshots of up to 1.66 million documents, comparing Epzero, FAISS HNSW and FAISS IVF with exact search under a protocol frozen before any test query ran.',
-          'So far the answer is mostly yes. The approximate-minus-exact nDCG@10 gap stays below 0.012 at every snapshot. An index maintained in place is bit-identical to a rebuild from the same history in all 27 comparisons. For Epzero the change over time was inconclusive, because its calibration never widened the search while recall drifted from 94.5% to 93.5%. I reran the whole frozen protocol on Epzero 1.0.1: 99.5% of the rankings were identical and no conclusion changed.',
-          'The finding I didn’t expect: HNSW misses documents inserted later more often than older ones at the same exact rank. Pooled over all queries the ratio is 1.5 to 1.6, but part of that is harder queries. Within the same query it is 1.42 for Epzero and 1.28 for FAISS. Building all 1.66 million documents in reversed arrival order flips it to 0.82, so it’s an insertion-order effect. I chose the within-query measure after seeing the pooled result. Reordering doesn’t fix effectiveness, though. A wider search does: at about 98% recall the gap falls to 0.002–0.003, at about 9 ms per query.',
-          'I’m studying this effect across three HNSW and two Vamana implementations in a follow-up draft. In Epzero 1.4.0, I added a way to spot the problem without running queries. The engine counts incoming links to recent vectors and can repair weak connections within the existing graph capacity, without rebuilding the index.',
+          'Epzero Pro is the commercial edition. It adds a more compact 4-bit code for large embeddings, so the search reads fewer bytes at each step. A second pass can re-rank the best candidates on higher-precision vectors.',
+          'In the release runs it was the fastest configuration on GIST at 100 neighbors: 1,560 queries per second, against 1,110 for the open-source build and 458 for Glass. At 10 neighbors it built the GIST index in 29 seconds, against 58. It isn’t a universal win. On COCO at 100 neighbors it trailed both automatic modes, 656 against 1,073. Pro also maps vectors from disk and takes live writes through an overlay with its own write-ahead log.',
         ],
       },
     ],
@@ -65,7 +55,7 @@ export const deep: Record<string, Deep> = {
         rows: [
           ['OSS auto', '23,969', '0.952', '6,834', '0.952'],
           ['Pro auto', '23,628', '0.952', '6,967', '0.952'],
-          ['Pro SAH4, 16-bit re-rank', '44,950', '0.955', '11,045', '0.952'],
+          ['Pro 4-bit, 16-bit re-rank', '44,950', '0.955', '11,045', '0.952'],
           ['Glass', '48,532', '0.951', '9,034', '0.994'],
           ['Glass SQ4', '53,711', '0.952', '10,553', '0.994'],
           ['hnswlib', '15,266', '0.951', '3,773', '0.994'],

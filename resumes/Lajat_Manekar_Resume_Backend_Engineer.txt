@@ -5,38 +5,39 @@ Tokyo, Japan | lajatm9@gmail.com | lajatbeinga.dev | github.com/Lazeeez | linked
 EXPERIENCE
 NEC Corporation | Backend Engineer (via Human Resocia) | Tokyo, Japan | Feb 2024 – Present
 HYDRAstor — Distributed backup storage
-- Identified and eliminated lock contention in HYDRAstor’s backend, improving performance by 20%.
-- Parallelized CI/CD tests across 10+ servers, cutting manual testing by 40% and deployment time by 20%.
-- Worked with support engineers to cut incident response time by 30% and shipped patches for over 100 bugs.
+- Own backend features from design through release for a distributed backup system running at 99.9% uptime.
 - Led 20+ technical sessions for NEC’s Japanese-speaking engineering team.
+- Traced a bottleneck to threads waiting on locks and removed the contention, improving system performance by 20%.
+- Rebuilt CI/CD to test in parallel on 10+ servers: 90% coverage, 40% less manual testing and 20% faster deployments.
+- Refactored 5,000+ lines of legacy code while delivering new modules and patches for more than 100 bugs.
+- Worked with support engineers to cut incident response time by 30%.
 NEC Generative AI Service (NGS) — Internal AI platform
-- Owned the gateway for LLM inference, serving 500 concurrent streams with 25 ms of p99 overhead. Added rate limits, circuit breakers and automatic failover between inference servers.
+- Owned three services: retrieval, LLM inference and the API gateway. Helped build NGS from scratch and train its models.
+- Built gateway failover, rate limits and circuit breakers. Served 500 concurrent streams with 25 ms of p99 overhead.
 - Added dynamic batching, cutting inference cost per request by 25% and raising GPU utilization by 30%.
 - Cut p95 time to first token by 35% with semantic caching and pooled connections to inference servers.
 ElasticRun | Associate Software Engineer (promoted from intern) | Pune, India | Jan 2022 – Jan 2023
-- Co-led improvements to central authentication that made peak-hour logins about 10× faster.
-- Owned the application framework and built tools to manage changes across Kubernetes clusters.
-- Built a MySQL compatibility layer to prepare a MariaDB-based application framework for migration to TiDB.
+- Co-led performance work on the central authentication service that made peak-hour logins about 10× faster.
+- Owned the core application framework and built a platform for managing changes across Kubernetes clusters.
+- Designed SMS routing across several providers that kept availability near 99% during provider outages.
+- Built the MySQL compatibility layer that prepared a MariaDB-based framework for migration to TiDB.
 
-INDEPENDENT PROJECTS
+SELECTED PROJECTS
 Epzero | Replicated vector database | epzero.dev | https://lajatbeinga.dev/work/epzero#benchmarks | 2026
-- Built a Go router for sharded C++20 nodes with quorum writes. Used epoch fencing to prevent stale primaries from accepting writes after failover.
-- Found and fixed two replication bugs by checking linearizability across roughly 68,000 simulated operations under crashes, partitions and packet loss.
+- Built a Go router with quorum writes and epoch fencing, so a stale primary cannot accept writes after failover.
+- Found and fixed two replication bugs by checking linearizability across about 68,000 simulated operations under crashes, network partitions and packet loss.
 - Stopped the router from replaying writes after ambiguous timeouts and required the primary to confirm a replica was in sync before routing reads to it.
-- On GIST, Epzero served 3,078 queries/s on one CPU thread, versus 282 for hnswlib, both at about 95% recall (k=10).
+- Served 3,078 queries/s on GIST with one CPU thread, versus 282 for hnswlib, both at about 95% recall (k=10).
+- Restored recall from 85.3% to 95.7% on an index grown from 2,000 to 262,000 vectors with automatic recalibration.
 Maat | Payment processing and recovery | maatwallet.app | https://lajatbeinga.dev/work/maat#benchmarks | 2026
-- Built a double-entry ledger in Kotlin and Java. Recorded payment intent before calling the ledger so retries could reuse the original idempotency key after a lost response.
-- Recovered all 4,005 unresolved operations after two simulated ledger crashes by replaying each request under its original key.
+- Built a double-entry ledger in Kotlin and Java with Spring Boot, Kafka and TiDB. Recorded payment intent before calling the ledger so retries could reuse the original idempotency key after a lost response.
+- Recovered all 4,005 unresolved operations after two simulated ledger crashes by replaying each under its original key.
 - Reconciled every wallet after 84,087 simulated transaction attempts across 13 load and failure tests.
 - Injected a retry bug that duplicated payments while the ledger still balanced. An audit comparing balances with payment intents caught the error in 200 of 200 wallets.
 
-RECOGNITION
-NEC Value Engineering (VE) President’s Award
-Google Summer of Code 2023 — Selected as one of six MariaDB contributors (ColumnStore fuzzing).
-
 EDUCATION
-Georgia Institute of Technology, MS in Computer Science (AI specialization), GPA 3.66 | Expected Fall 2027
-Vishwakarma Institute of Technology, Pune, B.Tech in Computer Science | Aug 2018 – Jul 2022
+Georgia Institute of Technology, MS in Computer Science (AI specialization), GPA 3.81
+Vishwakarma Institute of Technology, Pune, B.Tech in Computer Science
 
 SKILLS
 Programming — Java, Kotlin, C++, Go, Python, SQL

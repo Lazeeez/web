@@ -61,22 +61,8 @@ const { resume, title, description } = Astro.props;
       </section>
 
       <section>
-        <h2>Research</h2>
-        {resume.research.map((study) => (
-          <p><b><a href={study.href}>{study.text}</a></b> — {study.detail}</p>
-        ))}
-      </section>
-
-      <section>
-        <h2>{resume.extras.title}</h2>
-        {resume.extras.items.map((item) => (
-          <p><b>{item.href ? <a href={item.href}>{item.text}</a> : item.text}</b>{item.detail && ` — ${item.detail}`}</p>
-        ))}
-      </section>
-
-      <section>
         <h2>Education</h2>
-        {resume.education.map((item) => <p class="row"><span><b>{item.school}</b>, {item.degree}</span><span class="when">{item.dates}</span></p>)}
+        {resume.education.map((item) => <p><b>{item.school}</b>, {item.degree}</p>)}
       </section>
 
       <section>

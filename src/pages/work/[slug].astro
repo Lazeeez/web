@@ -47,7 +47,7 @@ const titles: Record<string, string> = {
 const site = Astro.site!.href;
 const url = new URL(`/work/${project.slug}`, site).href;
 const descriptions = {
-  epzero: 'Explore Epzero, a C++20 vector database. Try semantic photo search, compare HNSW benchmarks with FAISS and see how insertion order affects recall.',
+  epzero: 'Explore Epzero, a C++20 vector database. Try semantic photo search, compare HNSW benchmarks with FAISS and see how it keeps recall steady as data grows.',
   allfather: 'Explore Allfather’s CLI and MCP server for local code search. Inspect SWE-bench Lite rankings and a separate cross-language evaluation of 95 bugs.',
   khonsu: 'Replay an AI agent session in your browser. See how Khonsu records model calls, restores files and pinpoints where two runs diverge.',
   maat: 'Explore Maat’s QR payment architecture. Inspect ledger crash tests and see how idempotency keys and reconciliation prevent duplicate payments.',
@@ -95,7 +95,7 @@ const sections = [
   ['live', project.demo],
   ['built', 'What I built'],
   ['how', 'How it works'],
-  ...(research ? [['research', 'Research']] : []),
+  ...(research ? [['research', 'Evaluation']] : []),
   ['benchmarks', 'Benchmarks'],
   ['rejected', more.rejectedTitle],
   ['broke', 'What broke'],
@@ -169,7 +169,7 @@ const sections = [
 
       {research && (
         <section id="research">
-          <p class="kicker">Research · manuscript in preparation</p>
+          <p class="kicker">Evaluation</p>
           <h2>{research.title}</h2>
           <div class="prose">{research.paragraphs.map(text => <p>{text}</p>)}</div>
         </section>

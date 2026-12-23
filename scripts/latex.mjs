@@ -88,18 +88,8 @@ export function toTex(resume, [size, leading, section, item, entry]) {
     lines.push(row(`{\\fontsize{11.5}{14}\\selectfont\\bfseries ${link(source)}} \\textemdash{} ${escape(project.tagline)} \\enspace\\textbar{}\\enspace ${link(project.link)} \\enspace\\textbar{}\\enspace ${link(project.evidence)}`, escape(project.dates)));
     lines.push(...bullets(project.points));
   });
-  if (resume.research?.length) {
-    lines.push('\\heading{Research}');
-    for (const study of resume.research) {
-      lines.push(`\\textbf{${link(study)}} \\textemdash{} ${escape(study.detail)}\\par`);
-    }
-  }
-  lines.push(`\\heading{${escape(resume.extras.title)}}`);
-  for (const item of resume.extras.items) {
-    lines.push(`\\textbf{${item.href ? link(item) : escape(item.text)}}${item.detail ? ' \\textemdash{} ' + escape(item.detail) : ''}\\par`);
-  }
   lines.push('\\heading{Education}');
-  for (const item of resume.education) lines.push(row(`\\textbf{${escape(item.school)}}, ${escape(item.degree)}`, escape(item.dates)));
+  for (const item of resume.education) lines.push(`\\textbf{${escape(item.school)}}, ${escape(item.degree)}\\par`);
   lines.push('\\heading{Skills}');
   for (const group of resume.skills) lines.push(`\\textbf{${escape(group.label)}} \\textemdash{} ${escape(group.items)}\\par`);
   lines.push('\\end{document}', '');
@@ -121,11 +111,7 @@ export function toText(resume) {
   for (const project of resume.projects) {
     lines.push([project.name, project.tagline, project.link.text, project.evidence.href, project.dates].join(' | '), ...project.points.map((point) => `- ${point}`));
   }
-  if (resume.research?.length) {
-    lines.push('', 'RESEARCH', ...resume.research.map(study => `${study.text} — ${study.detail} ${study.href}`));
-  }
-  lines.push('', resume.extras.title.toUpperCase(), ...resume.extras.items.map((item) => [item.text, item.detail].filter(Boolean).join(' — ')));
-  lines.push('', 'EDUCATION', ...resume.education.map((item) => `${item.school}, ${item.degree} | ${item.dates}`));
+  lines.push('', 'EDUCATION', ...resume.education.map((item) => `${item.school}, ${item.degree}`));
   lines.push('', 'SKILLS', ...resume.skills.map((group) => `${group.label} — ${group.items}`));
   return `${lines.join('\n')}\n`;
 }

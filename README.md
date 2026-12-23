@@ -24,7 +24,7 @@ npm run preview  # serve dist/. Judge speed here, because `npm run dev` is not o
 | Pages for Kairo, Cali and Epzero Pro | `src/pages/work/*.astro`, using `src/layouts/Study.astro` |
 | Step-by-step walkthroughs | `src/data/flows.ts` |
 | Experience, skills and education | `src/data/profile.ts` |
-| Résumés | `src/data/resume.ts` and `src/data/resumes.ts` |
+| Résumés | `src/data/resume.ts` and `src/data/resumes.ts`. The `featured` list in `resume.ts` picks the three projects on the public résumé |
 
 Every number on the site should link to a report in the project's own repository. When a report changes, search `src/data` and `src/pages/work` for the old number. Allfather's nightly results are the exception: each build reads the latest ones from GitHub, and falls back to a saved copy.
 

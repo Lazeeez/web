@@ -31,10 +31,10 @@ export function comparison(project: Project | typeof pro): Comparison {
       const source = projects.find(p => p.slug === 'epzero')!;
       return {
         name: 'Compare datasets',
-        rows: ['Pro 1.4 SAH4', 'OSS 1.3 auto', 'Glass'],
+        rows: ['Pro 1.4 4-bit', 'OSS 1.3 auto', 'Glass'],
         samples: ['GIST', 'COCO', 'GooAQ'].map(label => ({
           label, caption: 'Queries/s · 100 neighbors · 95% recall floor',
-          values: series(source, 'Dataset, k', label + ', 100', ['Pro SAH4', 'OSS auto', 'Glass']),
+          values: series(source, 'Dataset, k', label + ', 100', ['Pro 4-bit', 'OSS auto', 'Glass']),
         })),
       };
     }

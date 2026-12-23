@@ -5,11 +5,11 @@ export const pro = {
   name: 'Epzero Pro',
   kicker: 'Storage engines · Commercial edition',
   claim: 'How much of a vector can you discard?',
-  evidence: 'I designed a 4-bit representation for large indexes, added a planner to choose the encoding and built a writable layer over memory-mapped vectors.',
+  evidence: 'I built 4-bit search for large indexes and a writable layer over memory-mapped vectors.',
   result: { value: '1,560', label: 'queries/s on GIST at k=100 for Pro 1.4, compared with 1,110 for OSS 1.3 on one CPU thread' },
   demo: 'Compare editions',
   title: 'Epzero Pro · 4-bit vector search and disk-backed indexes',
-  description: 'Compare Epzero Pro and OSS on three datasets. Explore 4-bit quantization, memory-mapped storage and updates to a live vector index.',
+  description: 'Compare Epzero Pro and OSS on three datasets. Explore 4-bit search, memory-mapped storage and updates to a live vector index.',
   status: 'Commercial · v1.5.0',
   stack: ['C++20', 'Quantization', 'SIMD', 'Memory mapping', 'Python'],
 } as const;

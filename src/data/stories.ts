@@ -29,7 +29,7 @@ export const stories: Record<string, Story> = {
       'I built a C++20 vector database with lock-free graph traversal, SIMD distance kernels and a replicated storage layer. It powers local code search in Allfather and document retrieval in Kairo.',
     idea: [
       'The index worked well on launch day. Then I grew it from 2,000 to 262,000 vectors and recall fell to 85.3%. I added a monitor that checks sample queries against exact answers and adjusts the search effort. Recall recovered to 95.7% against a 95% target.',
-      'I wanted a way to spot a second problem even before queries arrive. Later insertions can have too few incoming links for a graph walk to reach them reliably. Version 1.4 adds a connectivity check and targeted repair through Python and the REST API.',
+      'I also wanted to spot problems before queries arrive. A vector with too few incoming links is hard for a graph walk to reach. Version 1.4 adds a connectivity check and targeted repair through Python and the REST API.',
     ],
     built: [
       { title: 'The HNSW engine', body: 'A layered proximity graph with the paper’s diversity heuristic, lock-free traversal and 8-bit or 4-bit codes with exact re-ranking.' },
@@ -46,7 +46,7 @@ export const stories: Record<string, Story> = {
       { title: 'A Python package', body: 'pip install epzero on Linux, macOS and Windows, under a 1.0 compatibility contract. LangChain, LlamaIndex and Haystack stores pass each framework’s own test suite. Retried imports apply once. An embedding fingerprint stops a collection from mixing two models.' },
       { title: 'A REST server', body: 'epzero-serve puts a collection behind HTTP with an OpenAPI 3.0 schema, token auth, TLS, request ids, idempotency keys and Prometheus metrics. Past its concurrency limit it answers 503 with Retry-After instead of queuing.' },
       { title: 'A browser build', body: 'The same engine compiled to WebAssembly, with CLIP in the browser and a site that loads a prebuilt index of 29,825 photos.' },
-      { title: 'Epzero Pro', body: 'A commercial edition built on SAH-SQ4, a 4-bit quantization I designed for long embeddings and text-to-image search, with memory-mapped indexes that take live writes through a crash-safe overlay.' },
+      { title: 'Epzero Pro', body: 'A commercial edition with more compact 4-bit search and memory-mapped indexes that take live writes through a crash-safe overlay.' },
     ],
     how: [
       {
@@ -95,7 +95,7 @@ export const stories: Record<string, Story> = {
     achieved: [
       'Beat hnswlib and FAISS HNSW in all six release comparisons at a 95% recall floor, across three datasets and two search depths.',
       'On GIST at 10 neighbors, served 3,078 queries per second at a 95% recall floor, against 282 for hnswlib, 210 for FAISS HNSW and 467 for Glass. FAISS HNSW and Glass landed at slightly higher recall (0.97 against 0.95). It built the index in 58 seconds, against their 167 to 223.',
-      'Designed SAH-SQ4 for Epzero Pro. It was the fastest configuration on GIST at 100 neighbors: 1,560 queries per second, against 1,110 for the open-source build.',
+      'Built 4-bit search for Epzero Pro. It was the fastest configuration on GIST at 100 neighbors: 1,560 queries per second, against 1,110 for the open-source build.',
       'Shipped a Python library for Linux, macOS and Windows, with sparse, ColBERT and binary indexes, a REST server and an optional CUDA backend. Its LangChain, LlamaIndex and Haystack stores pass each framework’s own test suite.',
       'Published all 1,432 benchmark settings and 7,160 timed batches, with a script that recomputes every summary from them.',
       'Kept a growing index on target: grown from 2,000 to 262,000 rows, it now reaches 0.957 recall against a 0.95 target, up from 0.853.',

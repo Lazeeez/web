@@ -72,7 +72,7 @@ export const flows: Record<string, Flow> = {
     'Follow a query over an index that has received updates since its last build.',
     [
       ['Input vectors', 'Embedding collection', 'The distribution of the input affects how much information a shorter code can retain.'],
-      ['Choose an encoding', '4-bit planner', 'Pro 1.5 can select a projected code or a full-dimensional transform before building the index.'],
+      ['Choose an encoding', '4-bit or 8-bit', 'The code width sets how many bytes the search reads for each vector.'],
       ['Map the base', 'Immutable files', 'The operating system pages in stored data as needed. The original files are left intact while the application accepts updates.'],
       ['Apply live changes', 'Writable overlay', 'The overlay records insertions, replacements and deletions that have arrived since the base was mapped.'],
       ['Merge candidates', 'Base + overlay', 'The search checks both sources and respects updates so a stale base record cannot override its replacement.'],

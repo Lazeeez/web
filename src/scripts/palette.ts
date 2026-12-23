@@ -22,7 +22,6 @@ function commands(toggleTheme: () => void): Command[] {
     { label: 'About', hint: 'Page', run: go('/#about') },
     { label: 'Work at NEC', hint: 'Page', run: go('/#now') },
     { label: 'Projects', hint: 'Page', run: go('/#work') },
-    { label: 'Research', hint: 'Page', run: go('/#research') },
     { label: 'Contact', hint: 'Page', run: go('/#contact') },
     { label: 'Experience', hint: 'Page', run: go('/#experience') },
     { label: 'Technical strengths', hint: 'Skills', run: go('/#skills') },

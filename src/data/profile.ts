@@ -7,7 +7,7 @@ export const profile = {
   linkedin: 'https://www.linkedin.com/in/lajat-manekar-50137317a/',
   resume: '/resume',
   description:
-    'Lajat Manekar builds backend systems and AI infrastructure in Tokyo. Explore his work at NEC, on-device inference, vector search and research on retrieval.',
+    'Lajat Manekar builds backend systems and AI infrastructure in Tokyo. Explore his work at NEC, on-device inference, vector search and code search.',
 };
 
 export const experience = [
@@ -78,12 +78,10 @@ export const experience = [
 
 export const education = [
   {
-    period: 'Expected Fall 2027',
     title: 'MS in Computer Science, Artificial Intelligence',
     org: 'Georgia Institute of Technology',
   },
   {
-    period: '2018 – 2022',
     title: 'B.Tech in Computer Science',
     org: 'Vishwakarma Institute of Technology, Pune',
   },

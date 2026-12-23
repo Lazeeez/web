@@ -10,13 +10,13 @@ I build search and inference systems in Tokyo. At NEC, I owned the services that
 
 I also work on HYDRAstor, NEC’s distributed backup system. I’ve tracked down lock contention, rebuilt the test pipeline across 10+ servers and led technical sessions for a Japanese-speaking engineering team.
 
-Outside work, I built Epzero, a C++ vector database, and Allfather, a search engine that maps bug reports to code. One finding changed what I shipped. On LongEval, HNSW missed later insertions more often than older ones at the same exact rank. Reversing the insertion order erased the gap. Epzero now includes tools to identify and repair poorly connected vectors without rebuilding the index.
+Outside work, I built Epzero, a C++ vector database, and Allfather, a search engine that maps bug reports to code. Epzero keeps recall steady as an index grows, and can find and repair poorly connected vectors without rebuilding.
 
 I’m interested in engineering roles in search, ML infrastructure and distributed systems. I work in English and Japanese and am pursuing an MS in Computer Science at Georgia Tech.
 
 ## Featured projects
 
-- [Epzero — How does insertion order affect search quality?](https://lajatbeinga.dev/work/epzero#research)
+- [Epzero — Search 29,825 photos in your browser](https://lajatbeinga.dev/work/epzero)
 - [Allfather — Inspect 291 individual bug reports and see what the ranker found](https://lajatbeinga.dev/work/allfather)
 - [Maat — A balanced ledger can still hide duplicate payments](https://lajatbeinga.dev/work/maat#benchmarks)
 

@@ -22,11 +22,9 @@ import { portfolio } from '../data/portfolio';
               </a>
             ))
           }
-          <a class="mobile-research" href="/#research">Research</a>
         </div>
       </div>
       <a href="/#experience">Experience</a>
-      <a href="/#research">Research</a>
       <a href="/#about">About</a>
       <a href="/#contact">Contact</a>
       <a class="resume" href={profile.resume}>Résumé</a>
@@ -211,10 +209,8 @@ import { portfolio } from '../data/portfolio';
     }
   }
   @media (min-width: 421px) {
-    .dropdown .mobile-research { display: none; }
   }
   @media (max-width: 420px) {
-    nav > a[href='/#research'] { display: none; }
   }
   @media (max-width: 340px) {
     .bar { gap: .25rem; }
