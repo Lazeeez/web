@@ -59,9 +59,9 @@ export const did = {
 };
 
 export const built = {
-  epzeroEngine: 'Built an HNSW index with lock-free reads in C++20. Stored each vector next to its neighbor list and prefetched candidates in parallel to reduce time spent waiting on memory.',
-  epzeroSpeed: 'On GIST, Epzero served 3,078 queries/s on one CPU thread, versus 282 for hnswlib and 210 for FAISS HNSW at the same 95% recall floor (k=10).',
-  epzeroStudy: 'Found that HNSW missed later insertions 1.5–1.6× as often at the same exact rank on LongEval. Reversing insertion order across 1.66 million documents eliminated the gap.',
+  epzeroEngine: 'Built an HNSW index with lock-free graph traversal in C++20. Stored each vector next to its neighbor list and prefetched candidates in parallel to reduce time spent waiting on memory.',
+  epzeroSpeed: 'On GIST, Epzero served 3,078 queries/s on one CPU thread, versus 282 for hnswlib, both at about 95% recall (k=10).',
+  epzeroStudy: 'Found that HNSW missed later insertions 1.3–1.4× as often within the same query and exact rank on LongEval. Reversing insertion order across 1.66 million documents eliminated the gap.',
   epzeroRepair: 'Shipped tools in Epzero 1.4 to detect and repair weak graph connections without rebuilding the index.',
   epzeroCluster: 'Built a Go router for sharded C++20 nodes with quorum writes. Used epoch fencing to prevent stale primaries from accepting writes after failover.',
   epzeroSafety: 'Found and fixed two replication bugs by checking linearizability across roughly 68,000 simulated operations under crashes, partitions and packet loss.',
@@ -153,8 +153,8 @@ export const resume = {
       ...project.epzero,
       tagline: 'Replicated vector database in C++20',
       points: [
-        'Built an HNSW index with lock-free reads, SIMD kernels and a Go router with quorum writes and epoch fencing.',
-        'Served 3,078 queries/s on GIST vs. 282 for hnswlib and 210 for FAISS HNSW (one thread, k=10, 95% recall floor).',
+        'Built an HNSW index with lock-free graph traversal, SIMD kernels and a Go router with quorum writes and epoch fencing.',
+        'Served 3,078 queries/s on GIST vs. 282 for hnswlib, both at about 95% recall (one thread, k=10).',
         'Restored recall from 85.3% to 95.7% on a growing index. Built a 4-bit compression planner for Epzero Pro.',
         'Found and fixed two replication bugs by checking linearizability across 68,000 simulated operations.',
       ],
@@ -193,12 +193,12 @@ export const resume = {
     {
       text: 'LongEval | Approximate nearest neighbor search',
       href: 'https://lajatbeinga.dev/work/epzero#research',
-      detail: 'At equal exact-search rank, HNSW missed newer documents 1.5–1.6× as often as older ones. Reversing the insertion order of 1.66 million documents erased the gap.',
+      detail: 'For the same query and exact-search rank, HNSW missed newer documents 1.3–1.4× as often as older ones. Reversing the insertion order of 1.66 million documents erased the gap.',
     },
     {
       text: 'Allfather | Bug localization',
       href: 'https://lajatbeinga.dev/work/allfather#research',
-      detail: 'Built a benchmark of 580 bugs across 74 projects in six languages. Froze the evaluation protocol before testing. Allfather scored 77.6% function hit@10 versus 76.9% for SweRankEmbed-Large.',
+      detail: 'Built a benchmark of 580 bugs across 74 projects in six languages. Froze the evaluation protocol before testing. Allfather scored 77.6% function hit@10, level with SweRankEmbed-Large (76.9%).',
     },
   ],
   education,

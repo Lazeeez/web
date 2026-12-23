@@ -56,24 +56,24 @@ export const projects: Project[] = [
     slug: 'epzero',
     claim: 'Vector search that adapts as data grows',
     evidence: 'I built the graph index, SIMD kernels and replication layer. When new vectors became harder to find, I added automatic recalibration and in-place graph repair.',
-    result: { value: '3,078', label: 'queries/s vs. 210 for FAISS HNSW on GIST at k=10, one CPU thread and a 95% recall floor' },
+    result: { value: '3,078', label: 'queries/s vs. 282 for hnswlib on GIST at k=10 and about 95% recall, on one CPU thread' },
     report: 'docs/server-cpu-20261213.md',
     demo: 'Search photos',
-    pitch: 'A C++20 vector database with hand-written SIMD, lock-free reads and crash-safe replication. In its release benchmarks it beat hnswlib and FAISS HNSW on every dataset and depth. It runs in your browser tab.',
+    pitch: 'A C++20 vector database with hand-written SIMD, lock-free graph traversal and a crash-safe log. In its release benchmarks it beat hnswlib and FAISS HNSW on every dataset and depth. Glass was faster on some. It runs in your browser tab.',
     labCta: 'Tune a live index',
     name: 'Epzero',
     kicker: 'Vector database · C++20',
     tagline: 'A vector database built from scratch and measured, release by release, against the libraries it competes with.',
     summary:
-      'An HNSW search engine with hand-written SIMD, lock-free reads, 8-bit and 4-bit quantization, a crash-safe write-ahead log, a replicated cluster and an optional CUDA backend. It compiles to WebAssembly, so the live demo searches 29,825 photos on the visitor’s own CPU.',
+      'An HNSW search engine with hand-written SIMD, lock-free graph traversal, 8-bit and 4-bit quantization, a crash-safe write-ahead log, a replicated cluster and an optional CUDA backend. It compiles to WebAssembly, so the live demo searches 29,825 photos on the visitor’s own CPU.',
     live: { label: 'epzero.dev', url: 'https://epzero.dev/' },
     stack: ['C++20', 'AVX2', 'AVX-512', 'NEON', 'CUDA', 'WebAssembly', 'Python', 'Go', 'gRPC', 'Svelte 5', 'three.js', 'CLIP'],
     headline: { value: '6 of 6', label: 'comparisons ahead of hnswlib and FAISS HNSW at a 95% recall floor' },
     stats: [
-      { value: '3,078', label: 'queries/s on GIST at k=10, versus 282 for hnswlib and 210 for FAISS HNSW' },
+      { value: '3,078', label: 'queries/s on GIST at k=10 and 0.954 recall, versus 282 for hnswlib at 0.952' },
       { value: '1,560', label: 'queries per second for Pro SAH4 on GIST at 100 neighbors, the fastest configuration tested' },
       { value: '1,432', label: 'benchmark settings published, with a script that recomputes every summary' },
-      { value: '0', label: 'acknowledged writes lost when a primary is killed under traffic' },
+      { value: '0', label: 'fully replicated writes lost when a primary is killed under traffic, in tests' },
     ],
     problem: [
       'Vector search sits under semantic search, recommendations and RAG. Most engineers only ever call it through a library. Epzero builds every layer itself: the graph, the distance kernels, the concurrency, the storage engine, replication and a browser build.',
@@ -83,7 +83,7 @@ export const projects: Project[] = [
     flow: {
       title: 'One engine, three targets',
       steps: [
-        { title: 'C++20 engine', body: 'HNSW with lock-free search, 8-bit and 4-bit codes and a database layer with a write-ahead log and snapshots.' },
+        { title: 'C++20 engine', body: 'HNSW with lock-free graph traversal, 8-bit and 4-bit codes and a database layer with a write-ahead log and snapshots.' },
         { title: 'Distance kernels', body: 'AVX2, AVX-512, NEON and WASM SIMD128, each compiled separately and selected at runtime.' },
         { title: 'Native', body: 'Python bindings, a REST server, benchmarks, a gRPC data node and an optional CUDA backend.' },
         { title: 'Cluster', body: 'A Go router over C++ nodes handles sharding, replication and failover.' },
@@ -129,8 +129,8 @@ export const projects: Project[] = [
         body: 'One bit per node for most indexes. Past two million nodes, a small hash set takes over. Clearing touches only the words a search marked. Nothing is allocated per query.',
       },
       {
-        title: 'Lock-free reads, per-node writes',
-        body: 'Neighbor slots are atomics with release stores and acquire loads, so a reader that sees a node id also sees its vector. Inserts wire the bottom layer first. A thread never holds two node locks, which rules out lock-order deadlocks.',
+        title: 'Lock-free traversal, per-node writes',
+        body: 'Neighbor slots are atomics with release stores and acquire loads, so a reader that sees a node id also sees its vector. Inserts wire the bottom layer first. A thread never holds two node locks, which rules out lock-order deadlocks. The library around the graph still takes a shared lock per search, so growing or compacting the index can briefly make searches wait.',
       },
       {
         title: 'Filtering picks its own strategy',
@@ -158,8 +158,9 @@ export const projects: Project[] = [
     caveats: [
       'These are my own measurements on one CPU family, with settings chosen on the queries they were measured on. They are not an independent ranking. They say nothing about concurrent service latency or GPUs.',
       'Glass leads in places: at 100 neighbors on COCO (1,282 against 1,073) and GooAQ (5,394 against 4,475, or 4,854 for Pro SAH4). Glass also leads at 10 neighbors on a small Fashion-MNIST pilot.',
-      'Methods cleared the 95% floor at different recall levels, so a ratio between two of them is not a speedup at equal recall.',
+      'Methods cleared the 95% floor at different recall levels, so a ratio between two of them is not always a speedup at equal recall. On GIST at 10 neighbors, FAISS HNSW reached 0.969 and Glass 0.967 against Epzero’s 0.954. Epzero’s own setting at 0.983 recall still served 1,678 queries per second, 8 times FAISS HNSW and 3.6 times Glass.',
       'Pro SAH4 isn’t a universal win. It was fastest on GIST at 100 neighbors but trailed both automatic modes on COCO at that depth (656 against 1,073).',
+      'In releases up to 1.4, the cluster by default acknowledges a write that reached only the primary, marked replicated: false, and it can be lost if that node dies. Quorum writes refuse it instead.',
       'The stable scope is the embedded CPU library. The cluster and the browser demo are experimental. The CUDA backend needs a separate build. GPU, browser and cluster deployments need testing on their own platforms.',
     ],
   },
@@ -233,7 +234,7 @@ export const projects: Project[] = [
       },
       {
         title: 'SWE-bench Lite',
-        note: 'Nothing was trained or tuned on these issues. Function rows exclude 9 issues whose fix is module-level only.',
+        note: 'Nothing was trained on these issues, but the rankers trained on other issues from the same 12 projects and Lite guided development, so the sealed holdout is the cleaner test. Function rows exclude 9 issues whose fix is module-level only.',
         columns: ['Level', 'Issues', 'hit@1', 'hit@5', 'hit@10', 'MRR'],
         rows: [
           ['Function', '291', '45.0%', '73.9%', '79.4%', '0.560'],
@@ -248,7 +249,7 @@ export const projects: Project[] = [
         rows: [
           ['Naive → code-aware tokenizer', '+0.121', '[+0.076, +0.166]', '<0.001'],
           ['Exclude test files', '+0.091', '[+0.058, +0.126]', '<0.001'],
-          ['Call-graph expansion', '+0.003', '[+0.000, +0.010]', '0.72'],
+          ['Call-graph expansion', '+0.003', '[+0.000, +0.010]', '1.00'],
           ['BM25 → hybrid, overall', '+0.123', '[+0.070, +0.174]', '<0.001'],
           ['Hybrid → LambdaMART', '+0.087', '[+0.049, +0.128]', '<0.001'],
           ['LambdaMART → + cross-encoder', '+0.043', '[+0.013, +0.074]', '0.005'],
@@ -321,7 +322,7 @@ export const projects: Project[] = [
       'The earlier SWE-bench Lite comparison used published LocAgent and SweRank results. The 580-bug study used a separate, controlled evaluation of the retrievers.',
       'The holdout and Lite differ in projects, fix size and date, so comparing them is descriptive rather than controlled.',
       'On SWE-bench Lite, the browser pipeline reaches 69.1% function hit@10 against the GPU pipeline’s 79.4%.',
-      'The first nightly Python-only run scored 66.3% function hit@10 on 80 fresh bugs, lower than on benchmarks.',
+      'On 1,880 bugs fixed between 8 October and 21 December 2026, the browser pipeline’s function hit@10 is 70.7%, lower than on the benchmarks. Over the last 30 days TypeScript was weakest, at 52.5% of 61 bugs.',
     ],
   },
   {

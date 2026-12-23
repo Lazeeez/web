@@ -1,6 +1,8 @@
 // The long-form account of each project: why it exists, what was built and how it works.
 // Measured results live in projects.ts, next to the tables they fill.
 
+import { allfatherLive } from './live';
+
 export interface Item {
   title: string;
   body: string;
@@ -24,13 +26,13 @@ export interface Story {
 export const stories: Record<string, Story> = {
   epzero: {
     summary:
-      'I built a C++20 vector database with lock-free reads, SIMD distance kernels and a replicated storage layer. It powers local code search in Allfather and document retrieval in Kairo.',
+      'I built a C++20 vector database with lock-free graph traversal, SIMD distance kernels and a replicated storage layer. It powers local code search in Allfather and document retrieval in Kairo.',
     idea: [
       'The index worked well on launch day. Then I grew it from 2,000 to 262,000 vectors and recall fell to 85.3%. I added a monitor that checks sample queries against exact answers and adjusts the search effort. Recall recovered to 95.7% against a 95% target.',
       'I wanted a way to spot a second problem even before queries arrive. Later insertions can have too few incoming links for a graph walk to reach them reliably. Version 1.4 adds a connectivity check and targeted repair through Python and the REST API.',
     ],
     built: [
-      { title: 'The HNSW engine', body: 'A layered proximity graph with the paper’s diversity heuristic, lock-free search and 8-bit or 4-bit codes with exact re-ranking.' },
+      { title: 'The HNSW engine', body: 'A layered proximity graph with the paper’s diversity heuristic, lock-free traversal and 8-bit or 4-bit codes with exact re-ranking.' },
       { title: 'Hand-written SIMD', body: 'Distance kernels for AVX2, AVX-512 VNNI, ARM NEON with SDOT and WebAssembly SIMD128, compiled separately and picked at runtime by CPU detection.' },
       { title: 'A storage engine', body: 'A write-ahead log and snapshots, proven by fault injection: a torn write at every byte offset, mid-log corruption and random kill -9s.' },
       { title: 'The recall guard', body: 'Re-answers a sample of real queries exactly, reports live recall with a confidence interval and moves search effort to hold a target. It can also explain why a document wasn’t returned.' },
@@ -92,13 +94,13 @@ export const stories: Record<string, Story> = {
       'This is the real engine, not a recording: 195 KB of WebAssembly built from the same C++, searching 29,825 CLIP embeddings on your CPU. Click any photo. Every search also runs as an exact scan so you can check the answer.',
     achieved: [
       'Beat hnswlib and FAISS HNSW in all six release comparisons at a 95% recall floor, across three datasets and two search depths.',
-      'On GIST at 10 neighbors, served 3,078 queries per second at a 95% recall floor, against 282 for hnswlib, 210 for FAISS HNSW and 467 for Glass. It built the index in 58 seconds, against their 167 to 223.',
+      'On GIST at 10 neighbors, served 3,078 queries per second at a 95% recall floor, against 282 for hnswlib, 210 for FAISS HNSW and 467 for Glass. FAISS HNSW and Glass landed at slightly higher recall (0.97 against 0.95). It built the index in 58 seconds, against their 167 to 223.',
       'Designed SAH-SQ4 for Epzero Pro. It was the fastest configuration on GIST at 100 neighbors: 1,560 queries per second, against 1,110 for the open-source build.',
       'Shipped a Python library for Linux, macOS and Windows, with sparse, ColBERT and binary indexes, a REST server and an optional CUDA backend. Its LangChain, LlamaIndex and Haystack stores pass each framework’s own test suite.',
       'Published all 1,432 benchmark settings and 7,160 timed batches, with a script that recomputes every summary from them.',
       'Kept a growing index on target: grown from 2,000 to 262,000 rows, it now reaches 0.957 recall against a 0.95 target, up from 0.853.',
       'Hybrid search reached nDCG@10 0.713 on BEIR SciFact, scored exactly as trec_eval scores it.',
-      'Linearizable strong reads under crashes, partitions and lossy links across about 68,000 simulated operations, with no acknowledged write lost when a primary is killed mid-traffic.',
+      'Linearizable strong reads under crashes, partitions and lossy links across about 68,000 simulated operations, with no fully replicated write lost when a primary is killed mid-traffic.',
       'Two replication bugs found by simulation, both fixed and kept as regression tests. libFuzzer runs on every file parser in CI.',
     ],
   },
@@ -199,7 +201,7 @@ export const stories: Record<string, Story> = {
       'In the browser alone, 76.3% on the 198-bug agent subset, just ahead of the free gpt-6-luna coding agent (75.3%).',
       '79.4% of 291 SWE-bench Lite bugs had a changed function in the top 10, out of up to 30,836 candidates, up from 32.6% for plain BM25.',
       '79.7% on a sealed holdout of 311 bugs from 184 projects outside its training data, scored once after freezing the system with every model hashed.',
-      'The 22 December nightly report covered 1,880 bugs from 46 projects. Allfather put a changed function in the top ten on 70.7% of bugs and a changed file on 89.0%.',
+      allfatherLive.sentence,
     ],
   },
 

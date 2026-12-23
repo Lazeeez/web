@@ -14,12 +14,12 @@
 \setlength{\parskip}{0pt}
 \raggedright
 \hyphenpenalty=10000 \exhyphenpenalty=10000
-\setlist[itemize]{leftmargin=1.2em,labelsep=0.5em,itemsep=1pt,parsep=0pt,topsep=2pt,partopsep=0pt,label=\textbullet}
-\newcommand{\heading}[1]{\vspace{6pt}{\color{link}\fontsize{9.4}{11}\selectfont\bfseries\MakeUppercase{#1}}\par\vspace{2pt}{\color{rule}\hrule height 0.6pt}\vspace{4pt}}
-\newcommand{\gap}{\vspace{2.8pt}}
+\setlist[itemize]{leftmargin=1.2em,labelsep=0.5em,itemsep=1.2pt,parsep=0pt,topsep=2.2pt,partopsep=0pt,label=\textbullet}
+\newcommand{\heading}[1]{\vspace{7pt}{\color{link}\fontsize{9.4}{11}\selectfont\bfseries\MakeUppercase{#1}}\par\vspace{2pt}{\color{rule}\hrule height 0.6pt}\vspace{4pt}}
+\newcommand{\gap}{\vspace{3.3pt}}
 \begin{document}
 \color{ink}
-\fontsize{9.5}{11.2}\selectfont
+\fontsize{9.6}{11.5}\selectfont
 {\fontsize{24}{27}\selectfont\bfseries Lajat Manekar}\par\vspace{3pt}
 {\fontsize{12}{15}\selectfont\bfseries Backend Software Engineer \enspace{\color{link}\textbar{}\enspace AI Infrastructure \& Distributed Systems}}\par\vspace{4pt}
 {\fontsize{9.5}{11.2}\selectfont Tokyo, Japan \textbar{} \href{mailto:lajatm9@gmail.com}{\color{link}lajatm9@gmail.com} \textbar{} \href{https://lajatbeinga.dev}{\color{link}lajatbeinga.dev} \textbar{} \href{https://github.com/Lazeeez}{\color{link}github.com/Lazeeez} \textbar{} \href{https://www.linkedin.com/in/lajat-manekar-50137317a/}{\color{link}linkedin.com/in/lajat-manekar-50137317a}\par}
@@ -27,11 +27,11 @@
 {\fontsize{11.5}{14}\selectfont\bfseries NEC Corporation} \enspace\textbar{}\enspace \textbf{Backend Engineer} (via Human Resocia) \enspace\textbar{}\enspace Tokyo, Japan \enspace\textbar{}\enspace Feb 2024 – Present\par
 \vspace{3pt}\textbf{NEC Generative AI Service (NGS)} \textemdash{} Internal AI platform\par
 \begin{itemize}
-  \item Owned retrieval, LLM inference and API gateway services. Worked with the NGS team on model training and refinement.
-  \item Raised recall@10 from \textbf{71\% to 89\%} across 2 million documents for retrieval-augmented generation (RAG). Combined BM25 and vector search with a cross-encoder reranker.
+  \item Owned retrieval, LLM inference and the API gateway. Helped build NGS from scratch and train its models.
+  \item Raised RAG recall@10 from \textbf{71\% to 89\%} on 2 million documents with BM25, vector search and reranking.
   \item Added dynamic batching, cutting \textbf{inference cost per request by 25\%} and raising GPU utilization by 30\%.
   \item Cut p95 time to first token by 35\% with semantic caching and pooled connections to inference servers.
-  \item Built a gateway that handled \textbf{500 concurrent streams} with 25~ms p99 overhead. Rate limiting, circuit breakers and automatic failover between inference servers helped maintain 99.9\% availability.
+  \item Served \textbf{500 concurrent streams} at 25~ms p99 gateway overhead with rate limits, circuit breakers and failover.
 \end{itemize}
 \vspace{3pt}\textbf{HYDRAstor} \textemdash{} Distributed backup storage\par
 \begin{itemize}
@@ -45,24 +45,29 @@
 \begin{itemize}
   \item Co-led improvements to central authentication that made peak-hour logins about \textbf{10× faster}.
   \item Designed multi-provider SMS routing that maintained about 99\% availability during provider outages.
-  \item Owned the application framework and built tools to manage changes across Kubernetes clusters.
-  \item Built a MySQL compatibility layer to prepare a MariaDB-based application framework for migration to TiDB.
+  \item Automated changes across Kubernetes clusters and built the MySQL layer for a MariaDB-to-TiDB migration.
 \end{itemize}
-\heading{Projects}
+\heading{Selected projects}
 {\fontsize{11.5}{14}\selectfont\bfseries \href{https://github.com/Lazeeez/Epzero}{\color{link}Epzero}} \textemdash{} Replicated vector database in C++20 \enspace\textbar{}\enspace \href{https://epzero.dev/}{\color{link}epzero.dev} \enspace\textbar{}\enspace \href{https://lajatbeinga.dev/work/epzero\#benchmarks}{\color{link}Benchmarks} \enspace\textbar{}\enspace 2026\par
 \begin{itemize}
-  \item Built an HNSW index with lock-free reads, SIMD kernels and a Go router with quorum writes and epoch fencing.
-  \item Served \textbf{3,078 queries/s} on GIST vs. 282 for hnswlib and 210 for FAISS HNSW (one thread, k=10, 95\% recall floor).
-  \item Raised recall from \textbf{85.3\% to 95.7\%} by recalibrating search depth as the index grew from 2,000 to 262,000 vectors.
-  \item Checked linearizability across roughly 68,000 simulated operations under crashes and network partitions. Found and fixed \textbf{two replication bugs} that caused duplicate writes and stale reads.
+  \item Built an HNSW index with lock-free graph traversal, SIMD kernels and a Go router with quorum writes and epoch fencing.
+  \item Served \textbf{3,078 queries/s} on GIST vs. 282 for hnswlib, both at about 95\% recall (one thread, k=10).
+  \item Restored recall from \textbf{85.3\% to 95.7\%} on a growing index. Built a 4-bit compression planner for Epzero Pro.
+  \item Found and fixed \textbf{two replication bugs} by checking linearizability across 68,000 simulated operations.
 \end{itemize}
 \gap
-{\fontsize{11.5}{14}\selectfont\bfseries \href{https://github.com/Lazeeez/Allfather}{\color{link}Allfather}} \textemdash{} Code search and learning to rank \enspace\textbar{}\enspace \href{https://allfather.dev/}{\color{link}allfather.dev} \enspace\textbar{}\enspace \href{https://lajatbeinga.dev/work/allfather\#benchmarks}{\color{link}Benchmarks} \enspace\textbar{}\enspace 2026\par
+{\fontsize{11.5}{14}\selectfont\bfseries \href{https://github.com/Lazeeez/Allfather}{\color{link}Allfather}} \textemdash{} Code intelligence for developers and AI agents \enspace\textbar{}\enspace \href{https://allfather.dev/}{\color{link}allfather.dev} \enspace\textbar{}\enspace \href{https://lajatbeinga.dev/work/allfather\#benchmarks}{\color{link}Benchmarks} \enspace\textbar{}\enspace 2026\par
 \begin{itemize}
   \item Trained LambdaMART and fine-tuned Qwen3 with LoRA on hard negatives to rank functions for bug reports.
   \item Ranked a changed function in the top 10 for \textbf{231 of 291 SWE-bench Lite bugs}, up from 95 with BM25.
-  \item Reached \textbf{79.7\% hit@10} on a held-out set of 311 bugs from 184 projects excluded from training.
-  \item Cached embeddings by content hash across Git snapshots, cutting GPU time from \textbf{9 hours to about 15 minutes}.
+  \item Built a persistent multi-repository index with SQLite caching, Epzero vector search and ten MCP tools.
+  \item Cached embeddings by Git content hash, cutting GPU time from \textbf{9 hours to about 15 minutes}.
+\end{itemize}
+\gap
+{\fontsize{11.5}{14}\selectfont\bfseries \href{https://github.com/Lazeeez/kairo}{\color{link}Kairo}} \textemdash{} On-device AI runtime for Windows \enspace\textbar{}\enspace \href{https://github.com/Lazeeez/kairo}{\color{link}github.com/Lazeeez/kairo} \enspace\textbar{}\enspace \href{https://github.com/Lazeeez/kairo/blob/main/docs/BENCHMARKS.md}{\color{link}Benchmarks} \enspace\textbar{}\enspace 2026\par
+\begin{itemize}
+  \item Averaged 95.9 tokens/s with Qwen2.5-1.5B on an RTX 4050 Laptop GPU using ONNX Runtime and DirectML.
+  \item Reused the KV cache to cut CPU time to first token on a follow-up prompt from 3,477~ms to 406~ms.
 \end{itemize}
 \gap
 {\fontsize{11.5}{14}\selectfont\bfseries \href{https://github.com/Lazeeez/Maat}{\color{link}Maat}} \textemdash{} Payment microservices and crash recovery \enspace\textbar{}\enspace \href{https://maatwallet.app/}{\color{link}maatwallet.app} \enspace\textbar{}\enspace \href{https://lajatbeinga.dev/work/maat\#benchmarks}{\color{link}Benchmarks} \enspace\textbar{}\enspace 2026\par
@@ -70,11 +75,10 @@
   \item Built a double-entry ledger and retry-safe payment services with Kotlin, Java, Spring Boot, Kafka and TiDB.
   \item Replayed \textbf{4,005 unresolved operations} with their original idempotency keys after two simulated ledger crashes.
   \item Reconciled every wallet after 84,087 simulated transaction attempts across 13 load and failure tests.
-  \item Injected a retry bug that duplicated payments while the ledger still balanced. An audit comparing balances with payment intents caught the error in \textbf{200 of 200 wallets}.
 \end{itemize}
 \heading{Research}
-\textbf{\href{https://lajatbeinga.dev/work/epzero\#research}{\color{link}LongEval | Approximate nearest neighbor search}} \textemdash{} At equal exact-search rank, HNSW missed newer documents 1.5–1.6× as often as older ones. Reversing the insertion order of 1.66 million documents erased the gap.\par
-\textbf{\href{https://lajatbeinga.dev/work/allfather\#research}{\color{link}Allfather | Bug localization}} \textemdash{} Built a benchmark of 580 bugs across 74 projects in six languages. Froze the evaluation protocol before testing. Allfather scored 77.6\% function hit@10 versus 76.9\% for SweRankEmbed-Large.\par
+\textbf{\href{https://lajatbeinga.dev/work/epzero\#research}{\color{link}LongEval | Approximate nearest neighbor search}} \textemdash{} For the same query and exact-search rank, HNSW missed newer documents 1.3–1.4× as often as older ones. Reversing the insertion order of 1.66 million documents erased the gap.\par
+\textbf{\href{https://lajatbeinga.dev/work/allfather\#research}{\color{link}Allfather | Bug localization}} \textemdash{} Built a benchmark of 580 bugs across 74 projects in six languages. Froze the evaluation protocol before testing. Allfather scored 77.6\% function hit@10, level with SweRankEmbed-Large (76.9\%).\par
 \heading{Recognition and open source}
 \textbf{NEC Value Engineering (VE) President’s Award}\par
 \textbf{\href{https://mariadb.org/mariadb-is-part-of-google-summer-of-code-2023/}{\color{link}Google Summer of Code 2023}} \textemdash{} Selected as one of six MariaDB contributors (ColumnStore fuzzing).\par
@@ -83,8 +87,8 @@
 \textbf{Georgia Institute of Technology}, MS in Computer Science (AI specialization), GPA 3.66 \enspace\textbar{}\enspace Expected Fall 2027\par
 \textbf{Vishwakarma Institute of Technology, Pune}, B.Tech in Computer Science \enspace\textbar{}\enspace Aug 2018 – Jul 2022\par
 \heading{Skills}
-\textbf{Programming} \textemdash{} C++, Python, Java, Kotlin, Go, TypeScript, SQL\par
-\textbf{Machine learning} \textemdash{} PyTorch, Transformers, CUDA, LoRA, information retrieval, hybrid search, embeddings, LLM inference\par
+\textbf{Programming} \textemdash{} C++, Python, Java, Kotlin, Go, C\#, TypeScript, SQL\par
+\textbf{Machine learning} \textemdash{} PyTorch, Transformers, CUDA, LoRA, RAG, hybrid search, embeddings, LLM inference, ONNX Runtime\par
 \textbf{Backend} \textemdash{} Spring Boot, REST APIs, gRPC, Kafka, Redis, MySQL, TiDB, concurrency, replication, fault tolerance\par
 \textbf{Infrastructure} \textemdash{} Linux, AWS, Docker, Kubernetes, Terraform, CI/CD, Prometheus, OpenTelemetry\par
 \textbf{Languages at work} \textemdash{} English, Japanese (NAT-TEST N3)\par

@@ -1,6 +1,7 @@
 // What the design documents, decision records and journals of each project add to its story.
 import type { Section, Item } from './stories';
 import type { Table } from './projects';
+import { allfatherLive } from './live';
 
 export interface Deep {
   how: Section[];
@@ -49,9 +50,9 @@ export const deep: Record<string, Deep> = {
         id: 'research',
         title: 'Does the index matter over time?',
         paragraphs: [
-          'Epzero also anchors a research study that compares several indexes, including FAISS, hnswlib and DiskANN. Its manuscript targets the SIGIR 2027 reproducibility track. LongEval evaluates retrieval over successive snapshots of a growing collection, but its dense baselines use exact search. Real deployments run an approximate index that’s built once and updated in place. I measured whether conclusions drawn with exact search still hold, on three snapshots of up to 1.66 million documents, comparing Epzero, FAISS HNSW and FAISS IVF with exact search under a protocol frozen before any test query ran.',
+          'Epzero also anchors a research study that compares several indexes, including FAISS, hnswlib and DiskANN. The manuscript is in preparation. LongEval evaluates retrieval over successive snapshots of a growing collection, but its dense baselines use exact search. Real deployments run an approximate index that’s built once and updated in place. I measured whether conclusions drawn with exact search still hold, on three snapshots of up to 1.66 million documents, comparing Epzero, FAISS HNSW and FAISS IVF with exact search under a protocol frozen before any test query ran.',
           'So far the answer is mostly yes. The approximate-minus-exact nDCG@10 gap stays below 0.012 at every snapshot. An index maintained in place is bit-identical to a rebuild from the same history in all 27 comparisons. For Epzero the change over time was inconclusive, because its calibration never widened the search while recall drifted from 94.5% to 93.5%. I reran the whole frozen protocol on Epzero 1.0.1: 99.5% of the rankings were identical and no conclusion changed.',
-          'The finding I didn’t expect: HNSW misses documents inserted later 1.5 to 1.6 times as often as older ones at the same exact rank. Building all 1.66 million documents in reversed arrival order brings that ratio for the latest arrivals from 1.60–1.75 down to 0.97–0.98, so it’s an insertion-order effect. Reordering doesn’t fix effectiveness, though. A wider search does: at about 98% recall the gap falls to 0.002–0.003, at about 9 ms per query.',
+          'The finding I didn’t expect: HNSW misses documents inserted later more often than older ones at the same exact rank. Pooled over all queries the ratio is 1.5 to 1.6, but part of that is harder queries. Within the same query it is 1.42 for Epzero and 1.28 for FAISS. Building all 1.66 million documents in reversed arrival order flips it to 0.82, so it’s an insertion-order effect. I chose the within-query measure after seeing the pooled result. Reordering doesn’t fix effectiveness, though. A wider search does: at about 98% recall the gap falls to 0.002–0.003, at about 9 ms per query.',
           'I’m studying this effect across three HNSW and two Vamana implementations in a follow-up draft. In Epzero 1.4.0, I added a way to spot the problem without running queries. The engine counts incoming links to recent vectors and can repair weak connections within the existing graph capacity, without rebuilding the index.',
         ],
       },
@@ -153,14 +154,10 @@ export const deep: Record<string, Deep> = {
         ],
       },
       {
-        title: 'Nightly evaluation · 22 December 2026',
-        note: 'A nightly job scores bugs that popular projects fixed that week, in six languages. Nothing is tuned on them. This snapshot covers fixes merged from 8 October to 21 December 2026.',
+        title: 'On bugs fixed since mid-October',
+        note: `A nightly job scores bugs that popular projects fixed that week, in six languages. Nothing is tuned on them. ${allfatherLive.dates}`,
         columns: ['Bugs', 'Count', 'Function in top 10', 'File in top 10'],
-        rows: [
-          ['All, from 46 projects', '1,880', '70.7%', '89.0%'],
-          ['28 projects unseen during training', '1,020', '71.9%', '88.2%'],
-          ['18 projects represented in training', '860', '69.3%', '90.0%'],
-        ],
+        rows: allfatherLive.rows,
         highlight: 0,
       },
     ],
