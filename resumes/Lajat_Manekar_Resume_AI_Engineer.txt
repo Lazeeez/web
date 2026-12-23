@@ -4,7 +4,7 @@ Tokyo, Japan | lajatm9@gmail.com | lajatbeinga.dev | github.com/Lazeeez | linked
 
 EXPERIENCE
 NEC Corporation | Backend Engineer (via Human Resocia) | Tokyo, Japan | Feb 2024 – Present
-NEC Generative AI Service (NGS) — Internal AI platform
+NEC Generative AI Service (NGS) — Internal AI platform, 200,000 users as of December 2026
 - Owned three services: retrieval, LLM inference and the API gateway. Helped build NGS from scratch and train its models.
 - Raised recall@10 from 71% to 89% on 2 million documents with BM25, vector search and cross-encoder reranking.
 - Added dynamic batching, cutting inference cost per request by 25% and raising GPU utilization by 30%.

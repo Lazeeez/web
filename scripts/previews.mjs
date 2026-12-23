@@ -23,7 +23,7 @@ try {
     const doc = new DOMParser().parseFromString(html, 'text/html');
     const title = doc.querySelector('h1').textContent.trim();
     return [
-      { ja: true, title, label: 'AI・バックエンドエンジニア ／ 東京', subtitle: doc.querySelector('.role').textContent, path: 'og/ja/home.png' },
+      { ja: true, title, label: '東京', subtitle: doc.querySelector('.role').textContent, path: 'og/ja/home.png' },
       ...[...doc.querySelectorAll('[data-project]')].map(card => ({
         ja: true,
         title: card.querySelector('h3').textContent.trim(),

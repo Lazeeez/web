@@ -1,6 +1,8 @@
 ---
-// The résumé as a web page. The PDF is set separately with LaTeX from the same data.
+// The résumé as a web page, in both languages. The English PDF is set separately with LaTeX from
+// the same data. The Japanese page is saved as a PDF from the print dialog.
 import Base from '../layouts/Base.astro';
+import { isJa, words } from '../i18n';
 import { splitOutcome, type resume as Resume } from '../data/resume';
 
 interface Props {
@@ -10,15 +12,20 @@ interface Props {
 }
 
 const { resume, title, description } = Astro.props;
+const t = words(Astro.url);
+// Both give the text before the result, the result and the text after it.
+const split = isJa(Astro.url) ? (point: string) => point.split('**') : splitOutcome;
 ---
 
 <Base title={title} description={description}>
   <div class="page">
     <div class="tools">
-      <p>Also available as a PDF or plain text.</p>
+      <p>{t('Also available as a PDF or plain text.', '印刷画面で「PDFに保存」を選ぶと、PDFとして保存できます。')}</p>
       <p class="buttons">
-        <a class="btn btn-primary" href="/Lajat_Manekar_Resume.pdf" download>Download PDF</a>
-        <a class="btn" href="/Lajat_Manekar_Resume.txt" download>Plain text</a>
+        {t(
+          <><a class="btn btn-primary" href="/Lajat_Manekar_Resume.pdf" download>Download PDF</a><a class="btn" href="/Lajat_Manekar_Resume.txt" download>Plain text</a></>,
+          <><button class="btn btn-primary" type="button" data-print>印刷・PDF保存</button><a class="btn" href="/Lajat_Manekar_Resume.pdf" download>英語版PDF</a></>,
+        )}
       </p>
     </div>
 
@@ -30,7 +37,7 @@ const { resume, title, description } = Astro.props;
       </header>
 
       <section>
-        <h2>Experience</h2>
+        <h2>{t('Experience', '職務経歴')}</h2>
         {
           resume.experience.map((job) => (
             <div class="entry">
@@ -38,7 +45,7 @@ const { resume, title, description } = Astro.props;
               {job.groups.map((group) => (
                 <>
                   {group.label && <p class="group"><b>{group.label}</b> — {group.detail}</p>}
-                  <ul>{group.points.map((point) => <li>{splitOutcome(point).map((part, i) => i === 1 ? <b>{part}</b> : part)}</li>)}</ul>
+                  <ul>{group.points.map((point) => <li>{split(point).map((part, i) => i === 1 ? <b>{part}</b> : part)}</li>)}</ul>
                 </>
               ))}
             </div>
@@ -54,19 +61,19 @@ const { resume, title, description } = Astro.props;
               <p class="row">
                 <span><b><a href={project.source}>{project.name}</a></b> — {project.tagline} | <a href={project.link.href}>{project.link.text}</a> | <a href={project.evidence.href}>{project.evidence.text}</a></span><span class="when">{project.dates}</span>
               </p>
-              <ul>{project.points.map((point) => <li>{splitOutcome(point).map((part, i) => i === 1 ? <b>{part}</b> : part)}</li>)}</ul>
+              <ul>{project.points.map((point) => <li>{split(point).map((part, i) => i === 1 ? <b>{part}</b> : part)}</li>)}</ul>
             </div>
           ))
         }
       </section>
 
       <section>
-        <h2>Education</h2>
-        {resume.education.map((item) => <p><b>{item.school}</b>, {item.degree}</p>)}
+        <h2>{t('Education', '学歴')}</h2>
+        {resume.education.map((item) => <p><b>{item.school}</b>{t(', ', '　')}{item.degree}</p>)}
       </section>
 
       <section>
-        <h2>Skills</h2>
+        <h2>{t('Skills', 'スキル')}</h2>
         {resume.skills.map((group) => <p><b>{group.label}</b> — {group.items}</p>)}
       </section>
     </article>
@@ -90,8 +97,18 @@ const { resume, title, description } = Astro.props;
     font-size: 0.9375rem;
     color: var(--muted);
   }
+  button {
+    font-family: inherit;
+    cursor: pointer;
+  }
+  :global(html[lang='ja']) .sheet {
+    font-family: var(--sans);
+    line-height: 1.6;
+  }
+  :global(html[lang='ja']) .contact { overflow-wrap: anywhere; }
   .buttons {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.5rem;
   }
   /* A sheet of paper in either theme. */
@@ -221,6 +238,11 @@ const { resume, title, description } = Astro.props;
   @page {
     margin: 0.33in 0.38in;
   }
+  /* Recruiters in Japan print on A4. */
+  @page japanese {
+    size: A4;
+    margin: 9mm 11mm;
+  }
   @media print {
     .tools {
       display: none;
@@ -266,6 +288,17 @@ const { resume, title, description } = Astro.props;
       box-shadow: none;
       font-size: 9.25pt;
       line-height: 1.14;
+    }
+    :global(html[lang='ja']) .sheet {
+      page: japanese;
+      font-size: 8.5pt;
+      line-height: 1.36;
+    }
+    h2, .row, .group {
+      break-after: avoid;
+    }
+    li {
+      break-inside: avoid;
     }
   }
 </style>

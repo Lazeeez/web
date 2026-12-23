@@ -4,6 +4,26 @@ import fs from 'node:fs';
 import { preview } from 'astro';
 import { chromium } from 'playwright-core';
 
+// One entry for each part of a page: its elements in order and the figures it contains.
+function outline() {
+  // 200万 and 2 million are both 2000000. Digits inside a name, such as BM25, don't count.
+  const units = { 万: 1e4, 億: 1e8, million: 1e6, M: 1e6, k: 1e3 };
+  const figures = text => [...text.replace(/[\u00a0\u2060]/g, ' ').matchAll(/(?<![A-Z\d.,])(\d[\d,]*(?:\.\d+)?)(?:\s?(万|億|million\b|M\b|k\b))?/g)]
+    .map(([, number, unit]) => String(Math.round(Number(number.replaceAll(',', '')) * (units[unit] ?? 1) * 1e6) / 1e6));
+  const texts = part => {
+    const walk = document.createTreeWalker(part, NodeFilter.SHOW_TEXT);
+    const found = [];
+    while (walk.nextNode()) if (!walk.currentNode.parentElement.closest('script, style')) found.push(walk.currentNode.textContent);
+    return found.join(' | ');
+  };
+  return [...document.querySelectorAll('main .hello, main .project-head, main section[id], main .tools, main .sheet > *, main .col, main .missing')].map(part => ({
+    name: part.id || part.className || part.tagName,
+    shape: [part.tagName + (part.id && '#' + part.id), ...Array.from(part.querySelectorAll('h1, h2, h3, h4, p, li, dt, dd, tr, details, figure, svg, .btn, .text-link'), el => el.matches('.btn') ? 'button' : el.tagName)].join(' '),
+    // Hidden walkthrough steps count too, but not the recordings a demo loads.
+    numbers: [...new Set(figures(texts(part)))],
+  }));
+}
+
 const server = await preview({ server: { host: '127.0.0.1', port: 0 }, logLevel: 'error' });
 const origin = 'http://127.0.0.1:' + server.port;
 let browser;
@@ -22,6 +42,7 @@ try {
   const targets = new Map();
   const descriptions = new Set();
   const links = [];
+  const outlines = new Map();
   const slugs = ['epzero', 'epzero-pro', 'allfather', 'kairo', 'cali', 'khonsu', 'maat'];
   for (const slug of slugs) for (const prefix of ['', '/ja']) assert(pages.some(url => url.pathname === prefix + '/work/' + slug));
   for (const url of pages) {
@@ -73,12 +94,21 @@ try {
         return [...node.querySelectorAll('text')].filter(text => text.getBBox().width > width).map(text => text.textContent);
       }));
       assert.deepEqual(wrong, [], 'Diagram labels must fit their boxes');
-      const internal = await page.locator('body').innerText();
-      assert(!/200万|500同時|71%|89%|20万人/.test(internal), 'NEC internal figures stay off the Japanese site');
     }
+    outlines.set(url.pathname, await page.evaluate(outline));
     targets.set(url.pathname, new Set(meta.ids));
     descriptions.add(meta.description);
     links.push(...meta.links.map(link => new URL(link)));
+  }
+  // Both languages have the same parts in the same order, and no figure is missing in Japanese.
+  for (const [path, english] of outlines) {
+    if (/^\/ja($|\/)/.test(path)) continue;
+    const japanese = outlines.get(path === '/' ? '/ja' : '/ja' + path);
+    assert.deepEqual(japanese.map(part => part.shape), english.map(part => part.shape), path + ' has another layout in Japanese');
+    english.forEach(({ name, numbers }, i) => {
+      const missing = numbers.filter(number => !japanese[i].numbers.includes(number));
+      assert.deepEqual(missing, [], `${path} ${name}: figures missing in Japanese`);
+    });
   }
   assert.equal(descriptions.size, pages.length);
   for (const { pathname, hash } of links) {
@@ -167,7 +197,7 @@ try {
   }
 
   // With motion on, parts of the page wait below the screen, settle in once and shift nothing.
-  const scrolled = ['/', '/work/epzero', '/work/allfather', '/work/khonsu', '/work/maat', '/work/kairo', '/work/cali', '/ja', '/ja/work/epzero', '/ja/work/allfather', '/ja/work/khonsu', '/ja/work/maat'];
+  const scrolled = ['/', '/work/epzero', '/work/allfather', '/work/khonsu', '/work/maat', '/work/kairo', '/work/cali', '/ja', '/ja/work/epzero', '/ja/work/allfather', '/ja/work/khonsu', '/ja/work/maat', '/ja/work/kairo', '/ja/work/cali', '/ja/work/epzero-pro'];
   await Promise.all([0, 1, 2].map(async (tab) => {
   const paths = scrolled.filter((_, i) => i % 3 === tab);
   const motion = await browser.newPage({ viewport: { width: 1440, height: 850 } });

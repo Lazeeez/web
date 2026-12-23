@@ -20,7 +20,7 @@ npm run preview  # serve dist/. Judge speed here, because `npm run dev` is not o
 | --- | --- |
 | Project order, headline numbers and the Kairo timings | `src/data/portfolio.ts` |
 | Evidence links and versions at the top of each project page | `src/data/briefs.ts` |
-| Case studies for Epzero, Allfather, Khonsu and Maat | `src/data/{projects,stories,deep}.ts`, shown by `src/pages/work/[slug].astro` |
+| Case studies for Epzero, Allfather, Khonsu and Maat | `src/data/{projects,stories,deep}.ts`, shown by `src/components/ProjectPage.astro` |
 | Pages for Kairo, Cali and Epzero Pro | `src/pages/work/*.astro`, using `src/layouts/Study.astro` |
 | Step-by-step walkthroughs | `src/data/flows.ts` |
 | Experience, skills and education | `src/data/profile.ts` |
@@ -30,11 +30,12 @@ Every number on the site should link to a report in the project's own repository
 
 ## Japanese site
 
-Every page has a Japanese version under `/ja`, opened by the language button in the header. It is written for recruiters in Japan rather than translated: the text is in `src/data/ja` and the pages in `src/pages/ja`. Components, diagrams' geometry and all figures are shared, so a number changes in one place.
+Every page has a Japanese version under `/ja`, opened by the language button in the header. Both languages use the same templates (`HomePage`, `ProjectPage`, `Study` and `ResumePage`), so the layout, diagrams and figures are the same. The Japanese text is in `src/data/ja`: `profile.ts`, `portfolio.ts`, `resume.ts`, `flows.ts` and one file per project in `details/`.
 
 - The build stops if a diagram step or table row has no Japanese text.
 - `npm test` fails if an English sentence is left on a Japanese page, a label overflows its box or the two versions of a page don't link to each other.
-- Work at NEC is described in general terms only. Don't add internal figures.
+- `npm test` also compares every page with its Japanese version. It fails if a section, list or table differs, or if a figure is missing in Japanese.
+- The NEC figures are the ones on the English site. Don't add other internal details in either language.
 
 ## Motion
 

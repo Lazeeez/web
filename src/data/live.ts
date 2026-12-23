@@ -55,6 +55,8 @@ const all = summary.all_time;
 const [first, last] = all.merged;
 
 export const allfatherLive = {
+  // For the Japanese pages, which write the dates their own way.
+  raw: { first, last, hit10: percent(all.function['hit@10']) },
   bugs: count(all.bugs),
   projects: all.projects,
   through: day(last, false),

@@ -2,18 +2,19 @@
 import Base from '../../layouts/Base.astro';
 
 const facts = [
-  { title: '日本語版は、翻訳ではなく書き下ろし', body: '日本の採用担当者と面接官の方に向けて、構成から作り直しました。開発事例は、課題、担当、工夫、結果、学びの順にまとめています。数値は英語版と同じデータから読み込むため、食い違うことがありません。' },
-  { title: '軽くて速い、静的なページ', body: 'すべてのページを事前に作っておき、必要な部分だけに自作の小さなプログラムを使っています。大きなフレームワークは読み込みません。' },
-  { title: 'デモは本物のエンジン', body: 'EpzeroとKhonsuは、実際のC++のコードをブラウザ用に変換して動かしています。重い処理は画面とは別の場所で行うため、スクロールは滑らかなままです。' },
-  { title: '根拠を確認できる数値', body: '開発事例の数値には、計測の条件と元の報告書へのリンクを付けました。自分に不利な結果や、わかっている限界も載せています。' },
-  { title: '安全のための設定', body: '許可したプログラムだけが動くように制限し、外部から不正なプログラムが入り込むのを防いでいます。' },
-  { title: '滑らかさも計測', body: '処理速度を4分の1に落とした環境で実際にスクロールし、止まる場所がないかを確かめています。表示中に文字や画像が動いた場合は、自動テストが失敗します。' },
+  { title: '実行時のフレームワークを使わない、静的なサイト', body: 'すべてのページを、Astroで事前にHTMLにしています。クライアント側のフレームワークはなく、ページで動くのは自作の小さなJavaScriptだけです。' },
+  { title: '本物のエンジンを、画面とは別に動かす', body: 'EpzeroとKhonsuはWeb WorkerでWebAssemblyを動かすので、スクロールは滑らかなままです。Khonsuはデモに近づくと461 KBのカーネルを読み込みます。Epzeroは、最初の検索まで195 KBのエンジンと写真の索引を読み込みません。' },
+  { title: '根拠を確認できる', body: 'AllfatherとMaatのデモは、書き出した評価記録を使っています。書き出しのスクリプトが、Allfatherの段階ごとの件数を集計と照合します。開発事例の表には、元の報告書へのリンクを付けました。' },
+  { title: '動きを止められる', body: '背景の絵は、グラフィックカードに置いた約17,000個の点です。画面の更新速度で動き、スクロールを妨げません。画面の外に出るか、一時停止を押すと止まります。動きを減らす設定では、再生を押すまで静止しています。スクロールの効果とページの切り替えも、この設定に従います。' },
+  { title: '最初から厳しい安全設定', body: '厳しいコンテンツセキュリティポリシーにより、このサイト自身のプログラムだけを許可しています。オリジンを分離しているため、5 µs単位のタイマーを使え、その場での計測が意味を持ちます。' },
+  { title: 'スクロールしながら計測', body: 'Lighthouseはスクロールしないため、以前の版にあった646 msの停止を見逃しました。そこで、処理速度を4分の1に落として実際のページをスクロールし、すべてのフレームを確かめています。ページの中で何かが動いてずれると、テストは失敗します。' },
 ];
 ---
 
 <Base title="このサイトについて｜ラジャット マネカール" description="ポートフォリオサイトの作り方。日本語版の方針、速さ、安全性、デモの仕組み、数値の根拠について説明します。">
   <section class="wrap col">
-    <h1>このサイトについて</h1>
+    <p class="kicker">このサイトについて</p>
+    <h1>このサイトの作り方</h1>
     <p class="lead">計測にもとづく開発を紹介するサイトなので、サイト自体も計測しながら作っています。各ページの下に、お使いの端末で実際に測った表示時間を載せています。</p>
     <dl>{facts.map((fact) => <div class="reveal"><dt>{fact.title}</dt><dd>{fact.body}</dd></div>)}</dl>
     <p class="keys"><kbd>Ctrl K</kbd>または<kbd>/</kbd>でサイト内を検索、<kbd>T</kbd>で明るさを切り替えられます。</p>
@@ -21,13 +22,61 @@ const facts = [
 </Base>
 
 <style>
-  .col { padding-block: 7rem 5rem; }
-  h1 { font-size: clamp(2.2rem, 5vw, 4rem); }
-  .lead { max-width: 44rem; margin-top: 1.25rem; font-size: 1.125rem; color: var(--muted); }
-  dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem clamp(2rem, 5vw, 4rem); margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--line); }
-  dt { font: 1.4rem/1.45 var(--serif); }
-  dd { margin-top: .4rem; color: var(--muted); }
-  .keys { margin-top: 3rem; color: var(--muted); }
-  kbd { padding: .1rem .4rem; margin-inline: .2rem; border: 1px solid var(--line-strong); font: .8125rem var(--mono); }
-  @media (max-width: 760px) { dl { grid-template-columns: minmax(0, 1fr); } }
+  .col {
+    padding-block: 7rem 5rem;
+  }
+  .kicker {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  h1 {
+    margin-top: 0.75rem;
+    font-size: clamp(3.25rem, 9vw, 7.5rem);
+    line-height: 0.95;
+  }
+  .lead {
+    max-width: 44rem;
+    margin-top: 1.5rem;
+    font-size: 1.25rem;
+    color: var(--muted);
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem clamp(2rem, 5vw, 4rem);
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+  dt {
+    font-family: var(--serif);
+    font-size: 1.75rem;
+    line-height: 1.1;
+  }
+  dd {
+    margin-top: 0.4rem;
+    color: var(--muted);
+  }
+  .keys {
+    margin-top: 3rem;
+    color: var(--muted);
+  }
+  kbd {
+    padding: 0.1rem 0.4rem;
+    border: 1px solid var(--line-strong);
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+  }
+  @media (max-width: 760px) {
+    dl {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  /* Japanese letters are wider than Latin ones, so only the type sizes differ. */
+  h1 { font-size: clamp(2.3rem, 6vw, 5rem); line-height: 1.2; }
+  dt { font-size: 1.4rem; line-height: 1.45; }
+  .lead { font-size: 1.125rem; }
 </style>

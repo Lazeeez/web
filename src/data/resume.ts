@@ -39,7 +39,7 @@ export const elasticrun = {
 };
 
 export const hydrastor = { label: 'HYDRAstor', detail: 'Distributed backup storage' };
-export const ngs = { label: 'NEC Generative AI Service (NGS)', detail: 'Internal AI platform' };
+export const ngs = { label: 'NEC Generative AI Service (NGS)', detail: 'Internal AI platform, 200,000 users as of December 2026' };
 
 // What I owned or led comes first, then what I built and what changed.
 export const did = {

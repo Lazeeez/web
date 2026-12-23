@@ -45,7 +45,7 @@ export function comparison(project: Project | typeof pro, t: Pick): Comparison {
         rows: ['Epzero', 'hnswlib', 'FAISS HNSW'],
         samples: ['GIST', 'COCO', 'GooAQ'].map(label => {
           return {
-            label, caption: t('OSS 1.3 · queries/s · 10 neighbors · 95% recall floor', '1秒間の検索件数・上位10件・再現率95%以上'),
+            label, caption: t('OSS 1.3 · queries/s · 10 neighbors · 95% recall floor', 'OSS 1.3・1秒間の検索件数・上位10件・再現率95%以上'),
             values: series(project, 'Dataset, k', label + ', 10', ['OSS auto', 'hnswlib', 'FAISS HNSW']),
           };
         }),

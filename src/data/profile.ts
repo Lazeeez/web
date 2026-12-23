@@ -23,7 +23,7 @@ export const experience = [
         label: 'Generative AI',
         reference: { label: 'NEC’s technical overview of NGS', href: 'https://www.nec.com/en/global/techrep/journal/g23/n02/230208.html' },
         name: 'NEC Generative AI Service',
-        intro: 'I helped build NGS from scratch. I owned the retrieval, inference and API gateway services and worked with the team on model training and refinement.',
+        intro: 'I helped build NGS from scratch. It had 200,000 users as of December 2026. I owned the retrieval, inference and API gateway services and worked with the team on model training and refinement.',
         points: [
           'Improved retrieval across **2 million documents**. Combining BM25 and vector search with a cross-encoder reranker raised recall@10 from **71% to 89%**.',
           'Introduced dynamic batching to serve more requests together. GPU utilization rose 30% and **inference cost per request fell 25%**.',
@@ -174,4 +174,10 @@ export const earlierWork = [
     stack: 'Sqoop, Hue, Bash, MySQL',
     href: 'https://github.com/Lazeeez/ETL-Batch-Processing',
   },
+];
+
+export const about = [
+  'I grew up in Nagpur, studied computer science in Pune and started my career at ElasticRun. In 2023, MariaDB selected me for Google Summer of Code to work on fuzz testing for ColumnStore.',
+  'I learned Japanese from scratch, passed NAT-TEST N3 and moved to Tokyo in February 2024. I work in Japanese, speak English and am learning German. Outside engineering, I skate and surf.',
+  'I’m pursuing an MS in Computer Science at Georgia Tech, specializing in artificial intelligence.',
 ];

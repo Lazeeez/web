@@ -6,7 +6,7 @@ Backend Engineer at NEC via Human Resocia | Search & AI Infrastructure | C++, Py
 
 ## About
 
-I build search and inference systems in Tokyo. At NEC, I owned the services that retrieve documents, run LLM inference and stream responses to employees. Combining keyword and vector search with reranking raised recall@10 from 71% to 89% across two million documents. Dynamic batching cut inference cost per request by 25%.
+I build search and inference systems in Tokyo. At NEC, I owned the services that retrieve documents, run LLM inference and stream responses on an internal AI platform with 200,000 users as of December 2026. Combining keyword and vector search with reranking raised recall@10 from 71% to 89% across two million documents. Dynamic batching cut inference cost per request by 25%.
 
 I also work on HYDRAstor, NEC’s distributed backup system. I’ve tracked down lock contention, rebuilt the test pipeline across 10+ servers and led technical sessions for a Japanese-speaking engineering team.
 

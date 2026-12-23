@@ -36,7 +36,7 @@ const other = versions(Astro.url)[ja ? 'en' : 'ja'].replace(/\/404$/, '') || '/'
       <a class="extra" href={home + '#about'}>{t('About', '自己紹介')}</a>
       <a class="extra" href={home + '#contact'}>{t('Contact', '連絡先')}</a>
       <a class="resume" href={t(profile.resume, '/ja/resume')}>{t('Résumé', '職務経歴書')}</a>
-      <a class="tool lang" href={other} hreflang={ja ? 'en' : 'ja'} lang={ja ? 'en' : 'ja'} data-language>{ja ? 'English' : '日本語'}</a>
+      <a class="tool lang" href={other} hreflang={ja ? 'en' : 'ja'} lang={ja ? 'en' : 'ja'} data-language>{ja ? <>En<span>glish</span></> : '日本語'}</a>
       <button class="tool palette-tool" type="button" data-palette aria-label={t('Ctrl K, open the command palette', 'Ctrl K、サイト内を検索')}><kbd>Ctrl K</kbd></button>
       <button class="tool" type="button" data-theme-toggle aria-label={t('Switch between dark and light', '明るい表示と暗い表示を切り替える')}>
         <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a7 7 0 0 0 0 14z" fill="currentColor"></path><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.2"></circle></svg>
@@ -227,8 +227,11 @@ const other = versions(Astro.url)[ja ? 'en' : 'ja'].replace(/\/404$/, '') || '/'
     .tool { padding-inline: 0.4rem; }
     .lang { font-size: 0.75rem; }
   }
-  @media (max-width: 340px) {
+  @media (max-width: 374px) {
     .bar { gap: .25rem; }
-    nav { gap: .45rem; font-size: .75rem; }
+    nav { gap: .4rem; font-size: .75rem; }
+    .tool { padding-inline: .3rem; }
+    .lang { text-transform: uppercase; }
+    .lang span { display: none; }
   }
 </style>

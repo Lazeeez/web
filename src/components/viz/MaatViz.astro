@@ -1,11 +1,11 @@
 ---
 import { words } from '../../i18n';
-import { cases } from '../../data/ja/cases';
+import { details } from '../../data/ja/details';
 import { benchmark, projects } from '../../data/projects';
 
 const table = benchmark(projects.find(p => p.slug === 'maat')!, 'Run', 'Failed');
 const t = words(Astro.url);
-const rows = table.rows.map((row, i) => [t(row[0], cases.maat.tables[0].rows[i][0]), row[table.columns.indexOf('Failed')]]);
+const rows = table.rows.map((row, i) => [t(row[0], details.maat.project.results[0].rows[i][0]), row[table.columns.indexOf('Failed')]]);
 ---
 
 <figure class="viz">

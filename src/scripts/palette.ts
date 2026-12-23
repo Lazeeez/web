@@ -21,11 +21,10 @@ function commands(toggleTheme: () => void): Command[] {
   if (ja) return [
     ...sections,
     { label: 'トップページ', hint: 'ページ', run: go('/ja') },
-    { label: '自己紹介・強み', hint: 'ページ', run: go('/ja#about') },
+    { label: '自己紹介', hint: 'ページ', run: go('/ja#about') },
     { label: '開発事例', hint: 'ページ', run: go('/ja#work') },
     { label: '職務経歴（NEC、ElasticRun）', hint: 'ページ', run: go('/ja#experience') },
     { label: '技術スキル', hint: 'ページ', run: go('/ja#skills') },
-    { label: 'よくあるご質問', hint: 'ページ', run: go('/ja#faq') },
     { label: '連絡先', hint: 'ページ', run: go('/ja#contact') },
     { label: '職務経歴書', hint: 'ページ', run: go('/ja/resume') },
     { label: 'Kairo：オンデバイスAIアシスタント', hint: '開発事例', run: go('/ja/work/kairo') },

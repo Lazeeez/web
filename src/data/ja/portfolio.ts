@@ -2,7 +2,7 @@
 import { audit, lite } from '../evidence';
 import { briefs } from '../briefs';
 import { allfatherLive } from '../live';
-import { portfolio, type PortfolioProject } from '../portfolio';
+import { portfolio, type PortfolioProject, type Study } from '../portfolio';
 
 type Slug = PortfolioProject['slug'];
 interface Words {
@@ -20,16 +20,16 @@ interface Words {
 const words: Record<Slug, Words> = {
   kairo: {
     kicker: 'オンデバイスAI・Windows 11',
-    claim: '質問をPCの外に送らないAIアシスタント',
+    claim: '6 GBのGPUで動く、情報を外に送らないAIアシスタント',
     evidence: '文字、音声、ペン、画面の切り抜きで質問でき、標準設定ではPCの中だけで処理します。画面の設計、推論の最適化、モデルの改ざん検知、配布まで一人で担当しました。',
-    result: 'トークン／秒。RTX 4050搭載ノートPCで、1.5Bモデルを使った3種類の作業の平均',
+    result: 'トークン／秒。RTX 4050搭載ノートPCで、Qwen2.5-1.5Bを使った3種類の作業の平均',
     demo: '実測値を見る',
     field: 'オンデバイスAI',
     edition: 'Windows 11・v4.1.1・公開中',
     proof: [
-      'トークン／秒。RTX 4050搭載ノートPCでの実測（1.5Bモデル、3種類の作業の平均）',
+      'トークン／秒。RTX 4050搭載ノートPCでの実測（Qwen2.5-1.5B、3種類の作業の平均）',
       'CPUだけの環境で、続きの質問に答え始めるまでの時間。改善前は3,396ミリ秒',
-      '2.5万件のベクトルから検索する時間（95%の検索がこの時間内。再現率99%）',
+      '無作為な25,000件のベクトルからの検索時間（p95、recall@10は99%、Kairoと同じ設定）',
     ],
   },
   epzero: {
@@ -57,7 +57,7 @@ const words: Record<Slug, Words> = {
     proof: [
       '最近のバグ580件のうち、修正された関数を上位10件に示せた割合（GPU使用時）',
       '別の5言語、95件のバグで測った同じ指標',
-      `毎晩の自動評価に使った、${allfatherLive.projects}プロジェクトの実際のバグの数`,
+      `毎晩の自動評価に使った、${allfatherLive.projects}プロジェクトの実際のバグの数（${Number(allfatherLive.raw.last.slice(5, 7))}月${Number(allfatherLive.raw.last.slice(8))}日まで）`,
     ],
   },
   maat: {
@@ -123,11 +123,19 @@ export const portfolioJa = portfolio.map((project) => {
   return { ...project, kicker, claim, evidence, demo, result: { value: project.result.value, label: result } } as PortfolioProject;
 });
 
+// Titles and descriptions of the three short project pages.
+const studyText = {
+  kairo: { title: 'Kairo｜Windows向けオンデバイスAIアシスタント', description: 'ONNX Runtime、DirectML、Epzeroで開発したWindows用AIアシスタント「Kairo」。CPUとGPUでの推論の比較と、途中結果の再利用で続きの応答がどう変わるかを紹介します。' },
+  cali: { title: 'Cali｜LLMの切り替えを検証するテストツール', description: '障害対応の例を試しながら、実際のモデルを30種類の業務ルールで比べて「Cali」が見つけた不具合を確認できます。' },
+  'epzero-pro': { title: 'Epzero Pro｜4bitのベクトル検索とディスク上の索引', description: 'Epzero Proとオープンソース版を3種類のデータで比較。4bit検索、メモリマップでの保存、使用中の索引の更新を紹介します。' },
+};
+export const studiesJa = Object.fromEntries(Object.entries(studyText).map(([slug, text]) => [slug, { ...portfolioJa.find((project) => project.slug === slug), ...text }])) as unknown as Record<Study['slug'], Study>;
+
 export const briefsJa = Object.fromEntries(portfolio.map(({ slug }) => {
   const { field, edition, proof } = words[slug];
   const { source, evidence } = briefs[slug];
   // The figures keep their order and value. Units are written the Japanese way.
-  const units: Record<string, string> = { '4 bits': '4bit', '424 ms': '0.42秒', '2.9 ms': '2.9ms', '1.12 ms': '1.12ms', '~68k': '約6.8万', '200 / 200': '200/200', '24 / 24': '24/24', '0 / 30': '0/30' };
+  const units: Record<string, string> = { '4 bits': '4bit', '2.9 ms': '2.9ms', '1.12 ms': '1.12ms', '~68k': '約6.8万', '200 / 200': '200/200', '24 / 24': '24/24', '0 / 30': '0/30' };
   return [slug, {
     field, edition, source,
     evidence: evidence.map(([value, , href], i) => [units[value] ?? value, proof[i], href.startsWith('#') ? (href === '#live' ? href : '#benchmarks') : href] as [string, string, string]),
