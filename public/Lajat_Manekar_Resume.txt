@@ -23,8 +23,8 @@ ElasticRun | Associate Software Engineer (promoted from intern) | Pune, India | 
 
 PROJECTS
 Epzero | Replicated vector database in C++20 | epzero.dev | https://lajatbeinga.dev/work/epzero#benchmarks | 2026
-- Built an HNSW index with lock-free reads, SIMD kernels and a Go router with quorum writes and epoch fencing.
-- Served 3,078 queries/s on GIST vs. 282 for hnswlib and 210 for FAISS HNSW (one thread, k=10, 95% recall floor).
+- Built an HNSW index with lock-free graph traversal, SIMD kernels and a Go router with quorum writes and epoch fencing.
+- Served 3,078 queries/s on GIST vs. 282 for hnswlib, both at about 95% recall (one thread, k=10).
 - Raised recall from 85.3% to 95.7% by recalibrating search depth as the index grew from 2,000 to 262,000 vectors.
 - Checked linearizability across roughly 68,000 simulated operations under crashes and network partitions. Found and fixed two replication bugs that caused duplicate writes and stale reads.
 Allfather | Code search and learning to rank | allfather.dev | https://lajatbeinga.dev/work/allfather#benchmarks | 2026
@@ -39,8 +39,8 @@ Maat | Payment microservices and crash recovery | maatwallet.app | https://lajat
 - Injected a retry bug that duplicated payments while the ledger still balanced. An audit comparing balances with payment intents caught the error in 200 of 200 wallets.
 
 RESEARCH
-LongEval | Approximate nearest neighbor search — At equal exact-search rank, HNSW missed newer documents 1.5–1.6× as often as older ones. Reversing the insertion order of 1.66 million documents erased the gap. https://lajatbeinga.dev/work/epzero#research
-Allfather | Bug localization — Built a benchmark of 580 bugs across 74 projects in six languages. Froze the evaluation protocol before testing. Allfather scored 77.6% function hit@10 versus 76.9% for SweRankEmbed-Large. https://lajatbeinga.dev/work/allfather#research
+LongEval | Approximate nearest neighbor search — For the same query and exact-search rank, HNSW missed newer documents 1.3–1.4× as often as older ones. Reversing the insertion order of 1.66 million documents erased the gap. https://lajatbeinga.dev/work/epzero#research
+Allfather | Bug localization — Built a benchmark of 580 bugs across 74 projects in six languages. Froze the evaluation protocol before testing. Allfather scored 77.6% function hit@10, level with SweRankEmbed-Large (76.9%). https://lajatbeinga.dev/work/allfather#research
 
 RECOGNITION AND OPEN SOURCE
 NEC Value Engineering (VE) President’s Award

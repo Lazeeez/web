@@ -93,7 +93,7 @@ export const education = [
 export const skills = [
   {
     area: 'Systems and performance',
-    items: ['C++20/23', 'SIMD: AVX2, AVX-512, NEON', 'CUDA', 'Lock-free concurrency', 'Quantization', 'WebAssembly', 'Sanitizers', 'libFuzzer'],
+    items: ['C++20/23', 'SIMD: AVX2, AVX-512, NEON', 'CUDA', 'Lock-free data structures', 'Quantization', 'WebAssembly', 'Sanitizers', 'libFuzzer'],
     proof: [
       { label: 'Epzero', href: '/work/epzero' },
       { label: 'Khonsu', href: '/work/khonsu' },
@@ -127,6 +127,16 @@ export const skills = [
 ];
 
 export const openSource = [
+  {
+    title: 'Cali',
+    body: 'Tests whether an AI agent still calls its tools correctly after you switch models, and saves each regression it finds as a runnable test. Python, 2026.',
+    links: [{ label: 'Source code', href: 'https://github.com/Lazeeez/cali' }],
+  },
+  {
+    title: 'Kairo',
+    body: 'A Windows assistant that runs language models, speech recognition and document search on the PC’s own GPU. C#, ONNX Runtime and Epzero, 2026.',
+    links: [{ label: 'Source code', href: 'https://github.com/Lazeeez/kairo' }],
+  },
   {
     title: 'Google Summer of Code 2023, MariaDB',
     body: 'One of six contributors MariaDB selected, assigned a fuzzing pipeline for its distributed ColumnStore engine.',

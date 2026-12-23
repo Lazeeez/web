@@ -51,7 +51,7 @@
   \item Built a Go router for sharded C++20 nodes with quorum writes. Used epoch fencing to prevent stale primaries from accepting writes after failover.
   \item Found and fixed \textbf{two replication bugs} by checking linearizability across roughly 68,000 simulated operations under crashes, partitions and packet loss.
   \item Stopped the router from replaying writes after ambiguous timeouts and required the primary to confirm a replica was in sync before routing reads to it.
-  \item On GIST, Epzero served \textbf{3,078 queries/s} on one CPU thread, versus 282 for hnswlib and 210 for FAISS HNSW at the same 95\% recall floor (k=10).
+  \item On GIST, Epzero served \textbf{3,078 queries/s} on one CPU thread, versus 282 for hnswlib, both at about 95\% recall (k=10).
 \end{itemize}
 \gap
 {\fontsize{11.5}{14}\selectfont\bfseries \href{https://github.com/Lazeeez/Maat}{\color{link}Maat}} \textemdash{} Payment processing and recovery \enspace\textbar{}\enspace \href{https://maatwallet.app/}{\color{link}maatwallet.app} \enspace\textbar{}\enspace \href{https://lajatbeinga.dev/work/maat\#benchmarks}{\color{link}Benchmarks} \enspace\textbar{}\enspace 2026\par

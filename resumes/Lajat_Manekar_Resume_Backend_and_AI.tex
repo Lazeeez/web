@@ -51,8 +51,8 @@
 \heading{Projects}
 {\fontsize{11.5}{14}\selectfont\bfseries \href{https://github.com/Lazeeez/Epzero}{\color{link}Epzero}} \textemdash{} Replicated vector database in C++20 \enspace\textbar{}\enspace \href{https://epzero.dev/}{\color{link}epzero.dev} \enspace\textbar{}\enspace \href{https://lajatbeinga.dev/work/epzero\#benchmarks}{\color{link}Benchmarks} \enspace\textbar{}\enspace 2026\par
 \begin{itemize}
-  \item Built an HNSW index with lock-free reads, SIMD kernels and a Go router with quorum writes and epoch fencing.
-  \item Served \textbf{3,078 queries/s} on GIST vs. 282 for hnswlib and 210 for FAISS HNSW (one thread, k=10, 95\% recall floor).
+  \item Built an HNSW index with lock-free graph traversal, SIMD kernels and a Go router with quorum writes and epoch fencing.
+  \item Served \textbf{3,078 queries/s} on GIST vs. 282 for hnswlib, both at about 95\% recall (one thread, k=10).
   \item Raised recall from \textbf{85.3\% to 95.7\%} by recalibrating search depth as the index grew from 2,000 to 262,000 vectors.
   \item Checked linearizability across roughly 68,000 simulated operations under crashes and network partitions. Found and fixed \textbf{two replication bugs} that caused duplicate writes and stale reads.
 \end{itemize}
@@ -73,8 +73,8 @@
   \item Injected a retry bug that duplicated payments while the ledger still balanced. An audit comparing balances with payment intents caught the error in \textbf{200 of 200 wallets}.
 \end{itemize}
 \heading{Research}
-\textbf{\href{https://lajatbeinga.dev/work/epzero\#research}{\color{link}LongEval | Approximate nearest neighbor search}} \textemdash{} At equal exact-search rank, HNSW missed newer documents 1.5–1.6× as often as older ones. Reversing the insertion order of 1.66 million documents erased the gap.\par
-\textbf{\href{https://lajatbeinga.dev/work/allfather\#research}{\color{link}Allfather | Bug localization}} \textemdash{} Built a benchmark of 580 bugs across 74 projects in six languages. Froze the evaluation protocol before testing. Allfather scored 77.6\% function hit@10 versus 76.9\% for SweRankEmbed-Large.\par
+\textbf{\href{https://lajatbeinga.dev/work/epzero\#research}{\color{link}LongEval | Approximate nearest neighbor search}} \textemdash{} For the same query and exact-search rank, HNSW missed newer documents 1.3–1.4× as often as older ones. Reversing the insertion order of 1.66 million documents erased the gap.\par
+\textbf{\href{https://lajatbeinga.dev/work/allfather\#research}{\color{link}Allfather | Bug localization}} \textemdash{} Built a benchmark of 580 bugs across 74 projects in six languages. Froze the evaluation protocol before testing. Allfather scored 77.6\% function hit@10, level with SweRankEmbed-Large (76.9\%).\par
 \heading{Recognition and open source}
 \textbf{NEC Value Engineering (VE) President’s Award}\par
 \textbf{\href{https://mariadb.org/mariadb-is-part-of-google-summer-of-code-2023/}{\color{link}Google Summer of Code 2023}} \textemdash{} Selected as one of six MariaDB contributors (ColumnStore fuzzing).\par

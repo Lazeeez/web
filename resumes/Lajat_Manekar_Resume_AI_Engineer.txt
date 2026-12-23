@@ -24,9 +24,9 @@ Allfather | Learning to rank for bug localization | allfather.dev | https://laja
 - Reached 79.7% hit@10 on a held-out set of 311 bugs from 184 projects excluded from training.
 - Cached embeddings by content hash across Git snapshots, reducing 6.67 million inputs to 185,000 unique texts and cutting GPU time from 9 hours to about 15 minutes.
 Epzero | Vector search and index maintenance | epzero.dev | https://lajatbeinga.dev/work/epzero#benchmarks | 2026
-- Built an HNSW index with lock-free reads in C++20. Stored each vector next to its neighbor list and prefetched candidates in parallel to reduce time spent waiting on memory.
-- On GIST, Epzero served 3,078 queries/s on one CPU thread, versus 282 for hnswlib and 210 for FAISS HNSW at the same 95% recall floor (k=10).
-- Found that HNSW missed later insertions 1.5–1.6× as often at the same exact rank on LongEval. Reversing insertion order across 1.66 million documents eliminated the gap.
+- Built an HNSW index with lock-free graph traversal in C++20. Stored each vector next to its neighbor list and prefetched candidates in parallel to reduce time spent waiting on memory.
+- On GIST, Epzero served 3,078 queries/s on one CPU thread, versus 282 for hnswlib, both at about 95% recall (k=10).
+- Found that HNSW missed later insertions 1.3–1.4× as often within the same query and exact rank on LongEval. Reversing insertion order across 1.66 million documents eliminated the gap.
 - Shipped tools in Epzero 1.4 to detect and repair weak graph connections without rebuilding the index.
 
 RECOGNITION
