@@ -5,11 +5,11 @@ Tokyo, Japan | lajatm9@gmail.com | lajatbeinga.dev | github.com/Lazeeez | linked
 EXPERIENCE
 NEC Corporation | Backend Engineer (via Human Resocia) | Tokyo, Japan | Feb 2024 – Present
 NEC Generative AI Service (NGS) — Internal AI platform
-- Owned retrieval, LLM inference and API gateway services. Worked with the NGS team on model training and refinement.
-- Raised recall@10 from 71% to 89% across 2 million documents for retrieval-augmented generation (RAG). Combined BM25 and vector search with a cross-encoder reranker.
+- Owned retrieval, LLM inference and the API gateway. Helped build NGS from scratch and train its models.
+- Raised RAG recall@10 from 71% to 89% on 2 million documents with BM25, vector search and reranking.
 - Added dynamic batching, cutting inference cost per request by 25% and raising GPU utilization by 30%.
 - Cut p95 time to first token by 35% with semantic caching and pooled connections to inference servers.
-- Built a gateway that handled 500 concurrent streams with 25 ms p99 overhead. Rate limiting, circuit breakers and automatic failover between inference servers helped maintain 99.9% availability.
+- Served 500 concurrent streams at 25 ms p99 gateway overhead with rate limits, circuit breakers and failover.
 HYDRAstor — Distributed backup storage
 - Identified and eliminated lock contention in HYDRAstor’s backend, improving performance by 20%.
 - Parallelized CI/CD tests across 10+ servers, cutting manual testing by 40% and deployment time by 20%.
@@ -18,25 +18,26 @@ HYDRAstor — Distributed backup storage
 ElasticRun | Associate Software Engineer (promoted from intern) | Pune, India | Jan 2022 – Jan 2023
 - Co-led improvements to central authentication that made peak-hour logins about 10× faster.
 - Designed multi-provider SMS routing that maintained about 99% availability during provider outages.
-- Owned the application framework and built tools to manage changes across Kubernetes clusters.
-- Built a MySQL compatibility layer to prepare a MariaDB-based application framework for migration to TiDB.
+- Automated changes across Kubernetes clusters and built the MySQL layer for a MariaDB-to-TiDB migration.
 
-PROJECTS
+SELECTED PROJECTS
 Epzero | Replicated vector database in C++20 | epzero.dev | https://lajatbeinga.dev/work/epzero#benchmarks | 2026
 - Built an HNSW index with lock-free reads, SIMD kernels and a Go router with quorum writes and epoch fencing.
 - Served 3,078 queries/s on GIST vs. 282 for hnswlib and 210 for FAISS HNSW (one thread, k=10, 95% recall floor).
-- Raised recall from 85.3% to 95.7% by recalibrating search depth as the index grew from 2,000 to 262,000 vectors.
-- Checked linearizability across roughly 68,000 simulated operations under crashes and network partitions. Found and fixed two replication bugs that caused duplicate writes and stale reads.
-Allfather | Code search and learning to rank | allfather.dev | https://lajatbeinga.dev/work/allfather#benchmarks | 2026
+- Restored recall from 85.3% to 95.7% on a growing index. Built a 4-bit compression planner for Epzero Pro.
+- Found and fixed two replication bugs by checking linearizability across 68,000 simulated operations.
+Allfather | Code intelligence for developers and AI agents | allfather.dev | https://lajatbeinga.dev/work/allfather#benchmarks | 2026
 - Trained LambdaMART and fine-tuned Qwen3 with LoRA on hard negatives to rank functions for bug reports.
 - Ranked a changed function in the top 10 for 231 of 291 SWE-bench Lite bugs, up from 95 with BM25.
-- Reached 79.7% hit@10 on a held-out set of 311 bugs from 184 projects excluded from training.
-- Cached embeddings by content hash across Git snapshots, cutting GPU time from 9 hours to about 15 minutes.
+- Built a persistent multi-repository index with SQLite caching, Epzero vector search and ten MCP tools.
+- Cached embeddings by Git content hash, cutting GPU time from 9 hours to about 15 minutes.
+Kairo | On-device AI runtime for Windows | github.com/Lazeeez/kairo | https://github.com/Lazeeez/kairo/blob/main/docs/BENCHMARKS.md | 2026
+- Averaged 95.9 tokens/s with Qwen2.5-1.5B on an RTX 4050 Laptop GPU using ONNX Runtime and DirectML.
+- Reused the KV cache to cut CPU time to first token on a follow-up prompt from 3,477 ms to 406 ms.
 Maat | Payment microservices and crash recovery | maatwallet.app | https://lajatbeinga.dev/work/maat#benchmarks | 2026
 - Built a double-entry ledger and retry-safe payment services with Kotlin, Java, Spring Boot, Kafka and TiDB.
 - Replayed 4,005 unresolved operations with their original idempotency keys after two simulated ledger crashes.
 - Reconciled every wallet after 84,087 simulated transaction attempts across 13 load and failure tests.
-- Injected a retry bug that duplicated payments while the ledger still balanced. An audit comparing balances with payment intents caught the error in 200 of 200 wallets.
 
 RESEARCH
 LongEval | Approximate nearest neighbor search — At equal exact-search rank, HNSW missed newer documents 1.5–1.6× as often as older ones. Reversing the insertion order of 1.66 million documents erased the gap. https://lajatbeinga.dev/work/epzero#research
@@ -52,8 +53,8 @@ Georgia Institute of Technology, MS in Computer Science (AI specialization), GPA
 Vishwakarma Institute of Technology, Pune, B.Tech in Computer Science | Aug 2018 – Jul 2022
 
 SKILLS
-Programming — C++, Python, Java, Kotlin, Go, TypeScript, SQL
-Machine learning — PyTorch, Transformers, CUDA, LoRA, information retrieval, hybrid search, embeddings, LLM inference
+Programming — C++, Python, Java, Kotlin, Go, C#, TypeScript, SQL
+Machine learning — PyTorch, Transformers, CUDA, LoRA, RAG, hybrid search, embeddings, LLM inference, ONNX Runtime
 Backend — Spring Boot, REST APIs, gRPC, Kafka, Redis, MySQL, TiDB, concurrency, replication, fault tolerance
 Infrastructure — Linux, AWS, Docker, Kubernetes, Terraform, CI/CD, Prometheus, OpenTelemetry
 Languages at work — English, Japanese (NAT-TEST N3)

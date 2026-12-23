@@ -1,13 +1,13 @@
 export const profile = {
   name: 'Lajat Manekar',
-  role: 'Backend and AI engineer',
+  role: 'Backend and AI infrastructure engineer',
   location: 'Tokyo, Japan',
   email: 'lajatm9@gmail.com',
   github: 'https://github.com/Lazeeez',
   linkedin: 'https://www.linkedin.com/in/lajat-manekar-50137317a/',
   resume: '/resume',
   description:
-    'Tokyo-based backend and AI engineer at NEC via Human Resocia. I build retrieval and inference services, distributed storage systems and open-source search tools.',
+    'Lajat Manekar builds backend systems and AI infrastructure in Tokyo. Explore his work at NEC, on-device inference, vector search and research on retrieval.',
 };
 
 export const experience = [
@@ -23,7 +23,7 @@ export const experience = [
         label: 'Generative AI',
         reference: { label: 'NEC’s technical overview of NGS', href: 'https://www.nec.com/en/global/techrep/journal/g23/n02/230208.html' },
         name: 'NEC Generative AI Service',
-        intro: 'I owned backend services for NEC’s internal AI platform, from retrieving documents to streaming model responses. I also worked with the NGS team on training and refinement.',
+        intro: 'I helped build NGS from scratch. I owned the retrieval, inference and API gateway services and worked with the team on model training and refinement.',
         points: [
           'Improved retrieval across **2 million documents**. Combining BM25 and vector search with a cross-encoder reranker raised recall@10 from **71% to 89%**.',
           'Introduced dynamic batching to serve more requests together. GPU utilization rose 30% and **inference cost per request fell 25%**.',
@@ -92,36 +92,41 @@ export const education = [
 // Every group names the work that proves it, so a skill is never just a word on a list.
 export const skills = [
   {
-    area: 'Systems and performance',
-    items: ['C++20/23', 'SIMD: AVX2, AVX-512, NEON', 'CUDA', 'Lock-free concurrency', 'Quantization', 'WebAssembly', 'Sanitizers', 'libFuzzer'],
+    area: 'AI infrastructure',
+    example: 'At NEC I batched requests to reduce inference costs. In Kairo I managed GPU memory so a local assistant could share a laptop with other apps.',
+    items: ['Python', 'C#', 'ONNX Runtime', 'DirectML', 'CUDA', 'LLM serving'],
     proof: [
-      { label: 'Epzero', href: '/work/epzero' },
-      { label: 'Khonsu', href: '/work/khonsu' },
+      { label: 'NEC NGS', href: '/#ngs' },
+      { label: 'Kairo', href: '/work/kairo#runtime' },
     ],
   },
   {
     area: 'Backend and distributed systems',
-    items: ['Java', 'Kotlin', 'Go', 'Python', 'gRPC', 'Kafka', 'Redis', 'TiDB', 'DynamoDB', 'Envoy'],
+    example: 'I traced lock contention in a backup system and tested whether a payment ledger could recover from crashes without charging anyone twice.',
+    items: ['Java', 'Kotlin', 'Go', 'gRPC', 'Kafka', 'Redis', 'TiDB', 'Kubernetes', 'OpenTelemetry'],
     proof: [
-      { label: 'Maat', href: '/work/maat' },
-      { label: 'Epzero cluster', href: '/work/epzero#how' },
       { label: 'HYDRAstor', href: '/#hydrastor' },
+      { label: 'Maat', href: '/work/maat#idea' },
+      { label: 'Epzero cluster', href: '/work/epzero#how' },
     ],
   },
   {
-    area: 'AI infrastructure and retrieval',
-    items: ['LLM inference', 'RAG', 'Hybrid search', 'PyTorch', 'LambdaMART', 'LoRA fine-tuning', 'Embeddings', 'HNSW', 'Offline evaluation'],
+    area: 'Storage and performance',
+    example: 'I built a vector index and measured how compression, memory layout and search depth affect both throughput and the quality of the results.',
+    items: ['C++20/23', 'SIMD', 'AVX2', 'AVX-512', 'NEON', 'HNSW', 'Quantization', 'WebAssembly'],
     proof: [
-      { label: 'NEC NGS', href: '/#ngs' },
-      { label: 'Allfather', href: '/work/allfather' },
-      { label: 'Epzero', href: '/work/epzero' },
+      { label: 'Epzero', href: '/work/epzero#benchmarks' },
+      { label: 'Epzero Pro', href: '/work/epzero-pro#compression' },
     ],
   },
   {
-    area: 'Infrastructure and operations',
-    items: ['CI/CD', 'Kubernetes', 'Helm', 'Terraform', 'AWS', 'Cloudflare Workers', 'Prometheus', 'Grafana', 'OpenTelemetry', 'Ansible', 'Jenkins'],
+    area: 'Retrieval and model evaluation',
+    example: 'I tested code search against real bug fixes, built a debugger that replays agent runs offline and designed paired trials to catch tool errors after a model change.',
+    items: ['Hybrid search', 'RAG', 'PyTorch', 'LambdaMART', 'LoRA', 'MCP', 'Differential testing'],
     proof: [
-      { label: 'Maat', href: '/work/maat' },
+      { label: 'Allfather', href: '/work/allfather#benchmarks' },
+      { label: 'Khonsu', href: '/work/khonsu#how' },
+      { label: 'Cali', href: '/work/cali#confirmation' },
     ],
   },
 ];

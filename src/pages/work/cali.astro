@@ -1,0 +1,41 @@
+---
+import Study from '../../layouts/Study.astro';
+import { cali } from '../../data/portfolio';
+---
+<Study
+  project={cali}
+  introduction="I built a test harness that compares two language models on the same tool calls. It checks whether changing the model, reasoning budget or weight precision silently changes what an agent does."
+  prompt="An engineer reports a sev3 latency spike on search-indexer. Open a channel for INC-2091 without paging anyone. Switch between illustrative responses to check them against the incident policy. This example runs locally and sends no messages."
+  report="benchmarks/killtest_mcp_v1/04_slack_incident_ops.json"
+  reportLabel="Inspect the original test case"
+>
+  <section id="contract">
+    <h2>Define the action first</h2>
+    <div>
+      <p>In a model migration, one wrong argument can matter more than an average benchmark score. I describe the expected tool, forbidden calls and required argument values for each task. A response can be perfectly valid JSON and still charge the wrong account or escalate a routine incident.</p>
+      <p>I built five test suites around Model Context Protocol (MCP) tools for GitHub, Stripe, PostgreSQL, Slack and filesystem operations. The same contracts apply to both the baseline and the candidate model.</p>
+    </div>
+  </section>
+  <section id="experiment">
+    <h2>Finding failures on a fixed budget</h2>
+    <div>
+      <p>I track which tool choices, argument constraints, cache states and token limits have been exercised. The search can vary a tool response, rephrase a request or put pressure on the model’s reasoning budget. A one-shot generator gets the same token and dollar limits per contract.</p>
+      <p>When the baseline succeeds and the candidate fails, the harness can distinguish a missing call, an incorrect argument, a refusal or an exhausted generation budget. A case that defeats both models needs a different diagnosis.</p>
+    </div>
+  </section>
+  <section id="confirmation">
+    <h2>Did the change really cause a regression?</h2>
+    <div>
+      <p>I separate discovery from confirmation. Once a test reveals a possible regression, the harness groups duplicate failures and runs fresh paired trials. It counts both directions, including cases where the replacement succeeds and the original fails.</p>
+      <p>The <a href="https://github.com/Lazeeez/cali/blob/main/src/cali/stats.py">statistical checks</a> use a one-sided exact McNemar test and the Benjamini–Hochberg procedure with a 5% target false discovery rate. The default configuration stops an unpromising case after four fresh pairs without a regression.</p>
+      <p>For cache-related failures I added a cold control. If either model already fails without a warm prefix, the comparison cannot attribute the problem to caching alone.</p>
+    </div>
+  </section>
+  <section id="limits">
+    <h2>What the prototype establishes</h2>
+    <div>
+      <p>The repository includes a deterministic simulator, statistical calibration tests and a runner for OpenAI-compatible endpoints. The simulator checks the experiment machinery. Establishing how often real models regress requires live paired runs.</p>
+      <p>The next question is how many distinct, reproducible failures each search strategy finds for the same cost. The <a href="https://github.com/Lazeeez/cali/blob/main/docs/blueprint.md">research plan</a> describes that evaluation.</p>
+    </div>
+  </section>
+</Study>

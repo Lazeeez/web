@@ -59,7 +59,9 @@ if (document.querySelector('.hello')) {
     }, { rootMargin: `-${line}px 0px -${innerHeight - line - 1}px 0px` });
     chapters.forEach(chapter => tracking!.observe(chapter));
   };
-  track();
+  // Avoid forcing layout while HTML, fonts and chart controls are still settling.
+  if (document.readyState === 'complete') track();
+  else addEventListener('load', track, { once: true });
   addEventListener('resize', track);
 }
 
@@ -135,6 +137,25 @@ addEventListener('keydown', (event: KeyboardEvent) => {
   }
 });
 
+for (const chart of document.querySelectorAll<HTMLElement>('[data-comparison]')) {
+  const controls = chart.querySelector<HTMLElement>('.options')!;
+  const buttons = [...chart.querySelectorAll<HTMLButtonElement>('[data-sample]')];
+  const rows = chart.querySelectorAll('dd');
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const sample = JSON.parse(button.dataset.sample!);
+      for (const b of buttons) b.setAttribute('aria-pressed', String(button === b));
+      chart.querySelector('p')!.textContent = sample.caption;
+      rows.forEach((row, i) => {
+        const { value, fraction } = sample.bars[i];
+        row.querySelector('b')!.textContent = value;
+        row.querySelector('i')!.style.setProperty('--amount', String(fraction));
+      });
+    });
+  }
+  controls.hidden = false;
+}
+
 // Any data table can be sorted by clicking a column heading.
 document.querySelectorAll<HTMLTableElement>('table[data-sortable]').forEach((table) => {
   const body = table.tBodies[0];
@@ -173,10 +194,37 @@ document.querySelectorAll<HTMLTableElement>('table[data-sortable]').forEach((tab
 document.querySelectorAll<HTMLElement>('[data-inside]').forEach((root) => {
   const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-pick]')];
   const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
+  async function loadDiagram(placeholder: HTMLElement) {
+    if (placeholder.getAttribute('aria-busy') === 'true') return;
+    placeholder.setAttribute('aria-busy', 'true');
+    placeholder.textContent = 'Loading walkthrough…';
+    try {
+      const response = await fetch(placeholder.dataset.diagram!);
+      if (!response.ok) throw new Error('Missing diagram');
+      const template = document.createElement('template');
+      template.innerHTML = await response.text();
+      const diagram = template.content.querySelector<HTMLElement>('[data-exhibit="flow"]');
+      if (!diagram) throw new Error('Invalid diagram');
+      placeholder.replaceWith(diagram);
+      observer.observe(diagram);
+    } catch {
+      placeholder.removeAttribute('aria-busy');
+      const retry = document.createElement('button');
+      retry.className = 'chip';
+      retry.textContent = 'Retry walkthrough';
+      retry.onclick = () => void loadDiagram(placeholder);
+      placeholder.replaceChildren('Could not load the diagram. ', retry);
+    }
+  }
   buttons.forEach((button, index) =>
     button.addEventListener('click', () => {
+      // Keep a shared URL on the selected diagram without jumping or adding history entries.
+      const hash = '#' + button.id;
+      if (location.hash !== hash) history.replaceState(history.state, '', hash);
       buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)));
       panels.forEach((panel, i) => {
+        const placeholder = i === index && panel.querySelector<HTMLElement>('[data-diagram]');
+        if (placeholder) void loadDiagram(placeholder);
         panel.classList.toggle('on', i === index);
         panel.dispatchEvent(new Event('flowchange'));
       });
@@ -185,12 +233,6 @@ document.querySelectorAll<HTMLElement>('[data-inside]').forEach((root) => {
   const openTour = () => buttons.find(button => '#' + button.id === location.hash)?.click();
   addEventListener('hashchange', openTour);
   openTour();
-  // Following a link to the same hash after switching panels won't fire hashchange.
-  document.querySelectorAll<HTMLAnchorElement>('a[href^="#tour-"]').forEach(link => {
-    link.addEventListener('click', () => {
-      if (link.hash === location.hash) openTour();
-    });
-  });
 });
 
 // The Projects menu opens on click, or on hover where a mouse exists.

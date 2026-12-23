@@ -4,7 +4,13 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Cache-Control: public, max-age=0, must-revalidate, no-transform
+  Cache-Control: public, max-age=0, must-revalidate
+
+/Lajat_Manekar_Resume.pdf
+  Link: <https://lajatbeinga.dev/resume>; rel="canonical"
+
+/Lajat_Manekar_Resume.txt
+  Link: <https://lajatbeinga.dev/resume>; rel="canonical"
 
 /
   Cross-Origin-Opener-Policy: same-origin
@@ -12,6 +18,10 @@
 
 /index.html
   Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: credentialless
+
+/diagrams/*
+  X-Robots-Tag: noindex
   Cross-Origin-Embedder-Policy: credentialless
 
 /work/*

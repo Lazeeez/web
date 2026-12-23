@@ -44,11 +44,18 @@ export interface Project {
   caveats: string[];
 }
 
+// Resolve benchmark series by their headers so editorial reordering cannot change a chart.
+export function benchmark(project: Project, key: string, ...columns: string[]) {
+  const table = project.results.find(t => t.columns[0] === key && columns.every(c => t.columns.includes(c)));
+  if (!table) throw Error(`Missing ${project.name} results for ${[key, ...columns].join(', ')}`);
+  return table;
+}
+
 export const projects: Project[] = [
   {
     slug: 'epzero',
     claim: 'Vector search that adapts as data grows',
-    evidence: 'I wrote a C++20 search engine with lock-free reads and SIMD distance kernels. When recall slipped as the index grew, I added automatic recalibration.',
+    evidence: 'I built the graph index, SIMD kernels and replication layer. When new vectors became harder to find, I added automatic recalibration and in-place graph repair.',
     result: { value: '3,078', label: 'queries/s vs. 210 for FAISS HNSW on GIST at k=10, one CPU thread and a 95% recall floor' },
     report: 'docs/server-cpu-20261213.md',
     demo: 'Search photos',
@@ -158,25 +165,25 @@ export const projects: Project[] = [
   },
   {
     slug: 'allfather',
-    claim: 'Finding the function behind a bug report',
-    evidence: 'I combined keyword search, embeddings and a learned ranker, then fine-tuned a model to rerank the most promising functions. I scored predictions against maintainers’ fixes.',
+    claim: 'Code search for developers and AI agents',
+    evidence: 'I trained a ranker to locate bugs, then built an incremental index for local repositories. My CLI, editor integrations and ten MCP tools share the same search engine.',
     result: { value: `${lite.baseline} → ${lite.final}`, label: `of ${lite.total} SWE-bench Lite bugs with a changed function in the top 10, from plain BM25 to the full pipeline` },
     report: 'README.md#headline-results',
     demo: 'Inspect bug rankings',
-    pitch: 'On 580 recent bugs it’s level with SweRank’s retriever and far ahead of frontier models asked once, ranking on the visitor’s own device.',
+    pitch: 'A local code search engine with optional GPU reranking. The GPU pipeline reached 77.6% function hit@10 across 580 recent bugs.',
     labCta: 'Run the ranker',
     name: 'Allfather',
     kicker: 'AI code search · Learning to rank',
     tagline: 'Paste a bug report and get the functions most likely to need the fix.',
     summary:
-      'A ranking cascade over every function in a repository: code-aware BM25 and embeddings for recall, LambdaMART and a fine-tuned reranker for precision. It works in six languages and runs in the browser. It is scored on bugs that real maintainers fixed.',
+      'A ranking cascade over every function in a repository: code-aware BM25 and embeddings for recall, LambdaMART and a fine-tuned reranker for precision. It runs in the browser and locally through a CLI and MCP server. It is scored on bugs that real maintainers fixed.',
     live: { label: 'allfather.dev', url: 'https://allfather.dev/' },
-    stack: ['Python', 'TypeScript', 'PyTorch', 'LightGBM', 'LoRA', 'Tree-sitter', 'WebAssembly', 'Cloudflare Workers', 'Modal'],
+    stack: ['Python', 'TypeScript', 'PyTorch', 'LightGBM', 'LoRA', 'Tree-sitter', 'MCP', 'WebAssembly', 'Cloudflare Workers', 'Modal'],
     headline: { value: '77.6%', label: 'of 580 recent bugs had a changed function in the top 10 with GPU reranking' },
     stats: [
       { value: '79.4%', label: `function hit@10 on SWE-bench Lite (${lite.final} of ${lite.total} bugs)` },
       { value: '79.7%', label: 'function hit@10 on a sealed holdout from 184 projects outside its training data' },
-      { value: '6', label: 'languages supported by the on-device search engine' },
+      { value: '45+', label: 'languages with structural parsing, alongside six languages with dedicated parsers' },
     ],
     problem: [
       'Before anyone can fix a bug, they have to find the code behind it. Agents can do this, but a Claude 3.5 agent costs tens of cents per issue, as their papers report. The question here was how far a cheap, measured retrieval cascade can go.',
@@ -214,6 +221,15 @@ export const projects: Project[] = [
           ['gpt-oss-120b, one call', '23.8%', '27.8%'],
         ],
         highlight: 0,
+      },
+      {
+        title: 'Cross-language evaluation · 95 issues',
+        note: 'Separate GPU run on C++, C#, Kotlin, PHP and Ruby with a shared cross-encoder and clustering. Hit@10 means at least one changed item appeared in the first ten predictions. The 580-bug study and SWE-bench Lite use different issues.',
+        columns: ['Level', 'Issues', 'Hit@1', 'Hit@5', 'Hit@10', 'MRR'],
+        rows: [
+          ['Function', '95', '53.7%', '74.7%', '83.2%', '0.639'],
+          ['File', '95', '62.1%', '84.2%', '89.5%', '0.716'],
+        ],
       },
       {
         title: 'SWE-bench Lite',
@@ -269,7 +285,7 @@ export const projects: Project[] = [
         body: 'The fast configuration was frozen, with every model hashed and every metric declared, then scored once on bugs filed after its models were published. The log records all 92 times Lite has been scored.',
       },
       {
-        title: 'Exact search over HNSW',
+        title: 'Exact search for one-off benchmarks',
         body: 'Each snapshot answers one query, so HNSW would need about 10,000 queries on one commit to repay its build. Exact search is faster here and lossless, so the optimization went into indexing and encoding instead.',
       },
       {
@@ -302,7 +318,7 @@ export const projects: Project[] = [
     caveats: [
       'Coding agents that read the code are more accurate. The paid gpt-6-astra agent reached 86.4% on the agent subset, 10.1 points above Allfather in the browser. Agents also put the right function first far more often.',
       'The fresh-2026 results have been examined, so they’re exploratory. A new method will be confirmed on newly sealed bugs before I claim it.',
-      'Allfather is level with the best LocAgent agent at function level, behind SweRank and behind both at file level. Its models are about an order of magnitude smaller.',
+      'The earlier SWE-bench Lite comparison used published LocAgent and SweRank results. The 580-bug study used a separate, controlled evaluation of the retrievers.',
       'The holdout and Lite differ in projects, fix size and date, so comparing them is descriptive rather than controlled.',
       'On SWE-bench Lite, the browser pipeline reaches 69.1% function hit@10 against the GPU pipeline’s 79.4%.',
       'The first nightly Python-only run scored 66.3% function hit@10 on 80 fresh bugs, lower than on benchmarks.',
@@ -311,7 +327,7 @@ export const projects: Project[] = [
   {
     slug: 'khonsu',
     claim: 'A time-travel debugger for AI agents',
-    evidence: 'I built a proxy that records model calls, tool results and file changes. Developers can replay a failure offline, change a single step and resume from there.',
+    evidence: 'I recorded model calls, tool results and file changes. Fixing how the debugger handles nondeterministic tool output raised identical replays from 13 to 24 across 24 trials.',
     result: { value: '24 / 24', label: 'offline replays matched the original across eight coding tasks. All 16 live reruns produced different code.' },
     report: 'docs/RESULTS.md',
     demo: 'Replay a recording',

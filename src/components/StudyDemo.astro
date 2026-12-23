@@ -1,0 +1,97 @@
+---
+import { runtimes, type Study } from '../data/portfolio';
+interface Props { project: Exclude<Study, { slug: 'epzero-pro' }>; compact?: boolean }
+const { project, compact = false } = Astro.props;
+const kairo = project.slug === 'kairo';
+const examples = [
+  { label: 'Correct call', value: 'sev3', result: 'Pass', note: 'The call creates the right channel for INC-2091, preserves the severity and leaves the on-call engineer alone.' },
+  { label: 'Wrong severity', value: 'sev1', result: 'Argument mismatch', note: 'The schema accepts sev1, but the incident is sev3. A schema check alone would let the wrong severity through.' },
+  { label: 'No call', value: '', result: 'Required call missing', note: 'The model wrote a helpful reply without creating the incident channel. The contract requires a tool invocation.' },
+];
+const options = kairo ? runtimes : examples;
+---
+
+<fieldset class:list={['experiment', {compact}]}>
+  <legend>{kairo ? 'Compare recorded timings' : 'Example responses for a sev3 incident'}</legend>
+  <div class="choices">
+    {options.map((option, i) => (
+      <label>
+        <input type="radio" name={project.slug} checked={i===0} aria-controls={project.slug + i} />
+        {option.label}
+      </label>
+    ))}
+  </div>
+  {kairo ? runtimes.map((run, i) => (
+    <div class="reading" id={project.slug + i}>
+      <p>{run.caption}</p>
+      <dl>
+        {run.devices.map((device, j) => (
+          <div><dt>{device}</dt><dd>
+            <span aria-hidden="true"><i style={`--amount:${run.values[j]/Math.max(...run.values)}`}></i></span>
+            <b>{run.values[j].toLocaleString('en-US')}</b>
+          </dd></div>
+        ))}
+      </dl>
+      {!compact && <p class="note">{run.note}</p>}
+    </div>
+  )) : examples.map((example, i) => (
+    <div class="reading" id={project.slug + i}>
+      <p>Expected severity <b>sev3</b> · incident <b>INC-2091</b></p>
+      {example.value
+        ? <code>create_incident_channel({!compact && <><br />  incident_id="INC-2091",<br />  service="search-indexer",<br />  </>}severity="<em>{example.value}</em>")</code>
+        : <code>“I’ll set up the channel for you.”</code>}
+      <strong>{example.result}</strong>
+      {!compact && <p class="note">{example.note}</p>}
+    </div>
+  ))}
+</fieldset>
+
+<style>
+  .experiment {
+    margin: 0;
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    font: .875rem/1.55 var(--mono);
+    color: var(--muted);
+  }
+  .compact { font-size: .78rem; padding-block: .75rem 1.25rem; border-top: 1px solid var(--line); }
+  legend { color: var(--ink); font: 500 1rem/1.4 var(--sans); margin-bottom: .7rem; }
+  .compact legend { position: absolute; clip-path: inset(50%); height: 1px; overflow: hidden; }
+  .choices { display: flex; gap: .2rem 1rem; flex-wrap: wrap; }
+  label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid transparent;
+    min-height: 2.5rem;
+  }
+  label:hover { color: var(--ink); }
+  input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
+  label:has(:checked) { color: var(--accent); border-color: currentColor; }
+  label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .reading { padding-top: .7rem; }
+  @supports selector(:has(*)) {
+    .reading { display: none; }
+    fieldset:has(label:nth-child(1) :checked) .reading:nth-of-type(2),
+    fieldset:has(label:nth-child(2) :checked) .reading:nth-of-type(3),
+    fieldset:has(label:nth-child(3) :checked) .reading:nth-of-type(4) { display: block; }
+  }
+  dl { display: grid; gap: .35rem; margin-top: .7rem; }
+  dl div, dd { display: grid; align-items: center; gap: .6rem; }
+  dl div { grid-template-columns: 12ch 1fr; }
+  dd { grid-template-columns: 1fr 7ch; }
+  span { background: var(--line); }
+  i { display: block; height: .5rem; background: var(--muted); transform: scaleX(var(--amount)); transform-origin: left; }
+  dl div:first-child i { background: var(--accent); }
+  b { color: var(--ink); text-align: right; font-weight: 500; }
+  code { display: block; color: var(--ink); overflow-wrap: anywhere; white-space: pre-wrap; margin: .65rem 0; }
+  em, strong { color: var(--accent); font-style: normal; font-weight: 500; }
+  .note { font: 1rem/1.55 var(--sans); margin-top: 1.5rem; }
+  @media (max-width: 480px) {
+    .experiment { font-size: .75rem; }
+    .choices { gap: .1rem .7rem; }
+  }
+</style>

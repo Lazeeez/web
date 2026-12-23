@@ -14,17 +14,12 @@ const shapes = [
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d={path} /></svg>{name}
       </button>
     ))}
-    <button type="button" data-motion aria-label="Pause artwork">
-      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4V16M13 4V16" /></svg>
+    <button type="button" data-motion aria-label="Play artwork">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4L15 10L6 16Z" /></svg>
     </button>
   </div>
 </div>
 
-<script>
-  import { startField } from '../scripts/field';
-  const root = document.querySelector<HTMLElement>('[data-signal]');
-  if (root) startField(root);
-</script>
 
 <style>
   .signal { position: relative; padding-bottom: 1.2rem; }
@@ -66,7 +61,8 @@ const shapes = [
   [data-motion] svg { stroke-width: 2.5; }
   @media (max-width: 800px) {
     .signal { max-width: 26rem; margin: auto; padding-bottom: 1rem; }
-    canvas { mask-image: none; }
+    canvas { mask-image: none; aspect-ratio: 2.45; }
+    .signal { padding-bottom: 1.75rem; }
     button { padding: 0 .2rem; gap: .3rem; }
   }
   @media (max-width: 360px) {

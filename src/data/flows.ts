@@ -30,7 +30,67 @@ export interface Flow {
   scenarios: { name: string; intro: string; steps: FlowStep[] }[];
 }
 
+
+// Two groups of three nodes, read across the top and back along the bottom.
+// The pathway and the step list come from the same ordered stages.
+type Stage = [label: string, sub: string, explanation: string];
+function sequence(
+  phases: [string, string], name: string, intro: string,
+  stages: [Stage, Stage, Stage, Stage, Stage, Stage],
+): Flow {
+  const links: Flow['links'] = stages.slice(1).map((_, i) => [String(i), String(i + 1)]);
+  return {
+    width: 880, height: 400,
+    zones: phases.map((label, i) => ({ label, x: 12, y: 14 + 204 * i, w: 856, h: 168 })),
+    nodes: stages.map(([label, sub, info], i) => ({
+      id: String(i), label, sub, info,
+      x: 40 + (i < 3 ? i : 5 - i) * 294, y: i < 3 ? 60 : 264, w: 212, h: 78,
+      tone: i === 0 || i === 5 ? 'store' : i === 3 ? 'hot' : undefined,
+    })),
+    links,
+    scenarios: [{ name, intro, steps: links.map(([from, to], i) => ({
+      from, to, title: stages[i + 1][0], body: stages[i + 1][2],
+    })) }],
+  };
+}
+
 export const flows: Record<string, Flow> = {
+  kairo: sequence(
+    ['Build a private knowledge base', 'Answer a question locally'], 'Search a meeting',
+    'Follow a meeting from audio capture to an answer on a Windows laptop.',
+    [
+      ['Audio inputs', 'WASAPI + microphone', 'System audio and microphone input travel on separate channels so the transcript can distinguish the user from the meeting.'],
+      ['Transcribe speech', 'Silero + Whisper', 'Voice activity detection separates speech from pauses. Whisper transcribes each utterance on the device.'],
+      ['Index the transcript', 'Multilingual E5', 'The user chooses which meetings to index. I split the transcript into chunks and encode them as 384-dimensional vectors.'],
+      ['Find passages', 'Epzero + BM25', 'A question triggers semantic and keyword search. Combining ranks lets an exact identifier and a paraphrase both contribute.'],
+      ['Generate locally', 'ONNX Runtime · DirectML', 'Kairo sends the question and matching passages to the resident model. Only one language model occupies GPU memory at a time.'],
+      ['Stream the answer', 'Named pipe · WPF', 'The command bar displays tokens as they arrive. Cancelling the request interrupts generation, and the idle watchdog can reclaim GPU memory later.'],
+    ],
+  ),
+  'epzero-pro': sequence(
+    ['Prepare the index', 'Search a changing collection'], 'Search a mapped index',
+    'Follow a query over an index that has received updates since its last build.',
+    [
+      ['Input vectors', 'Embedding collection', 'The distribution of the input affects how much information a shorter code can retain.'],
+      ['Choose an encoding', '4-bit planner', 'Pro 1.5 can select a projected code or a full-dimensional transform before building the index.'],
+      ['Map the base', 'Immutable files', 'The operating system pages in stored data as needed. The original files are left intact while the application accepts updates.'],
+      ['Apply live changes', 'Writable overlay', 'The overlay records insertions, replacements and deletions that have arrived since the base was mapped.'],
+      ['Merge candidates', 'Base + overlay', 'The search checks both sources and respects updates so a stale base record cannot override its replacement.'],
+      ['Return neighbors', 'Ranked results', 'The application sees the current results through the overlay. A reader that opened only the base would miss the pending changes.'],
+    ],
+  ),
+  cali: sequence(
+    ['Discover a possible regression', 'Confirm it on fresh trials'], 'Test a model change',
+    'Follow a candidate tool-call regression through the evaluation harness.',
+    [
+      ['Tool contract', 'Expected action', 'An incident policy specifies the required tool call, permitted severity and forbidden actions.'],
+      ['Vary the input', 'Coverage-guided search', 'The search changes a prompt, tool return or budget constraint, then records which parts of the contract it exercised.'],
+      ['Compare actions', 'Baseline and candidate', 'Both models see the same task. A valid tool call with the wrong severity can fail even when the JSON is well formed.'],
+      ['Repeat the test', 'Fresh paired trials', 'After grouping duplicates, the harness draws new responses from both models. Trials used to discover a failure stay out of confirmation.'],
+      ['Check the evidence', 'Exact McNemar test', 'The test weighs failures introduced by the candidate against failures it fixed. The harness adjusts for testing multiple cases.'],
+      ['Record the outcome', 'Report and replay data', 'The report keeps candidate failures separate from confirmed regressions and records the cost of each search method.'],
+    ],
+  ),
   maat: {
     width: 880,
     height: 430,
@@ -186,14 +246,14 @@ export const flows: Record<string, Flow> = {
       { label: 'Ranking a bug report', x: 10, y: 148, w: 860, h: 248 },
     ],
     nodes: [
-      { id: 'github', x: 26, y: 46, w: 130, h: 66, label: 'GitHub', sub: 'at the bug’s commit', tone: 'store', info: 'Each issue is searched at the commit where it was reported. Searching at HEAD would leak the fix.' },
+      { id: 'github', x: 26, y: 46, w: 130, h: 66, label: 'Repository', sub: 'commit or folder', tone: 'store', info: 'The local engine follows edits in the working tree. Research runs use the exact commit from the report so a later fix cannot leak into the search.' },
       { id: 'parse', x: 196, y: 46, w: 150, h: 66, label: 'Tree-sitter', sub: 'splits into functions', info: 'Parses every file into functions and classes, memoized by git blob id, so 188,880 files cost only 26,159 parses.' },
       { id: 'index', x: 386, y: 46, w: 150, h: 66, label: 'BM25 index', sub: 'code-aware words', info: 'Splits get_queryset into words and keeps the whole name, so prose and exact mentions both match. Weights live in a sparse matrix.' },
       { id: 'embed', x: 576, y: 46, w: 150, h: 66, label: 'Embeddings', sub: 'keyed by content', info: 'A code embedding model, cached by content hash. 6.67 million slots became 185,000 distinct texts, about 15 minutes of GPU instead of 9 hours.' },
       { id: 'issue', x: 26, y: 240, w: 130, h: 72, label: 'Bug report', sub: 'text, stack traces', info: 'Stack frames, backticked names, paths and error strings become separate signals, not just more words.' },
       { id: 'hybrid', x: 196, y: 186, w: 150, h: 180, label: 'Retrieve', sub: '~40,000 → ~450', info: 'BM25 and dense search fail differently, so fusing them beats either alone. The pool keeps a right answer for 96.7% of issues.' },
       { id: 'ltr', x: 386, y: 206, w: 150, h: 140, label: 'LambdaMART', sub: '52 features', info: 'Gradient-boosted trees weigh retrieval scores, tracebacks, mentions, git history and past fixes. History only uses commits before the bug.' },
-      { id: 'ce', x: 576, y: 226, w: 150, h: 100, label: 'Reranker', sub: 'top 20, LoRA-tuned', tone: 'hot', info: 'A cross-encoder reads the issue and code together. Off the shelf it added nothing. Fine-tuned on hard negatives, it lifted MRR by 0.063.' },
+      { id: 'ce', x: 576, y: 226, w: 150, h: 100, label: 'Reranker', sub: 'optional model', tone: 'hot', info: 'A cross-encoder reads the issue and code together. Off the shelf it added nothing. Fine-tuned on hard negatives, it lifted MRR by 0.063.' },
       { id: 'out', x: 766, y: 240, w: 90, h: 72, label: 'Top 10', sub: 'functions', info: 'Scored against the functions the maintainers’ real fix changed and never tuned on the test set.' },
     ],
     links: [['github', 'parse'], ['parse', 'index'], ['index', 'embed'], ['issue', 'hybrid'], ['index', 'hybrid'], ['embed', 'hybrid'], ['hybrid', 'ltr'], ['ltr', 'ce'], ['ce', 'out']],
@@ -212,8 +272,21 @@ export const flows: Record<string, Flow> = {
         ],
       },
       {
+        name: 'Search a local repo',
+        intro: 'A developer edits a file and an agent asks the local daemon to locate a bug.',
+        steps: [
+          { from: 'github', to: 'parse', title: 'Refresh the working tree', body: 'On the local path, a watcher reports file changes. SQLite caches previous parses and a compiled snapshot speeds up reopening an unchanged repository.' },
+          { from: 'parse', to: 'index', title: 'Index words and identifiers', body: 'BM25 handles code-aware keywords. A separate trigram index narrows literal and regular-expression searches.' },
+          { from: 'index', to: 'embed', title: 'Choose a vector backend', body: 'The default automatic policy considers Epzero at 4,096 code units. Smaller repositories and systems without Epzero can use exact search.' },
+          { from: 'embed', to: 'hybrid', title: 'Find candidates', body: 'The daemon can serve the CLI, browser bridge and editor workflows. An agent can request likely functions using the local MCP server.' },
+          { from: 'hybrid', to: 'ltr', title: 'Score the shortlist', body: 'The ranker uses the report and source structure. Developers can inspect callers, recent changes and files that tend to change together.' },
+          { from: 'ltr', to: 'ce', title: 'Optionally rerank', body: 'A model can read individual candidates, or an optional listwise stage can compare candidates together. The latter is evaluated separately.' },
+          { from: 'ce', to: 'out', title: 'Return context to the editor', body: 'The caller receives ranked locations and can request a context pack, check symbols and inspect a diff before changing code.' },
+        ],
+      },
+      {
         name: 'Search in your browser',
-        intro: 'allfather.dev does this for any public repository, on your own device. Only one optional step uses a server.',
+        intro: 'Follow a public repository from the GitHub archive to in-browser ranking and optional GPU reranking.',
         steps: [
           { from: 'github', to: 'parse', title: 'One archive, streamed', body: 'A small Worker relays GitHub’s own archive, which the browser unpacks. Transformers loads in 5.8 s instead of about a minute.' },
           { from: 'parse', to: 'index', title: 'Parse on worker threads', body: 'Tree-sitter in WebAssembly runs on up to four threads. A partial index is published every 2.5 s, so large repositories are searchable while loading.' },

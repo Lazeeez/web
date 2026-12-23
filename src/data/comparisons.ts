@@ -1,6 +1,14 @@
 import bugs from '../../public/data/allfather/bugs.json' with { type: 'json' };
 import audits from '../../public/data/maat/runs.json' with { type: 'json' };
-import type { Project } from './projects';
+import { benchmark, projects, type Project } from './projects';
+import type { pro } from './portfolio';
+
+function series(project: Project, key: string, rowName: string, columns: string[]) {
+  const table = benchmark(project, key, ...columns);
+  const row = table.rows.find(r => r[0] === rowName);
+  if (!row) throw Error(`Missing ${project.name} row for ${rowName}`);
+  return columns.map(c => parseFloat(row[table.columns.indexOf(c)].replaceAll(',', '')));
+}
 
 interface Sample {
   label: string;
@@ -17,17 +25,27 @@ interface Comparison {
 
 // Resolve the homepage charts at build time from the case study tables and
 // saved runs. Only the short sets of plotted numbers go to the browser.
-export function comparison(project: Project): Comparison {
+export function comparison(project: Project | typeof pro): Comparison {
   switch (project.slug) {
+    case 'epzero-pro': {
+      const source = projects.find(p => p.slug === 'epzero')!;
+      return {
+        name: 'Compare datasets',
+        rows: ['Pro 1.4 SAH4', 'OSS 1.3 auto', 'Glass'],
+        samples: ['GIST', 'COCO', 'GooAQ'].map(label => ({
+          label, caption: 'Queries/s · 100 neighbors · 95% recall floor',
+          values: series(source, 'Dataset, k', label + ', 100', ['Pro SAH4', 'OSS auto', 'Glass']),
+        })),
+      };
+    }
     case 'epzero':
       return {
         name: 'Search dataset',
         rows: ['Epzero', 'hnswlib', 'FAISS HNSW'],
         samples: ['GIST', 'COCO', 'GooAQ'].map(label => {
-          const row = project.results[0].rows.find(row => row[0] === label + ', 10')!;
           return {
-            label, caption: 'Queries/s · 10 neighbors · 95% recall floor',
-            values: [row[1], row[4], row[5]].map(n => Number(n.replaceAll(',', ''))),
+            label, caption: 'OSS 1.3 · queries/s · 10 neighbors · 95% recall floor',
+            values: series(project, 'Dataset, k', label + ', 10', ['OSS auto', 'hnswlib', 'FAISS HNSW']),
           };
         }),
       };
@@ -51,7 +69,7 @@ export function comparison(project: Project): Comparison {
           { label: 'Size', caption: 'Recording size in KiB · lower is smaller', test: 'vcrpy: recording size' },
           { label: 'Crash', caption: 'Calls saved after a forced stop at call 30', test: 'vcrpy: calls kept after kill -9 at call 30' },
         ].map(({ label, caption, test }) => ({
-          label, caption, values: project.results[1].rows.find(row => row[0] === test)!.slice(1).map(parseFloat),
+          label, caption, values: series(project, 'Comparison', test, ['Khonsu', 'Other']),
         })),
       };
     case 'maat':

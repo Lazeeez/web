@@ -82,7 +82,7 @@ html {
   background: var(--paper);
   transition: background-color 0.3s ease;
   -webkit-text-size-adjust: 100%;
-  scroll-padding-top: 7rem;
+  scroll-padding-top: 3.75rem;
 }
 
 body {
@@ -529,9 +529,10 @@ html {
   scrollbar-color: var(--line-strong) transparent;
   hanging-punctuation: first;
 }
-section[id] {
-  scroll-margin-top: 4rem;
-}
+  /* Long case studies also have a sticky contents bar. */
+  .toc ~ .wrap section[id] {
+    scroll-margin-top: 3.5rem;
+  }
 .text-link {
   font-family: inherit;
 }

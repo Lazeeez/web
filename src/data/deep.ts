@@ -153,13 +153,13 @@ export const deep: Record<string, Deep> = {
         ],
       },
       {
-        title: 'On bugs fixed since mid-October',
-        note: 'A nightly job scores bugs that popular projects fixed that week, in six languages. Nothing is tuned on them. Bugs fixed up to 12 December 2026.',
+        title: 'Nightly evaluation · 22 December 2026',
+        note: 'A nightly job scores bugs that popular projects fixed that week, in six languages. Nothing is tuned on them. This snapshot covers fixes merged from 8 October to 21 December 2026.',
         columns: ['Bugs', 'Count', 'Function in top 10', 'File in top 10'],
         rows: [
-          ['All, from 46 projects', '1,632', '70.8%', '88.8%'],
-          ['Projects the rankers never trained on', '856', '72.3%', '87.7%'],
-          ['Projects the rankers trained on', '776', '69.1%', '90.0%'],
+          ['All, from 46 projects', '1,880', '70.7%', '89.0%'],
+          ['28 projects unseen during training', '1,020', '71.9%', '88.2%'],
+          ['18 projects represented in training', '860', '69.3%', '90.0%'],
         ],
         highlight: 0,
       },

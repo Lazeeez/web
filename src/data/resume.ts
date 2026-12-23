@@ -116,11 +116,11 @@ export const resume = {
         {
           ...ngs,
           points: [
-            'Owned retrieval, LLM inference and API gateway services. Worked with the NGS team on model training and refinement.',
-            'Raised recall@10 from 71% to 89% across 2 million documents for retrieval-augmented generation (RAG). Combined BM25 and vector search with a cross-encoder reranker.',
+            'Owned retrieval, LLM inference and the API gateway. Helped build NGS from scratch and train its models.',
+            'Raised RAG recall@10 from 71% to 89% on 2 million documents with BM25, vector search and reranking.',
             did.batching,
             did.firstToken,
-            'Built a gateway that handled 500 concurrent streams with 25 ms p99 overhead. Rate limiting, circuit breakers and automatic failover between inference servers helped maintain 99.9% availability.',
+            'Served 500 concurrent streams at 25 ms p99 gateway overhead with rate limits, circuit breakers and failover.',
           ],
         },
         {
@@ -142,13 +142,12 @@ export const resume = {
         points: [
           did.logins,
           'Designed multi-provider SMS routing that maintained about 99% availability during provider outages.',
-          did.platform,
-          did.compatibility,
+          'Automated changes across Kubernetes clusters and built the MySQL layer for a MariaDB-to-TiDB migration.',
         ],
       }],
     },
   ],
-  projectsTitle: 'Projects',
+  projectsTitle: 'Selected projects',
   projects: [
     {
       ...project.epzero,
@@ -156,18 +155,28 @@ export const resume = {
       points: [
         'Built an HNSW index with lock-free reads, SIMD kernels and a Go router with quorum writes and epoch fencing.',
         'Served 3,078 queries/s on GIST vs. 282 for hnswlib and 210 for FAISS HNSW (one thread, k=10, 95% recall floor).',
-        'Raised recall from 85.3% to 95.7% by recalibrating search depth as the index grew from 2,000 to 262,000 vectors.',
-        'Checked linearizability across roughly 68,000 simulated operations under crashes and network partitions. Found and fixed two replication bugs that caused duplicate writes and stale reads.',
+        'Restored recall from 85.3% to 95.7% on a growing index. Built a 4-bit compression planner for Epzero Pro.',
+        'Found and fixed two replication bugs by checking linearizability across 68,000 simulated operations.',
       ],
     },
     {
       ...project.allfather,
-      tagline: 'Code search and learning to rank',
+      tagline: 'Code intelligence for developers and AI agents',
       points: [
         'Trained LambdaMART and fine-tuned Qwen3 with LoRA on hard negatives to rank functions for bug reports.',
         built.allfatherLite,
-        built.allfatherHoldout,
-        'Cached embeddings by content hash across Git snapshots, cutting GPU time from 9 hours to about 15 minutes.',
+        'Built a persistent multi-repository index with SQLite caching, Epzero vector search and ten MCP tools.',
+        'Cached embeddings by Git content hash, cutting GPU time from 9 hours to about 15 minutes.',
+      ],
+    },
+    {
+      name: 'Kairo', source: github + '/kairo', dates: '2026',
+      link: { text: 'github.com/Lazeeez/kairo', href: github + '/kairo' },
+      evidence: { text: 'Benchmarks', href: github + '/kairo/blob/main/docs/BENCHMARKS.md' },
+      tagline: 'On-device AI runtime for Windows',
+      points: [
+        'Averaged 95.9 tokens/s with Qwen2.5-1.5B on an RTX 4050 Laptop GPU using ONNX Runtime and DirectML.',
+        'Reused the KV cache to cut CPU time to first token on a follow-up prompt from 3,477 ms to 406 ms.',
       ],
     },
     {
@@ -177,7 +186,6 @@ export const resume = {
         'Built a double-entry ledger and retry-safe payment services with Kotlin, Java, Spring Boot, Kafka and TiDB.',
         'Replayed 4,005 unresolved operations with their original idempotency keys after two simulated ledger crashes.',
         built.maatChaos,
-        built.maatControl,
       ],
     },
   ],
@@ -195,8 +203,8 @@ export const resume = {
   ],
   education,
   skills: [
-    { label: 'Programming', items: 'C++, Python, Java, Kotlin, Go, TypeScript, SQL' },
-    { label: 'Machine learning', items: 'PyTorch, Transformers, CUDA, LoRA, information retrieval, hybrid search, embeddings, LLM inference' },
+    { label: 'Programming', items: 'C++, Python, Java, Kotlin, Go, C#, TypeScript, SQL' },
+    { label: 'Machine learning', items: 'PyTorch, Transformers, CUDA, LoRA, RAG, hybrid search, embeddings, LLM inference, ONNX Runtime' },
     { label: 'Backend', items: 'Spring Boot, REST APIs, gRPC, Kafka, Redis, MySQL, TiDB, concurrency, replication, fault tolerance' },
     { label: 'Infrastructure', items: 'Linux, AWS, Docker, Kubernetes, Terraform, CI/CD, Prometheus, OpenTelemetry' },
     spoken,

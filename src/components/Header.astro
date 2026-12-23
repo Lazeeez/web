@@ -1,13 +1,12 @@
 ---
 import { profile } from '../data/profile';
-import { projects } from '../data/projects';
+import { portfolio } from '../data/portfolio';
 ---
 
 <header class="site-header">
   <div class="wrap bar">
     <a class="brand" href="/" aria-label={`LM, ${profile.name}`}><span class="long">{profile.name}</span><span class="short" aria-hidden="true">LM</span></a>
     <nav aria-label="Primary">
-      <a href="/#experience">Experience</a>
       <div class="menu" data-menu>
         <button type="button" aria-expanded="false" aria-haspopup="true" data-menu-button>
           Projects
@@ -16,7 +15,7 @@ import { projects } from '../data/projects';
         <div class="dropdown" data-menu-list>
           <a href="/#work">All projects</a>
           {
-            projects.map((project) => (
+            portfolio.map((project) => (
               <a href={`/work/${project.slug}`}>
                 <b>{project.name}</b>
                 <span>{project.claim}</span>
@@ -26,6 +25,7 @@ import { projects } from '../data/projects';
           <a class="mobile-research" href="/#research">Research</a>
         </div>
       </div>
+      <a href="/#experience">Experience</a>
       <a href="/#research">Research</a>
       <a href="/#about">About</a>
       <a href="/#contact">Contact</a>

@@ -60,13 +60,10 @@ export async function mount(root: HTMLElement) {
     tile.setAttribute('aria-label', `Search for photos like ${photo.title || `photo ${photo.id}`}`);
     tile.title = photo.author ? `Photo: ${photo.author}, CC BY 2.0` : '';
     tile.style.setProperty('--delay', `${delay}ms`);
-    tile.classList.remove('in');
     const next = thumb(photo);
-    const show = () => {
-      void tile.offsetWidth;
-      tile.classList.add('in');
-    };
+    const show = () => tile.classList.add('in');
     if (image.src === next) return show();
+    tile.classList.remove('in');
     image.onload = show;
     image.onerror = show;
     image.src = next;
@@ -74,6 +71,13 @@ export async function mount(root: HTMLElement) {
 
   const first = config.wall.flatMap((group) => group.ids.slice(0, 3)).slice(0, TILES);
   first.forEach((id, i) => tiles[i] && paint({ id, ...config.wallPhotos[id] }, tiles[i], i * 12));
+
+  function loadFailed() {
+    worker?.terminate();
+    worker = null;
+    ready = fullyLoaded = false;
+    status.textContent = 'Search could not load. Select a photo or query to retry.';
+  }
 
   function boot() {
     if (worker) return;
@@ -107,12 +111,10 @@ export async function mount(root: HTMLElement) {
       } else if (m.type === 'result') {
         if (m.seq === seq) show(m);
       } else if (m.type === 'error') {
-        status.textContent = 'This browser could not start the engine.';
+        loadFailed();
       }
     };
-    worker.onerror = () => {
-      status.textContent = 'This browser could not start the engine.';
-    };
+    worker.onerror = loadFailed;
     worker.postMessage({ type: 'load' });
   }
 
@@ -120,6 +122,7 @@ export async function mount(root: HTMLElement) {
     if (fullyLoaded) worker?.postMessage({ type: 'evaluate', ef: ef() });
   }
 
+  // Only an explicit search should start the nearly 16 MB index download.
   function run(query: Query) {
     last = query;
     if (!ready) {
@@ -178,9 +181,4 @@ export async function mount(root: HTMLElement) {
     if (last) run(last);
     measure();
   });
-
-  for (const type of ['pointerdown', 'keydown', 'touchstart', 'pointermove'] as const) {
-    root.addEventListener(type, boot, { once: true, passive: true });
-  }
-  slider.addEventListener('pointerdown', boot, { once: true });
 }

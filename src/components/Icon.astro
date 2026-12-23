@@ -1,9 +1,12 @@
 ---
 interface Props {
-  name: 'external' | 'arrow' | 'download' | 'lock' | 'mail' | 'down' | 'award' | 'epzero' | 'allfather' | 'khonsu' | 'maat';
+  name: keyof typeof paths;
 }
 
 const paths = {
+  'epzero-pro': 'M2 2h12v5H2zM2 9h12v5H2zM4 4.5h2M4 11.5h2M9 4.5h3M9 11.5h3',
+  kairo: 'M1 7v2M4 4v8M7 1v14M10 5v6M13 3v10M15 7v2',
+  cali: 'M6 2H2v12h4M10 2h4v12h-4M5 8l2 2 4-5',
   mail: 'M1 3h14v10H1z M1 3l7 6 7-6',
   down: 'M8 1v13M2.5 8.5 8 14l5.5-5.5',
   award: 'M5 9 4 15l4-2 4 2-1-6 M13 6a5 5 0 1 1-10 0 5 5 0 1 1 10 0Z',

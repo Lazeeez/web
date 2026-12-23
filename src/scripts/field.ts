@@ -12,19 +12,20 @@ export function startField(root: HTMLElement) {
   const shapes = [...root.querySelectorAll<HTMLButtonElement>('[data-shape]')];
   const motion = root.querySelector<HTMLButtonElement>('[data-motion]')!;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const small = canvas.clientWidth < 460;
-  const cols = small ? 94 : 133;
-  const rows = small ? 46 : 70;
+  const small = matchMedia('(max-width: 940px)').matches;
+  const cols = small ? 88 : 124;
+  const rows = small ? 42 : 62;
   const points = new Float32Array(cols * rows * 4);
   const start = new Float32Array(points.length);
   let shape = 0, blend = 1, time = 0, frame = 0, last = 0;
-  let visible = false, paused = reduce.matches;
+  let visible = false, paused = reduce.matches, playing = false;
+  let width = 0, height = 0, until = 0;
   let mx = 0, my = 0, hovering = false, strength = 0;
   const dark = ['#d53e14', '#fc5221', '#ff7945', '#ffa468', '#ffe0b2'];
   const light = ['#902408', '#ba3710', '#e44e17', '#ff6723', '#c12d08'];
 
   function paint() {
-    if (!ctx || !canvas.width) return;
+    if (!ctx || !width || !visible || document.hidden) return;
     const colors = document.documentElement.dataset.theme === 'light' ? light : dark;
     ctx.globalAlpha = 1;
     ctx.clearRect(0, 0, 660, 480);
@@ -101,26 +102,34 @@ export function startField(root: HTMLElement) {
     }
   }
 
+  // Render a single frame at rest. Pointer input and shape changes request a
+  // short burst of frames. Continuous playback is explicitly opt-in.
+  function wake() {
+    if (!frame && visible && !paused && !document.hidden) frame = requestAnimationFrame(tick);
+  }
+
   function tick(now: number) {
-    frame = requestAnimationFrame(tick);
-    if (last && now - last < 32) return;
+    frame = 0;
+    if (last && now - last < 32) return wake();
     const delta = last ? min(65, now - last) : 0;
     last = now;
-    time += delta * .00067;
+    time += delta * .00067 * (playing ? 1 : min(1, max(0, (until - now) / 500)));
     blend = min(1, blend + delta / 850);
-    strength += (Number(hovering) - strength) * .23;
+    const target = Number(hovering);
+    strength += (target - strength) * .23;
+    if (Math.abs(target - strength) < .01) strength = target;
     paint();
+    if (playing || now < until || blend < 1 || strength !== target) wake();
+    else last = 0;
   }
 
   function sync() {
     cancelAnimationFrame(frame);
-    last = 0;
-    if (visible && !document.hidden) {
-      if (paused) paint();
-      else frame = requestAnimationFrame(tick);
-    }
-    motion.setAttribute('aria-label', paused ? 'Play artwork' : 'Pause artwork');
-    motion.querySelector('path')!.setAttribute('d', paused ? 'M6 4L15 10L6 16Z' : 'M7 4V16M13 4V16');
+    last = frame = 0;
+    paint();
+    if (playing || blend < 1) wake();
+    motion.setAttribute('aria-label', playing ? 'Pause artwork' : 'Play artwork');
+    motion.querySelector('path')!.setAttribute('d', playing ? 'M7 4V16M13 4V16' : 'M6 4L15 10L6 16Z');
   }
 
   shapes.forEach((button, index) => button.addEventListener('click', () => {
@@ -132,12 +141,17 @@ export function startField(root: HTMLElement) {
     sync();
   }));
   motion.addEventListener('click', () => {
-    paused = !paused;
-    if (paused) strength = 0;
+    playing = !playing;
+    paused = !playing;
+    if (paused) {
+      strength = 0;
+      blend = 1;
+    }
     sync();
   });
   reduce.addEventListener('change', () => {
     if (reduce.matches) {
+      playing = false;
       strength = 0;
       paused = true;
       blend = 1;
@@ -146,18 +160,25 @@ export function startField(root: HTMLElement) {
   });
   canvas.addEventListener('pointermove', event => {
     if (paused) return;
-    const bounds = canvas.getBoundingClientRect();
-    mx = (event.clientX - bounds.left) * 660 / bounds.width;
-    my = (event.clientY - bounds.top) * 480 / bounds.height;
+    if (!width || !height) return;
+    mx = event.offsetX * 660 / width;
+    my = event.offsetY * 480 / height;
     hovering = true;
+    until = performance.now() + 700;
+    wake();
   });
-  canvas.addEventListener('pointerleave', () => { hovering = false; });
-  new ResizeObserver(() => {
-    const scale = min(2, devicePixelRatio);
-    canvas.width = Math.round(canvas.clientWidth * scale);
-    canvas.height = Math.round(canvas.clientHeight * scale);
+  canvas.addEventListener('pointerleave', () => {
+    hovering = false;
+    wake();
+  });
+  new ResizeObserver(([entry]) => {
+    width = entry.contentRect.width;
+    height = entry.contentRect.height;
+    const scale = min(1.5, devicePixelRatio);
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
     ctx.setTransform(canvas.width / 660, 0, 0, canvas.height / 480, 0, 0);
-    if (visible && paused) paint();
+    paint();
   }).observe(canvas);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;

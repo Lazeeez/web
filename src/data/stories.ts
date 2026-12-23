@@ -14,7 +14,6 @@ export interface Section {
 
 export interface Story {
   summary: string;
-  glance: { label: string; value: string }[];
   idea: string[];
   built: Item[];
   how: Section[];
@@ -25,17 +24,10 @@ export interface Story {
 export const stories: Record<string, Story> = {
   epzero: {
     summary:
-      'I built a C++20 vector database that recalibrates search as new data arrives. On an index that grew from 2,000 to 262,000 rows, recalibration raised recall from 85.3% to 95.7% against a 95% target.',
-    glance: [
-      { label: 'Role', value: 'Sole engineer' },
-      { label: 'Research', value: 'Manuscript in preparation · targeting SIGIR 2027' },
-      { label: 'Ships as', value: 'pip install epzero (MIT) and a commercial Pro edition' },
-      { label: 'Runs on', value: 'Linux, macOS, Windows, ARM64, WebAssembly, CUDA GPUs' },
-    ],
+      'I built a C++20 vector database with lock-free reads, SIMD distance kernels and a replicated storage layer. It powers local code search in Allfather and document retrieval in Kairo.',
     idea: [
-      'For a retrieval system that answers questions over millions of passages, checking every passage can be expensive. A graph index searches a fraction of them. The trade-off is that it can miss the right one.',
-      'Most engineers only meet this through a library call. I wanted to understand every layer, so I built all of it: the graph algorithm, the distance kernels, lock-free concurrency, quantization, a crash-safe storage engine, replication with failover and a browser build. The rule was that every design choice had to be measured against the best existing libraries. Anything that didn’t pay off had to be removed.',
-      'An index tuned on launch day can lose recall as the collection changes. I wanted the database to tell me when this happened, explain which documents it missed and adapt its search effort automatically.',
+      'The index worked well on launch day. Then I grew it from 2,000 to 262,000 vectors and recall fell to 85.3%. I added a monitor that checks sample queries against exact answers and adjusts the search effort. Recall recovered to 95.7% against a 95% target.',
+      'I wanted a way to spot a second problem even before queries arrive. Later insertions can have too few incoming links for a graph walk to reach them reliably. Version 1.4 adds a connectivity check and targeted repair through Python and the REST API.',
     ],
     built: [
       { title: 'The HNSW engine', body: 'A layered proximity graph with the paper’s diversity heuristic, lock-free search and 8-bit or 4-bit codes with exact re-ranking.' },
@@ -47,6 +39,7 @@ export const stories: Record<string, Story> = {
       { title: 'A replicated cluster', body: 'C++ data nodes behind a Go router, with sharding, epoch-fenced replication, quorum writes, failover and TLS with token auth end to end. Strong reads are checked for linearizability.' },
       { title: 'An optional GPU backend', body: 'A CUDA build adds exact search on Tensor Cores and a warp-cooperative HNSW walk on 8-bit codes, re-ranked exactly on the GPU. It can shard an index across several GPUs. CPU builds need no CUDA.' },
       { title: 'Self-configuring builds', body: 'epzero.build(vectors) picks the compression, the graph build and the search effort for your data and recall target. It saves each choice with its reason in the index.' },
+      { title: 'Graph repair', body: 'In 1.4.0, in_degree_stats() counts incoming links without issuing queries. repair_tail() reconnects weakly linked vectors within the existing graph capacity. I exposed repair through Python and the REST server.' },
       { title: 'Upkeep after the build', body: 'health() reports drift and growth with plain advice. auto_maintain() runs only the repairs it calls for. A dry run lists them first. A growing index recalibrates itself. A query unlike the data switches to an exact full-dimension walk.' },
       { title: 'A Python package', body: 'pip install epzero on Linux, macOS and Windows, under a 1.0 compatibility contract. LangChain, LlamaIndex and Haystack stores pass each framework’s own test suite. Retried imports apply once. An embedding fingerprint stops a collection from mixing two models.' },
       { title: 'A REST server', body: 'epzero-serve puts a collection behind HTTP with an OpenAPI 3.0 schema, token auth, TLS, request ids, idempotency keys and Prometheus metrics. Past its concurrency limit it answers 503 with Retry-After instead of queuing.' },
@@ -54,6 +47,14 @@ export const stories: Record<string, Story> = {
       { title: 'Epzero Pro', body: 'A commercial edition built on SAH-SQ4, a 4-bit quantization I designed for long embeddings and text-to-image search, with memory-mapped indexes that take live writes through a crash-safe overlay.' },
     ],
     how: [
+      {
+        id: 'deployments',
+        title: 'The same engine in two applications',
+        paragraphs: [
+          'In Allfather, repeated searches across a large repository can amortize the cost of a graph index. I made Epzero an optional backend and kept exact search for small collections and one-off evaluation snapshots.',
+          'In Kairo, I needed to match both natural-language questions and identifiers from source files. I combined vector results with BM25 keyword results and ran the index locally, alongside the inference process.',
+        ],
+      },
       {
         title: 'Search turned out to be a memory problem',
         paragraphs: [
@@ -103,29 +104,51 @@ export const stories: Record<string, Story> = {
   },
   allfather: {
     summary:
-      'I trained a ranker to find the functions behind a bug report. On SWE-bench Lite, it raised the share of bugs with a correct function in the top ten from 32.6% for keyword search to 79.4% with a fine-tuned reranker.',
-    glance: [
-      { label: 'Role', value: 'Sole engineer and researcher' },
-      { label: 'Research', value: 'Manuscript in preparation · targeting ISSTA 2027' },
-      { label: 'Tests', value: '341 Python, 97 unit and 71 end-to-end' },
-      { label: 'Ships as', value: 'Website, GitHub Action, research pipeline' },
-    ],
+      'I built a code search engine that takes a bug report and ranks the functions likely to need a fix. Developers can use it from a terminal, an editor or a browser. Coding agents can query the same local index through ten MCP tools.',
     idea: [
-      'A bug report says what went wrong, not where. In a large repository the answer is one of tens of thousands of functions. The report may name it, quote a stack trace through it or only describe a symptom. AI agents can find it by exploring, but the published ones cost tens of cents per bug and take minutes.',
-      'My question was how far a cheap, well-measured retrieval cascade could go. So I started with the evaluation, not the search engine. The query is the real issue text. The answer key is the set of functions the maintainers’ actual fix changed. Every issue is searched at the commit where it was reported, because searching at HEAD leaks the fix.',
-      'That harness shaped everything after it. Each idea had to beat the previous system on data it hadn’t seen, with a paired significance test, or it was dropped. Several ideas that sounded right were dropped.',
+      'A traceback often names the code that noticed the error. The fix may belong several calls away. I combined identifiers, embeddings, traceback frames and Git history, then trained a ranker to order the candidates.',
+      'On 291 SWE-bench Lite bugs with function-level fixes, plain BM25 retrieved a changed function in the first ten results for 95 bugs. The full pipeline reached 231. You can inspect each prediction against the actual patch below.',
     ],
     built: [
+      { title: 'Incremental indexing', body: 'I parallelized cold parsing, cached file-level work in SQLite and saved compiled BM25 and call-graph snapshots. Filesystem events refresh changed files while the daemon keeps multiple repositories in memory.' },
+      { title: 'Code and symbol search', body: 'A trigram index narrows literal and regular-expression searches before matching. Developers can combine language, path and symbol filters with semantic search.' },
+      { title: 'Editor and agent tools', body: 'The VS Code and Cursor extension registers the MCP server. Neovim can open results through Telescope or Quickfix. Agents can request references, call neighbors, Git co-changes and a compact context pack.' },
+      { title: 'Browser access to local code', body: 'Developers can open a folder directly or connect the browser to the local daemon. They can inspect a traceback, follow call edges and export a shortlist with source context.' },
       { title: 'An evaluation harness', body: 'Runs every retriever over SWE-bench at the right commit, with bootstrap intervals, per-repository breakdowns and a log of every test-set evaluation.' },
       { title: 'A code-aware index', body: 'Tree-sitter chunks every function. The tokenizer splits get_queryset and HTTPServerError while keeping the whole identifier too.' },
       { title: 'Hybrid retrieval', body: 'BM25 and code embeddings fail differently, so z-score fusion beats either one alone.' },
       { title: 'A learned ranker', body: 'LambdaMART over 52 features: retrieval scores, traceback frames, mentioned names, git history and fixes of similar earlier issues.' },
       { title: 'A fine-tuned reranker', body: 'A cross-encoder with LoRA adapters trained on in-domain hard negatives, running on the top 20 with a shared-prefix KV cache.' },
       { title: 'A browser pipeline', body: 'A TypeScript port of the engine running in Web Workers, with Tree-sitter in WebAssembly and static embeddings on the device.' },
-      { title: 'A GitHub Action', body: 'Comments on new issues with the functions most likely to need the fix.' },
+      { title: 'GitHub integration', body: 'A GitHub Action comments on new issues with likely functions. A browser extension opens Allfather directly from a repository, issue or pull request.' },
       { title: 'A nightly accuracy job', body: 'Collects bugs that popular projects fixed that week, runs the website’s pipeline at the commit before each fix and publishes the score.' },
     ],
     how: [
+      {
+        id: 'local-search',
+        title: 'When a vector index earns its build time',
+        paragraphs: [
+          'The benchmark searched each commit once. I measured a break-even point around 10,000 queries on the same snapshot, so I kept exact search for that workload. A local development session can revisit the same repository for days.',
+          'In automatic mode the local engine considers Epzero at 4,096 indexed code units by default. It can reuse a saved HNSW index on later runs. Small indexes and installations without Epzero can still use exact search. Developers can force either path for comparisons.',
+          'The local runtime supports an offline int8 embedding model and optional ONNX embeddings. A resident process handles repeated CLI and browser requests so each query does not have to rebuild the repository.',
+        ],
+      },
+      {
+        id: 'agent-tools',
+        title: 'Giving a coding agent a way to check the ranking',
+        paragraphs: [
+          'I added read-only diagnostic probes so an agent can check a symbol, reference or caller before committing to the first suggestion. Git co-change history and diff impact analysis give it other ways to identify files that might need a coordinated edit.',
+          'An optional fourth stage considers multiple candidates together, with call-graph clustering available to group related code. It can use Ollama, vLLM or a configured provider. This path is separate from the GPU cross-encoder that produced the published 580-bug score.',
+          'I built paired evaluation runners to test listwise ranking and retrieval anchoring. The question is whether a suggested location helps an agent find a fix or distracts it when the first result is wrong. Those experiments are ongoing.',
+        ],
+      },
+      {
+        title: 'Searching unfamiliar languages',
+        paragraphs: [
+          'I kept dedicated parsers for six languages and added structural parsing for at least 45 others. When a grammar is available for C++, C#, Ruby or PHP, the engine can use its syntax tree. Remaining text files fall back to blocks of code.',
+          'To measure how the ranker transfers, I evaluated 95 issues across C++, C#, Kotlin, PHP and Ruby. A shared reranker with clustering found a changed function in the top ten on 79 cases and a changed file on 85. I flag lower-tier results as uncalibrated when their scores lack the same evidence as the dedicated parsers.',
+        ],
+      },
       {
         id: 'research',
         title: 'Locating bugs across six languages',
@@ -158,7 +181,6 @@ export const stories: Record<string, Story> = {
         title: 'Making it fast enough to matter',
         paragraphs: [
           'Most files in a snapshot are byte-identical to a file already indexed, so work is memoized by git blob id: 188,880 files cost 26,159 parses. Embeddings are keyed by content hash, so 6.67 million unit slots became 185,000 distinct texts, about 15 minutes of GPU instead of 9 hours. BM25 weights live in a sparse matrix, so a query is a column slice and one mat-vec at 0.4 ms.',
-          'I also didn’t use HNSW, despite having written a vector database. Each snapshot answers one query, so an index would need about 10,000 queries to repay its build. Exact search is faster here and lossless.',
         ],
       },
       {
@@ -173,26 +195,21 @@ export const stories: Record<string, Story> = {
     exhibitIntro:
       'These are the real per-issue results from my evaluation logs. Each square is one bug, filled when the function the maintainers changed reached the top 10. Press through the stages to see what each idea bought, then click a square to audit it against the real pull request.',
     achieved: [
-      '77.6% function hit@10 on 580 recent bugs in six languages, level with SweRank’s retriever (76.9%) and far ahead of every frontier model asked once (52.6% at best).',
+      '77.6% function hit@10 on 580 recent bugs in six languages, statistically comparable with SweRank’s retriever at 76.9%.',
       'In the browser alone, 76.3% on the 198-bug agent subset, just ahead of the free gpt-6-luna coding agent (75.3%).',
       '79.4% of 291 SWE-bench Lite bugs had a changed function in the top 10, out of up to 30,836 candidates, up from 32.6% for plain BM25.',
       '79.7% on a sealed holdout of 311 bugs from 184 projects outside its training data, scored once after freezing the system with every model hashed.',
-      'Nightly evaluation through 12 December 2026, 70.8% on 1,632 bugs from 46 projects since mid-October.',
+      'The 22 December nightly report covered 1,880 bugs from 46 projects. Allfather put a changed function in the top ten on 70.7% of bugs and a changed file on 89.0%.',
     ],
   },
 
   khonsu: {
     summary:
-      'A coding agent passed and failed the same tests across repeated runs on five of eight tasks. I built a debugger that records model calls, tool results and workspace changes so developers can reproduce a failure offline.',
-    glance: [
-      { label: 'Role', value: 'Sole engineer' },
-      { label: 'Code', value: '28,000 lines: C++23, TypeScript, Python' },
-      { label: 'Ships as', value: 'CLI, PyPI and npm SDKs, browser viewer' },
-    ],
+      'I built a C++23 debugger that records an AI agent’s model calls, tool outputs and workspace changes. Developers can replay the failure offline, edit one step and resume from that point.',
     idea: [
-      'AI agents are hard to debug because they never do the same thing twice. In a study on a real coding agent, the same task with the same prompt produced different code in 16 of 16 live re-runs. Tests flipped between pass and fail on 5 of 8 tasks. A bug you saw once is gone on the next run.',
-      'They’re also expensive to iterate on and dangerous to re-run. Editing step 15 of a run means paying for steps 1 to 14 again. Running it again re-sends the email and re-charges the card. Existing tools each cover a piece: tracing products show runs but can’t re-execute them, HTTP cassettes break on any prompt change and framework checkpointers are tied to one framework and ignore the file system.',
-      'The idea behind Khonsu comes from operating systems. If every source of non-determinism passes through one recorded door, then a run becomes data. You can replay it, seek to any moment and fork it, the way a debugger or a database treats history.',
+      'I gave a coding agent eight tasks. On five, the tests switched between passing and failing across live runs. To debug a specific failure I needed to preserve exactly what the agent saw, including tool responses.',
+      'My first implementation reproduced only 13 of 24 replays. A test runner printed a slightly different elapsed time on every run, changing the next model request. I separated the effect of re-running a tool from the response shown to the agent. Khonsu reports differences but feeds the recorded output back into the conversation.',
+      'With that fix, all 24 replays matched their recordings with the model server stopped. The study used one model and eight tasks.',
     ],
     built: [
       { title: 'A recording proxy', body: 'One environment variable points any agent at a local proxy. No code changes. It works with any language or framework that speaks an OpenAI-compatible or Anthropic API.' },
@@ -251,16 +268,11 @@ export const stories: Record<string, Story> = {
 
   maat: {
     summary:
-      'When the ledger stops answering, a payment may already have gone through. I built a QR wallet that records the intent before it sends money and can safely retry. After two ledger crashes left 4,005 operations unresolved, replay produced one outcome for each.',
-    glance: [
-      { label: 'Role', value: 'Sole engineer' },
-      { label: 'Code', value: '56,500 lines: Java, Kotlin, JavaScript, Python' },
-      { label: 'Tests', value: '415 JVM tests, 133 edge attack probes' },
-    ],
+      'I built a QR wallet, merchant till and payment backend with a double-entry ledger. I tested how the system recovers when a payment commits but its confirmation never arrives.',
     idea: [
-      'Payment systems rarely fail in the happy path. They fail in the gaps: a response that never arrives, a retry after a timeout, a crash between two writes. If a ledger call times out, the money may or may not have moved. The system has to behave correctly without knowing which.',
-      'I built both sides of the transaction, an installable wallet for customers and a till for merchants, along with an operator console. The wallet uses simulated money. Each payment goes through a double-entry ledger, settlement and reconciliation with a simulated bank.',
-      'A ledger can balance perfectly even when someone was charged twice. I built a verifier that compares the final balances with the original requests, then deliberately disabled duplicate detection to check that the verifier would catch it.',
+      'After I killed the ledger twice during a load test, 4,005 of 6,194 requests to move money had no known outcome. I replayed the intents with their original idempotency keys. All 200 wallets and ten merchant settlements matched the expected outcomes.',
+      'I deliberately disabled duplicate detection in a separate control. The books still balanced because a duplicate transfer has both a debit and a credit. An independent verifier compared each wallet with the original payment intents and caught all 200 incorrect balances.',
+      'These tests used simulated money and a single Docker Compose host. They measure correctness during outages. Some requests failed while services restarted.',
     ],
     built: [
       { title: 'A double-entry ledger', body: 'Append-only postings in Kotlin. It’s the only place a balance exists, it makes no outbound calls and its database user has no permission to update or delete history.' },

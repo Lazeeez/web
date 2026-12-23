@@ -1,7 +1,6 @@
 ---
-import type { Project } from '../data/projects';
 import { comparison } from '../data/comparisons';
-interface Props { project: Project }
+interface Props { project: Parameters<typeof comparison>[0] }
 const { project } = Astro.props;
 const chart = comparison(project);
 const samples = chart.samples.map(s => {
@@ -40,26 +39,6 @@ const initial = samples[0];
   </div>
 </div>
 
-<script>
-  for (const chart of document.querySelectorAll<HTMLElement>('[data-comparison]')) {
-    const controls = chart.querySelector<HTMLElement>('.options')!;
-    const buttons = [...chart.querySelectorAll<HTMLButtonElement>('[data-sample]')];
-    const rows = chart.querySelectorAll('dd');
-    for (const button of buttons) {
-      button.addEventListener('click', () => {
-        const sample = JSON.parse(button.dataset.sample!);
-        for (const b of buttons) b.setAttribute('aria-pressed', String(button === b));
-        chart.querySelector('p')!.textContent = sample.caption;
-        rows.forEach((row, i) => {
-          const { value, fraction } = sample.bars[i];
-          row.querySelector('b')!.textContent = value;
-          row.querySelector('i')!.style.setProperty('--amount', String(fraction));
-        });
-      });
-    }
-    controls.hidden = false;
-  }
-</script>
 
 <style>
   .compare {

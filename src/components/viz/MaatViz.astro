@@ -1,14 +1,15 @@
 ---
-import { projects } from '../../data/projects';
+import { benchmark, projects } from '../../data/projects';
 
-const rows = projects.find((p) => p.slug === 'maat')!.results[0].rows;
+const table = benchmark(projects.find(p => p.slug === 'maat')!, 'Run', 'Failed');
+const rows = table.rows.map(row => [row[0], row[table.columns.indexOf('Failed')]]);
 ---
 
 <figure class="viz">
   <figcaption>13 runs: requests failed, correctness verified</figcaption>
   <ol class="board">
     {
-      rows.map(([name, , failed]) => (
+      rows.map(([name, failed]) => (
         <li>
           <span class="name">{name}</span>
           <span class="track"><span class="fill" style={`width:${parseFloat(failed)}%`} /></span>

@@ -5,7 +5,8 @@ export default defineConfig({
   trailingSlash: 'never',
   build: {
     format: 'file',
-    inlineStylesheets: 'never',
+    // Inline small component styles. Keep the larger shared sheets cacheable.
+    inlineStylesheets: 'auto',
   },
   devToolbar: { enabled: false },
   server: {
@@ -15,6 +16,6 @@ export default defineConfig({
     },
   },
   vite: {
-    build: { assetsInlineLimit: 0 },
+    build: { assetsInlineLimit: 3200 },
   },
 });

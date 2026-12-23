@@ -1,16 +1,19 @@
 # Lajat Manekar's portfolio
 
-A static [Astro](https://astro.build) site. All page content lives in `src/data/`.
+A static [Astro](https://astro.build) site. `src/data/portfolio.ts` sets the project order and role filters. `src/data/briefs.ts` holds case study headlines, versions and evidence links. Kairo, Cali and Epzero Pro use dedicated pages under `src/pages/work/`. The other four use `[slug].astro`.
 
 ```sh
 npm install
 npm run dev      # local development
+npm test         # build, type-check and run Chrome smoke tests
+npm run previews # rebuild social preview cards with Chrome
 npm run build    # production output in dist/
 npm run preview  # serves dist/. Judge speed here, because `npm run dev` is unoptimized
 npm run resume   # rebuilds the site, then the résumé PDF and text from src/data/resume.ts
 ```
 
-## Deploying to Cloudflare Pages
+## Verification and deployment
 
-Connect this repository in Cloudflare Pages with the build command `npm run build` and the output directory `dist`,
-then add `lajatbeinga.dev` as a custom domain. `public/_headers` sets the security and cache headers.
+The browser checks use Playwright Core with locally installed Chrome. They exercise the built site at desktop and mobile sizes, check navigation and search metadata, and simulate failed diagram and photo downloads. Run `npm run previews` after changing a project headline.
+
+The production Cloudflare Worker serves static assets from `dist/` on both domains configured in `wrangler.jsonc`. Wrangler runs `npm run resume` before deployment, which requires Tectonic on PATH or in `.tools/tectonic/`. The local website build and tests use the checked-in résumé files. `public/_headers` controls security, indexing and caching.

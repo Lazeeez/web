@@ -97,9 +97,22 @@ async function load() {
   axes = new Float32Array(fullDim * fullDim);
   scales = new Float32Array(fullDim);
 
-  const module = await (await import(/* @vite-ignore */ `${BASE}epzero.js`)).default();
-  const graphBytes = fetch(`${BASE}graph.bin`).then((r) => r.arrayBuffer()).then((b) => new Uint8Array(b));
-  fetch(`${BASE}photos.json`).then((r) => r.json()).then((value) => (photos = value));
+  // A result needs both the graph and the photo metadata. Download them
+  // alongside the vectors, but never advertise a searchable index without them.
+  const [module, graph, metadata, response] = await Promise.all([
+    import(/* @vite-ignore */ `${BASE}epzero.js`).then(m => m.default()),
+    fetch(`${BASE}graph.bin`).then(async r => {
+      if (!r.ok) throw new Error('Graph unavailable');
+      return new Uint8Array(await r.arrayBuffer());
+    }),
+    fetch(`${BASE}photos.json`).then(r => {
+      if (!r.ok) throw new Error('Photo metadata unavailable');
+      return r.json() as Promise<Photos>;
+    }),
+    fetch(`${BASE}vectors.v2.bin`),
+  ]);
+  if (!response.ok || !response.body || metadata.path.length !== count) throw new Error('Incomplete photo index');
+  photos = metadata;
 
   let end = 0;
   let lo = 0;
@@ -110,8 +123,7 @@ async function load() {
     return end;
   });
   const total = ends[ends.length - 1];
-  const response = await fetch(`${BASE}vectors.v2.bin`);
-  const reader = response.body!.getReader();
+  const reader = response.body.getReader();
   const file = new Uint8Array(total);
   let length = 0;
   let stage = 0;
@@ -126,12 +138,13 @@ async function load() {
       addBlock(file, stage === 0 ? 0 : ends[stage - 1], stage === 0 ? 0 : config.stages[stage - 1], config.stages[stage]);
       const next: Collection = new module.Collection();
       next.load(codes, scales.subarray(0, dim), dim);
-      next.loadGraph(graphFor(await graphBytes, dim), config.M, config.efConstruction);
+      next.loadGraph(graphFor(graph, dim), config.M, config.efConstruction);
       collection = next;
       postMessage({ type: 'ready', dims: dim, fullDim, count, ms: performance.now() - started });
       stage++;
     }
   }
+  if (length !== total) throw new Error('Vector download interrupted');
 }
 
 function describe(id: number) {

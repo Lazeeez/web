@@ -1,0 +1,42 @@
+---
+import Study from '../../layouts/Study.astro';
+import { kairo } from '../../data/portfolio';
+---
+<Study
+  project={kairo}
+  introduction="I built a Windows command bar that can translate a screen selection, transcribe a meeting and answer questions about local files. After setup, the default path runs entirely on the laptop, from OCR and speech recognition to answer generation."
+  prompt="Which work belongs on the GPU? I profiled the same Qwen2.5-1.5B INT4 model on an RTX 4050 Laptop GPU and a Core i5-13420H under Windows 11. Compare a summary on both devices, then see what happens when the CPU reuses a conversation."
+  report="docs/BENCHMARKS.md"
+  reportLabel="Read the hardware report"
+>
+  <section id="runtime">
+    <h2>Sharing the GPU with other apps</h2>
+    <div>
+      <p>A desktop assistant has to give memory back when someone starts a game or switches to another GPU-heavy app. I separated the WPF interface from the inference process and streamed tokens over a Windows named pipe. Cancelling in the interface stops generation in the runtime.</p>
+      <p>I keep one language model resident at a time. A watchdog checks fullscreen activity and GPU memory. With less than 900 MB free and 15 seconds of inactivity, it can release the model. A nonblocking lock protects active generation. I log each release through Windows Event Tracing so I can <a href="https://github.com/Lazeeez/kairo/blob/main/docs/adr/006-epzero-vector-store-and-idle-vram.md">inspect the decision</a> alongside the GPU timeline.</p>
+      <p>One early model dropped to 3.3 tokens per second when control-flow nodes prevented DirectML graph capture. I switched to compatible INT4 graphs. The fast Qwen2.5 model averaged 95.9 tokens per second across summaries, C# generation and translation. Kairo 4.1 also offers Qwen3-4B with optional reasoning.</p>
+    </div>
+  </section>
+  <section id="retrieval">
+    <h2>From a meeting to a searchable answer</h2>
+    <div>
+      <p>I captured microphone and system audio separately so a transcript can distinguish the user from the meeting. Silero detects speech and Whisper transcribes it. The user can then add the transcript to the same index as PDFs, notes and code.</p>
+      <p>I connected <a href="/work/epzero">Epzero</a>, my C++ search engine, over a local process pipe. Keyword matching preserves identifiers and semantic search finds related passages in English and Japanese. Content hashes let the index skip unchanged files.</p>
+      <p>On 25,000 chunks, the vector search alone took 0.624 ms at p95 with 94.3% recall@10 across 100 queries. Transcription, embedding and answer generation are separate costs.</p>
+    </div>
+  </section>
+  <section id="privacy">
+    <h2>What can leave the device?</h2>
+    <div>
+      <p>I separated model installation from inference. The model manager checks a signed catalog of 18 models and verifies file hashes before use. The user can run a query over a private transcript without connecting to a remote model.</p>
+      <p>Remote inference requires the user to turn off strict local mode and configure an endpoint. I added <a href="https://github.com/Lazeeez/kairo/blob/main/docs/PRIVACY_SECURITY.md">local routing checks</a> for identifiers, credentials and confidential text. A multilingual entity detector can catch names in English and Japanese that fixed patterns miss. Detection can still miss sensitive data, so local mode remains the default.</p>
+    </div>
+  </section>
+  <section id="tradeoff">
+    <h2>Where the CPU won</h2>
+    <div>
+      <p>The intent classifier was small enough that moving work to the GPU cost more than computing it. At the same FP32 precision, p95 latency was 0.63 ms on CPU and 1.76 ms on DirectML. Quantizing the CPU model to INT8 brought that down to 0.41 ms.</p>
+      <p>That gave me a practical split. Keep short routing decisions on the CPU and save GPU memory for generating the response.</p>
+    </div>
+  </section>
+</Study>
