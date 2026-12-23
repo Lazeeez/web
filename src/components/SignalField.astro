@@ -1,20 +1,22 @@
 ---
+import { words } from '../i18n';
+const t = words(Astro.url);
 const shapes = [
-  { name: 'Wave', path: 'M1 10Q5 -3 10 10T19 10M1 15Q5 2 10 15T19 15' },
-  { name: 'Orbit', path: 'M10 2a8 8 0 1 0 .01 0M2 14Q-1 11 8 7T18 6Q21 9 12 13T2 14Z' },
-  { name: 'Helix', path: 'M1 4C9 4 11 16 19 16M1 16C9 16 11 4 19 4M4 6V14M16 6V14' },
+  { name: t('Wave', '波'), path: 'M1 10Q5 -3 10 10T19 10M1 15Q5 2 10 15T19 15' },
+  { name: t('Orbit', '軌道'), path: 'M10 2a8 8 0 1 0 .01 0M2 14Q-1 11 8 7T18 6Q21 9 12 13T2 14Z' },
+  { name: t('Helix', 'らせん'), path: 'M1 4C9 4 11 16 19 16M1 16C9 16 11 4 19 4M4 6V14M16 6V14' },
 ];
 ---
 
 <div class="signal" data-signal>
   <canvas aria-hidden="true" data-field></canvas>
-  <div class="controls" role="group" aria-label="Particle artwork" hidden>
+  <div class="controls" role="group" aria-label={t('Particle artwork', '粒子の形を選ぶ')} hidden>
     {shapes.map(({ name, path }, i) => (
       <button type="button" data-shape aria-pressed={String(i === 0)}>
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d={path} /></svg>{name}
       </button>
     ))}
-    <button type="button" data-motion aria-label="Play artwork">
+    <button type="button" data-motion aria-label={t('Play artwork', '動きを再生')}>
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4L15 10L6 16Z" /></svg>
     </button>
   </div>

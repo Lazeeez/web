@@ -1,0 +1,120 @@
+---
+// 職務経歴書 as a web page. The print button gives an A4 PDF.
+import Base from '../../layouts/Base.astro';
+import { profile } from '../../data/profile';
+import { cases } from '../../data/ja/cases';
+import { education, jobs, pr, research, skills } from '../../data/ja/profile';
+
+const date = new Date().toLocaleDateString('ja-JP', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Tokyo' });
+const own = (['kairo', 'epzero', 'allfather'] as const).map((slug) => ({ slug, name: { kairo: 'Kairo（Windows向けオンデバイスAIアシスタント）', epzero: 'Epzero（C++20製ベクトル検索エンジン）', allfather: 'Allfather（バグの修正箇所を探すAIコード検索）' }[slug], ...cases[slug] }));
+const strengths = [
+  'WindowsアプリとオンデバイスAIの開発（C#、WPF、ONNX Runtime、DirectML）',
+  '検索、LLMの推論、APIゲートウェイの設計から本番リリースまで',
+  'C++による性能改善（SIMD、並列処理、メモリ配置）',
+  '障害を前提とした分散システムの設計と検証',
+  '日本語での技術共有と、英語での国際的な共同開発',
+];
+---
+
+<Base title="職務経歴書｜ラジャット マネカール" description="ラジャット マネカールの職務経歴書。NECでの生成AI基盤・分散ストレージ開発、個人で企画から公開まで手がけたAI製品、技術スキル、学歴、自己PR。">
+  <div class="page">
+    <div class="tools">
+      <p>印刷画面で「PDFに保存」を選ぶと、A4のPDFとして保存できます。</p>
+      <p class="buttons"><button class="btn btn-primary" type="button" data-print>印刷・PDF保存</button><a class="btn" href="/Lajat_Manekar_Resume.pdf" download>英語版PDF</a></p>
+    </div>
+    <article class="sheet">
+      <h1>職務経歴書</h1>
+      <p class="right">{date}現在<br />氏名　ラジャット マネカール（Lajat Manekar）</p>
+      <p class="contact">東京都 ／ <a href={`mailto:${profile.email}`}>{profile.email}</a> ／ <a href="https://lajatbeinga.dev/ja">lajatbeinga.dev/ja</a> ／ <a href={profile.github}>github.com/Lazeeez</a></p>
+
+      <section><h2>職務要約</h2>
+        <p>AIを実際に使える製品に仕上げるソフトウェアエンジニアです（実務経験約4年）。現在はNECに配属され、生成AI基盤「NEC Generative AI Service」で、検索、LLMの推論、APIゲートウェイの主担当として、設計から本番リリース、改善までを担っています。分散ストレージ「HYDRAstor」では、バックエンドの開発と性能改善を担当しています。</p>
+        <p>個人では、PCの中だけで動くAIアシスタント「Kairo」をはじめ、検索エンジンや開発者向けツールを、企画から公開まで一人で手がけました。</p>
+      </section>
+      <section><h2>活かせる経験・知識・技術</h2><ul>{strengths.map((text) => <li>{text}</li>)}</ul></section>
+
+      <section><h2>職務経歴</h2>
+        {jobs.map((job) => (
+          <div class="job">
+            <h3><span>{job.period}</span>{job.company}</h3>
+            <p class="small">{job.note}</p>
+            {job.roles.map((role) => (
+              <div class="entry">
+                <h4>{role.name}</h4>
+                <p>{role.summary}</p>
+                <dl><div><dt>担当工程</dt><dd>{role.phases}</dd></div><div><dt>使用技術</dt><dd>{role.stack}</dd></div></dl>
+                <ul>{role.points.map((text) => <li>{text}</li>)}</ul>
+              </div>
+            ))}
+          </div>
+        ))}
+        <p class="small">※守秘義務のため、NECでの業務の詳細な構成や数値は記載を控えています。</p>
+      </section>
+
+      <section><h2>個人開発（企画から公開まで）</h2>
+        {own.map((item) => (
+          <div class="entry">
+            <h4><a href={`/ja/work/${item.slug}`}>{item.name}</a></h4>
+            <p>{item.intro}</p>
+            <dl><div><dt>期間・体制</dt><dd>{item.facts[0][1]}　{item.facts[1][1]}</dd></div><div><dt>担当</dt><dd>{item.facts[2][1]}</dd></div><div><dt>使用技術</dt><dd>{item.facts[3][1]}</dd></div></dl>
+            <ul>{item.works.map((work) => <li><b>{work.title}</b>：{work.action}{work.result}</li>)}</ul>
+          </div>
+        ))}
+        <p class="small">性能の数値は、すべて自身の計測によるものです。計測の条件は各開発事例に掲載しています。</p>
+      </section>
+
+      <section><h2>研究活動</h2><p>{research}</p></section>
+      <section><h2>技術スキル</h2>
+        {skills.map((group) => <div class="skill"><h4>{group.area}</h4><dl>{group.items.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}</dl></div>)}
+      </section>
+      <section><h2>学歴・資格・語学</h2><dl>{[...education, ['語学', '日本語：N3相当、業務で使用　／　英語：ビジネスレベル']].map(([label, text]) => <div class="wide"><dt>{label}</dt><dd>{text}</dd></div>)}</dl></section>
+      <section><h2>自己PR</h2>{pr.map((item) => <div class="entry"><h4>＜{item.title}＞</h4><p>{item.body}</p></div>)}</section>
+      <p class="right">以上</p>
+    </article>
+  </div>
+</Base>
+
+<style>
+  .page { max-width: 58rem; margin-inline: auto; padding: 5.5rem var(--gutter) 4rem; }
+  .tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; margin-bottom: 1.25rem; font-size: .9rem; color: var(--muted); }
+  .buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
+  button { font-family: inherit; cursor: pointer; }
+  .sheet { padding: clamp(1.25rem, 6vw, 4.25rem); background: #fff; color: #1b1b1b; font-size: .9375rem; line-height: 1.75; box-shadow: 0 16px 50px rgb(0 0 0 / .3); }
+  h1 { font: 600 1.6rem/1.4 var(--sans); text-align: center; letter-spacing: .25em; }
+  .right { text-align: right; margin-top: .75rem; }
+  .contact { margin-top: .5rem; text-align: right; font-size: .85rem; overflow-wrap: anywhere; }
+  section { margin-top: 1.75rem; }
+  h2 { margin-bottom: .75rem; padding: .3rem .7rem; background: #e9eff3; border-left: 4px solid #1f4e66; font: 600 1.05rem/1.5 var(--sans); }
+  h3 { font-size: 1.02rem; font-weight: 600; line-height: 1.5; border-bottom: 1px solid #b9c4ca; padding-bottom: .25rem; }
+  h3 span { display: inline-block; min-width: 13rem; font-weight: 400; }
+  h4 { font-size: .98rem; font-weight: 600; }
+  .job { margin-top: 1.25rem; }
+  .entry { margin-top: .9rem; }
+  .small { font-size: .84rem; color: #555; margin-top: .3rem; }
+  section > p + p { margin-top: .5rem; }
+  dl { margin-block: .4rem; }
+  dl div { display: grid; grid-template-columns: 7.5rem 1fr; gap: .75rem; border-bottom: 1px solid #e3e6e8; padding-block: .2rem; }
+  dl .wide { grid-template-columns: minmax(12rem, 1fr) 1.6fr; }
+  dt { color: #444; }
+  ul { margin-top: .35rem; }
+  li { padding-left: 1em; text-indent: -1em; }
+  li::before { content: '・'; }
+  .skill { margin-top: .75rem; }
+  .skill dl div { grid-template-columns: 9rem 1fr; }
+  .sheet a { color: #1f4e66; text-decoration: underline; text-underline-offset: 2px; }
+  @media (max-width: 560px) {
+    h3 span { display: block; min-width: 0; }
+    dl div, dl .wide, .skill dl div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    dt { font-weight: 600; }
+  }
+  @page { size: A4; margin: 15mm 16mm; }
+  @media print {
+    .tools { display: none; }
+    .page { max-width: none; padding: 0; }
+    .sheet { padding: 0; box-shadow: none; font-size: 9.5pt; line-height: 1.6; }
+    section { margin-top: 13pt; }
+    h2, h3, h4 { break-after: avoid; }
+    h2 { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    li, dl div { break-inside: avoid; }
+  }
+</style>

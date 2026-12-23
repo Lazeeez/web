@@ -1,5 +1,5 @@
 // Each exhibit loads only as it nears the viewport, so the first paint carries none of its code.
-export {};
+import { t } from './text';
 
 // A saved light theme is applied before paint and the browser's own bar follows it here.
 if (document.documentElement.dataset.theme === 'light') {
@@ -11,7 +11,7 @@ if (/Mac|iPhone|iPad/.test(navigator.userAgent)) {
   document.querySelectorAll('kbd').forEach((key) => {
     if (key.textContent !== 'Ctrl K') return;
     key.textContent = '⌘ K';
-    key.closest('button')?.setAttribute('aria-label', '⌘ K, open the command palette');
+    key.closest('button')?.setAttribute('aria-label', t('⌘ K, open the command palette', '⌘ K、サイト内を検索'));
   });
 }
 
@@ -67,7 +67,7 @@ if (document.querySelector('.hello')) {
       const id = active.target.id;
       const key = id === 'also' || id === 'skills' ? 'about' : id;
       const link = id === 'work' ? nav.querySelector('[data-menu-button]')
-        : nav.querySelector(`a[href="/#${key}"]`);
+        : nav.querySelector(`a[href$="#${key}"]`);
       nav.querySelector('[aria-current]')?.removeAttribute('aria-current');
       link?.setAttribute('aria-current', 'location');
     }, { rootMargin: `-${line}px 0px -${innerHeight - line - 1}px 0px` });
@@ -171,18 +171,25 @@ for (const chart of document.querySelectorAll<HTMLElement>('[data-comparison]'))
   controls.hidden = false;
 }
 
+// The other language opens at the same section when both pages have it.
+document.querySelector('[data-language]')?.addEventListener('click', (event) => {
+  if (location.hash) (event.currentTarget as HTMLAnchorElement).hash = location.hash;
+});
+
+document.querySelector('[data-print]')?.addEventListener('click', () => print());
+
 // Any data table can be sorted by clicking a column heading.
 document.querySelectorAll<HTMLTableElement>('table[data-sortable]').forEach((table) => {
   const body = table.tBodies[0];
   const value = (row: HTMLTableRowElement, index: number) => {
     const text = row.cells[index].textContent ?? '';
     const normalized = text.replace(/,/g, '').replace(/−/g, '-').trim();
-    const duration = normalized.match(/^([\d.]+)\s*(ns|µs|ms|s)$/);
+    const duration = normalized.match(/^([\d.]+)\s*(ns|µs|ms|s|ミリ秒|秒)$/);
     if (duration) {
-      const nanos: Record<string, number> = { ns: 1, 'µs': 1e3, ms: 1e6, s: 1e9 };
+      const nanos: Record<string, number> = { ns: 1, 'µs': 1e3, ms: 1e6, s: 1e9, ミリ秒: 1e6, 秒: 1e9 };
       return Number(duration[1]) * nanos[duration[2]];
     }
-    const number = parseFloat(normalized.replace(/^[<~$¥]/, ''));
+    const number = parseFloat(normalized.replace(/^([<~$¥]|毎秒)/, ''));
     return Number.isNaN(number) ? text.toLowerCase() : number;
   };
   table.querySelectorAll<HTMLElement>('th').forEach((heading, index) => {
@@ -245,7 +252,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => 
   button.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(button.dataset.copy!);
-      button.textContent = 'Copied';
+      button.textContent = t('Copied', 'コピーしました');
     } catch {
       // A browser can refuse the clipboard, so open a new email instead.
       location.href = `mailto:${button.dataset.copy}`;
@@ -266,7 +273,7 @@ function measure() {
     const bytes = resources.reduce((sum, item) => sum + item.transferSize, page?.transferSize ?? 0);
     // A page prepared while you hovered over its link is already painted when it opens.
     const wait = Math.max(0, lcp - ((page as PerformanceNavigationTiming & { activationStart?: number })?.activationStart ?? 0));
-    box.textContent = `This page, in your browser: ${Math.round(wait)} ms to paint · ${Math.round(bytes / 1024)} KB`;
+    box.textContent = t(`This page, in your browser: ${Math.round(wait)} ms to paint · ${Math.round(bytes / 1024)} KB`, `このページの表示：${Math.round(wait)}ミリ秒・${Math.round(bytes / 1024)}KB（お使いの端末で計測）`);
   };
   try {
     new PerformanceObserver((list) => {

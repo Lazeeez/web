@@ -23,7 +23,7 @@ try {
   const descriptions = new Set();
   const links = [];
   const slugs = ['epzero', 'epzero-pro', 'allfather', 'kairo', 'cali', 'khonsu', 'maat'];
-  for (const slug of slugs) assert(pages.some(url => url.pathname === '/work/' + slug));
+  for (const slug of slugs) for (const prefix of ['', '/ja']) assert(pages.some(url => url.pathname === prefix + '/work/' + slug));
   for (const url of pages) {
     assert.equal((await open(url.pathname)).status(), 200);
     const meta = await page.evaluate(() => ({
@@ -41,7 +41,41 @@ try {
     assert.equal(meta.h1, 1);
     assert.equal(new Set(meta.ids).size, meta.ids.length, url.pathname);
     assert(fs.existsSync('dist' + new URL(meta.image).pathname));
-    if (url.pathname.startsWith('/work/')) assert(meta.schemas.length > 0);
+    if (url.pathname.includes('/work/')) assert(meta.schemas.length > 0);
+    // Each page names its counterpart in the other language, and the header button opens it.
+    const ja = /^\/ja($|\/)/.test(url.pathname);
+    const english = ja ? url.pathname.slice(3) || '/' : url.pathname;
+    const japanese = english === '/' ? '/ja' : '/ja' + english;
+    const language = await page.evaluate(() => ({
+      lang: document.documentElement.lang,
+      versions: Object.fromEntries(Array.from(document.querySelectorAll('link[hreflang]'), el => [el.hreflang, new URL(el.href).pathname])),
+      button: new URL(document.querySelector('[data-language]').href).pathname,
+      visible: document.querySelector('[data-language]').checkVisibility(),
+    }));
+    assert.deepEqual(language, { lang: ja ? 'ja' : 'en', versions: { en: english, ja: japanese, 'x-default': english }, button: ja ? english : japanese, visible: true });
+    if (ja) {
+      // A sentence left in English means a missing Japanese text. Recorded agent output stays as it was.
+      await page.waitForLoadState('networkidle');
+      const left = await page.evaluate(() => {
+        const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        const found = [];
+        while (walk.nextNode()) {
+          const { textContent: text, parentElement: box } = walk.currentNode;
+          if (box.closest('script, style, pre, code, [data-calls]') || /[\u3040-\u30ff\u4e00-\u9fff]/.test(text)) continue;
+          if (/[a-z’]+ [a-z’]+ [a-z’]+/i.test(text)) found.push(text.trim());
+        }
+        return found;
+      });
+      const names = /^(NEC|C#|C\+\+|Java|Python|Lajat|Vishwakarma Institute|Google Summer|© )/;
+      assert.deepEqual(left.filter(text => !names.test(text)), [], url.pathname);
+      const wrong = await page.evaluate(() => [...document.querySelectorAll('.flow .node')].flatMap(node => {
+        const width = node.querySelector('rect').getBBox().width - 6;
+        return [...node.querySelectorAll('text')].filter(text => text.getBBox().width > width).map(text => text.textContent);
+      }));
+      assert.deepEqual(wrong, [], 'Diagram labels must fit their boxes');
+      const internal = await page.locator('body').innerText();
+      assert(!/200万|500同時|71%|89%|20万人/.test(internal), 'NEC internal figures stay off the Japanese site');
+    }
     targets.set(url.pathname, new Set(meta.ids));
     descriptions.add(meta.description);
     links.push(...meta.links.map(link => new URL(link)));
@@ -57,7 +91,10 @@ try {
   for (const width of [375, 1440]) {
     await page.setViewportSize({ width, height: 850 });
     requests.length = 0;
-    await open('/');
+    for (const home of ['/', '/ja']) {
+    await open(home);
+    const base = home === '/' ? '' : home;
+    assert(await page.evaluate(() => document.querySelector('.site-header nav').getBoundingClientRect().bottom <= document.querySelector('.site-header').getBoundingClientRect().bottom + 1), 'The menu stays inside the header');
     await page.waitForSelector('[data-motion]');
     await page.click('[data-shape]:nth-child(2)');
     await page.waitForSelector('[data-shape]:nth-child(2)[aria-pressed=true]');
@@ -77,7 +114,7 @@ try {
       if (wide) assert.equal(await page.locator('[data-shelf]').evaluate(el => el.offsetHeight), height);
       assert(Math.abs((await button.boundingBox()).y + await page.evaluate(() => scrollY) - before) < 1, slug + ' moved');
       assert(await project.locator('.detail').isVisible());
-      assert.equal(await project.locator('.links a').first().getAttribute('href'), '/work/' + slug);
+      assert.equal(await project.locator('.links a').first().getAttribute('href'), base + '/work/' + slug);
       const chart = project.locator('[data-comparison]');
       if (!await chart.count()) {
         await project.locator('.choices label').last().click();
@@ -95,7 +132,17 @@ try {
       await page.locator('#project-cali .select').press('ArrowUp');
       assert.equal(await page.locator('#project-khonsu .select').getAttribute('aria-expanded'), 'true');
     }
-    for (const slug of ['kairo', 'cali']) {
+    }
+    for (const narrow of width === 375 ? [320, 360, 375, 700] : []) {
+      await page.setViewportSize({ width: narrow, height: 850 });
+      for (const path of ['/', '/ja', '/work/maat', '/ja/work/maat', '/ja/resume']) {
+        await open(path);
+        const fit = await page.evaluate(() => [document.documentElement.scrollWidth - innerWidth, Math.round(document.querySelector('.site-header nav').getBoundingClientRect().right - innerWidth), document.querySelector('.site-header nav').getBoundingClientRect().bottom <= 54]);
+        assert(fit[0] <= 0 && fit[1] <= 0 && fit[2], `${path} at ${narrow}: ${fit}`);
+      }
+    }
+    await page.setViewportSize({ width, height: 850 });
+    for (const slug of ['kairo', 'cali', '../ja/work/kairo', '../ja/work/cali']) {
       await open('/work/' + slug + '#live');
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       for (const choice of await page.locator('.choices label').all()) {
@@ -105,6 +152,9 @@ try {
         assert.equal(await page.locator('.reading:visible').count(), 1);
       }
       await page.waitForSelector('#how [data-next]');
+      // The walkthrough's script loads as it nears the screen.
+      await page.locator('#how').scrollIntoViewIfNeeded();
+      await page.waitForLoadState('networkidle');
       await page.click('#how [data-next]');
       await page.waitForSelector('#how [data-text="s-0-0"].on');
     }
@@ -117,15 +167,18 @@ try {
   }
 
   // With motion on, parts of the page wait below the screen, settle in once and shift nothing.
+  const scrolled = ['/', '/work/epzero', '/work/allfather', '/work/khonsu', '/work/maat', '/work/kairo', '/work/cali', '/ja', '/ja/work/epzero', '/ja/work/allfather', '/ja/work/khonsu', '/ja/work/maat'];
+  await Promise.all([0, 1, 2].map(async (tab) => {
+  const paths = scrolled.filter((_, i) => i % 3 === tab);
   const motion = await browser.newPage({ viewport: { width: 1440, height: 850 } });
   motion.on('pageerror', e => errors.push(e.message));
   await motion.addInitScript(() => {
     window.shift = 0;
     new PerformanceObserver(list => list.getEntries().forEach(e => { if (!e.hadRecentInput) window.shift += e.value; })).observe({ type: 'layout-shift', buffered: true });
   });
-  for (const path of ['/', '/work/epzero', '/work/allfather', '/work/khonsu', '/work/maat', '/work/kairo', '/work/cali']) {
+  for (const path of paths) {
     await motion.goto(origin + path);
-    if (path === '/') {
+    if (path === '/' || path === '/ja') {
       await motion.waitForSelector('.reveal.wait', { state: 'attached' });
       const progress = await motion.locator('.progress').evaluate(el => el.getBoundingClientRect().width);
       assert.equal(progress, 0, 'The progress bar starts empty');
@@ -140,6 +193,7 @@ try {
     assert(shift < .02, path + ' shifted by ' + shift);
   }
   await motion.close();
+  }));
 
   // Interrupt the first metadata request and delay the retry. Hover must never fetch the index.
   requests.length = 0;
@@ -163,6 +217,17 @@ try {
   release();
   await page.waitForSelector('[data-readout] .hot');
   assert.notDeepEqual(await ids(), original);
+  // The language button keeps the visitor's place, and the Japanese demo and search work.
+  await open('/work/epzero#live');
+  await page.click('[data-language]');
+  await page.waitForURL('**/ja/work/epzero#live');
+  await page.locator('[data-queries] button').first().click();
+  await page.waitForSelector('[data-readout] .hot');
+  assert.match(await page.locator('[data-readout]').textContent(), /お使いの端末/);
+  await page.keyboard.press('Control+k');
+  await page.locator('.palette input').fill('職務経歴書');
+  await page.keyboard.press('Enter');
+  await page.waitForURL('**/ja/resume');
   assert.deepEqual(errors, []);
   console.log('Project shelf, walkthroughs, study controls, layout stability and Epzero recovery passed');
 } finally {

@@ -1,8 +1,9 @@
 ---
 import { comparison } from '../data/comparisons';
+import { words } from '../i18n';
 interface Props { project: Parameters<typeof comparison>[0] }
 const { project } = Astro.props;
-const chart = comparison(project);
+const chart = comparison(project, words(Astro.url));
 const samples = chart.samples.map(s => {
   const max = s.ceiling ?? Math.max(...s.values);
   return {

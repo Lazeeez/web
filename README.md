@@ -28,6 +28,14 @@ npm run preview  # serve dist/. Judge speed here, because `npm run dev` is not o
 
 Every number on the site should link to a report in the project's own repository. When a report changes, search `src/data` and `src/pages/work` for the old number. Allfather's nightly results are the exception: each build reads the latest ones from GitHub, and falls back to a saved copy.
 
+## Japanese site
+
+Every page has a Japanese version under `/ja`, opened by the language button in the header. It is written for recruiters in Japan rather than translated: the text is in `src/data/ja` and the pages in `src/pages/ja`. Components, diagrams' geometry and all figures are shared, so a number changes in one place.
+
+- The build stops if a diagram step or table row has no Japanese text.
+- `npm test` fails if an English sentence is left on a Japanese page, a label overflows its box or the two versions of a page don't link to each other.
+- Work at NEC is described in general terms only. Don't add internal figures.
+
 ## Motion
 
 Smooth movement is part of the design, so a few rules keep it that way:
@@ -36,7 +44,7 @@ Smooth movement is part of the design, so a few rules keep it that way:
 - Content that swaps in place shares one grid cell, so the page never changes height.
 - Sections below the screen settle in once, on their own clock. Nothing is tied to the scroll position except the progress bar.
 - The hero artwork (`src/scripts/field.ts`) is drawn by the graphics card. It stops when it is offscreen, paused, or the visitor prefers reduced motion.
-- `npm test` scrolls seven pages with motion on and fails if anything shifts.
+- `npm test` scrolls twelve pages with motion on and fails if anything shifts.
 
 ## Résumés and social cards
 

@@ -1,3 +1,5 @@
+import { t } from '../text';
+
 // Exhibit A: clicking a photo runs the production engine in a worker and shows what it did.
 
 interface Photo {
@@ -17,6 +19,14 @@ interface Config {
 }
 
 const TILES = 18;
+const QUERIES: Record<string, string> = {
+  'a dog on the beach': '浜辺の犬',
+  'snowy mountains': '雪山',
+  'city lights at night': '夜の街の明かり',
+  'a bowl of fruit': '果物の盛り合わせ',
+  'vintage black and white photo': '昔の白黒写真',
+  'a red sports car': '赤いスポーツカー',
+};
 
 interface Query {
   id?: number;
@@ -57,8 +67,8 @@ export async function mount(root: HTMLElement) {
   function paint(photo: { id: number; host: number; path: string; title: string; author: string }, tile: HTMLButtonElement, delay: number) {
     const image = tile.querySelector('img')!;
     tile.dataset.id = String(photo.id);
-    tile.setAttribute('aria-label', `Search for photos like ${photo.title || `photo ${photo.id}`}`);
-    tile.title = photo.author ? `Photo: ${photo.author}, CC BY 2.0` : '';
+    tile.setAttribute('aria-label', t(`Search for photos like ${photo.title || `photo ${photo.id}`}`, `この写真に似た写真を検索（${photo.title || photo.id}）`));
+    tile.title = photo.author ? t(`Photo: ${photo.author}, CC BY 2.0`, `撮影：${photo.author}、CC BY 2.0`) : '';
     tile.style.setProperty('--delay', `${delay}ms`);
     const next = thumb(photo);
     const show = () => tile.classList.add('in');
@@ -76,26 +86,26 @@ export async function mount(root: HTMLElement) {
     worker?.terminate();
     worker = null;
     ready = fullyLoaded = false;
-    status.textContent = 'Search could not load. Select a photo or query to retry.';
+    status.textContent = t('Search could not load. Select a photo or query to retry.', '読み込めませんでした。写真か言葉をもう一度選んでください。');
   }
 
   function boot() {
     if (worker) return;
     worker = new Worker(new URL('./epzero.worker.ts', import.meta.url), { type: 'module' });
-    status.textContent = 'Downloading the index';
+    status.textContent = t('Downloading the index', '索引を読み込んでいます');
     worker.onmessage = (event) => {
       const m = event.data;
       if (m.type === 'progress') {
         status.dataset.progress = String(m.loaded / m.total);
         status.style.setProperty('--progress', String(m.loaded / m.total));
-        if (ready) status.textContent = `Sharpening: ${Math.round((m.loaded / m.total) * 100)}% of vectors loaded`;
+        if (ready) status.textContent = t(`Sharpening: ${Math.round((m.loaded / m.total) * 100)}% of vectors loaded`, `精度を上げています：${Math.round((m.loaded / m.total) * 100)}%`);
       } else if (m.type === 'ready') {
         const firstReady = !ready;
         ready = true;
         status.textContent =
           m.dims === m.fullDim
-            ? `Ready: ${m.count.toLocaleString('en-US')} photos, ${m.fullDim} dimensions, in this tab`
-            : `Searching at ${m.dims} of ${m.fullDim} dimensions while the rest streams in`;
+            ? t(`Ready: ${m.count.toLocaleString('en-US')} photos, ${m.fullDim} dimensions, in this tab`, `準備完了：${m.count.toLocaleString('en-US')}枚をこの端末の中で検索できます`)
+            : t(`Searching at ${m.dims} of ${m.fullDim} dimensions while the rest streams in`, '検索できます。残りのデータを読み込み中です');
         if (firstReady && pending) {
           run(pending);
           pending = null;
@@ -106,7 +116,7 @@ export async function mount(root: HTMLElement) {
         }
       } else if (m.type === 'evaluation') {
         if (m.ef === ef()) {
-          evaluation.textContent = `Measured just now: ${(m.recall * 100).toFixed(1)}% recall at ${Math.round(m.qps).toLocaleString('en-US')} queries a second, on your machine, single-threaded.`;
+          evaluation.textContent = t(`Measured just now: ${(m.recall * 100).toFixed(1)}% recall at ${Math.round(m.qps).toLocaleString('en-US')} queries a second, on your machine, single-threaded.`, `お使いの端末での実測：再現率${(m.recall * 100).toFixed(1)}%、毎秒${Math.round(m.qps).toLocaleString('en-US')}件（1スレッド）`);
         }
       } else if (m.type === 'result') {
         if (m.seq === seq) show(m);
@@ -150,28 +160,28 @@ export async function mount(root: HTMLElement) {
       box.append(v, l);
       readout.append(box);
     };
-    item(m.micros >= 1 ? `${Math.round(m.micros).toLocaleString('en-US')} µs` : 'under 100 µs', 'average search time, on your CPU', true);
-    item(`${m.compared.toLocaleString('en-US')}`, `of ${config.count.toLocaleString('en-US')} photos compared`);
-    item(`${m.overlap} / ${TILES}`, 'same results as an exact scan');
-    item(`${ratio.toFixed(0)}×`, `faster than that scan (${(m.exactMicros / 1000).toFixed(1)} ms)`);
+    item(m.micros >= 1 ? `${Math.round(m.micros).toLocaleString('en-US')} µs` : t('under 100 µs', '100 µs未満'), t('average search time, on your CPU', '1回の検索時間（お使いの端末）'), true);
+    item(`${m.compared.toLocaleString('en-US')}`, t(`of ${config.count.toLocaleString('en-US')} photos compared`, `枚だけを比較（全${config.count.toLocaleString('en-US')}枚中）`));
+    item(`${m.overlap} / ${TILES}`, t('same results as an exact scan', '枚がすべて比べた場合と一致'));
+    item(t(`${ratio.toFixed(0)}×`, `${ratio.toFixed(0)}倍`), t(`faster than that scan (${(m.exactMicros / 1000).toFixed(1)} ms)`, `の速さ。すべて比べると${(m.exactMicros / 1000).toFixed(1)}ミリ秒`));
     caption.textContent = last?.label ?? '';
   }
 
   wall.addEventListener('click', (event) => {
     const tile = (event.target as HTMLElement).closest<HTMLButtonElement>('button');
     if (!tile?.dataset.id) return;
-    run({ id: Number(tile.dataset.id), label: 'Nearest neighbors of the photo you clicked' });
+    run({ id: Number(tile.dataset.id), label: t('Nearest neighbors of the photo you clicked', '選んだ写真に近い写真') });
   });
 
   Object.keys(config.queries).forEach((text) => {
     const chip = document.createElement('button');
     chip.className = 'chip';
     chip.type = 'button';
-    chip.textContent = text;
+    chip.textContent = t(text, QUERIES[text] ?? text);
     chip.addEventListener('click', () => {
       chips.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', 'false'));
       chip.setAttribute('aria-pressed', 'true');
-      run({ vector: decode(config.queries[text]), label: `Results for “${text}”, using its precomputed CLIP text vector` });
+      run({ vector: decode(config.queries[text]), label: t(`Results for “${text}”, using its precomputed CLIP text vector`, `「${QUERIES[text] ?? text}」の検索結果`) });
     });
     chips.append(chip);
   });

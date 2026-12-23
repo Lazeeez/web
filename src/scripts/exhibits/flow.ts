@@ -1,3 +1,5 @@
+import { ja, t } from '../text';
+
 // Steps a request through an architecture diagram. All text is already in the page and only
 // changes visibility, so moving between steps can never change the layout.
 
@@ -99,11 +101,11 @@ export async function mount(root: HTMLElement) {
   function stop() {
     playing = false;
     clearTimeout(timer);
-    play.textContent = 'Play';
+    play.textContent = t('Play', '再生');
   }
 
   // Each step stays up long enough to read it.
-  const reading = () => 2400 + (texts.get(shown)?.textContent?.length ?? 0) * 26;
+  const reading = () => 2400 + (texts.get(shown)?.textContent?.length ?? 0) * (ja ? 70 : 26);
 
   function advance() {
     if (step >= data.steps[scenario].length - 1) {
@@ -117,7 +119,7 @@ export async function mount(root: HTMLElement) {
   function start() {
     if (step >= data.steps[scenario].length - 1) step = -1;
     playing = true;
-    play.textContent = 'Pause';
+    play.textContent = t('Pause', '一時停止');
     advance();
   }
 

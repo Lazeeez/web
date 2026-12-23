@@ -43,7 +43,7 @@ export const briefs = {
   },
   kairo: {
     field: 'On-device inference',
-    edition: 'Windows 11 · v4.1.0',
+    edition: 'Windows 11 · v4.1.1',
     source: github + 'kairo',
     evidence: [
       ['91.9', 'tokens/s across three Qwen2.5-1.5B tasks on an RTX 4050 Laptop GPU', kairo + 'eval/results/csharp_directml_bench.json'],

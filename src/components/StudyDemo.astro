@@ -1,18 +1,26 @@
 ---
-import { runtimes, type Study } from '../data/portfolio';
+import { runtimes as english, type Study } from '../data/portfolio';
+import { isJa, words } from '../i18n';
 interface Props { project: Exclude<Study, { slug: 'epzero-pro' }>; compact?: boolean }
 const { project, compact = false } = Astro.props;
 const kairo = project.slug === 'kairo';
+const t = words(Astro.url);
+const japanese = [
+  { label: '生成の速さ', caption: '文章の要約・毎秒のトークン数・大きいほど速い', devices: ['RTX 4050', 'Core i5'], note: '同じモデルで、GPUはCPUの約12倍の速さで文章を生成しました。' },
+  { label: '最初の文字', caption: '文章の要約・最初の文字までのミリ秒・短いほど速い', devices: ['RTX 4050', 'Core i5'], note: 'GPUでは0.19秒で答え始め、0.87秒で要約を終えました。CPUでは全体で6.6秒かかりました。' },
+  { label: '続きの質問', caption: 'CPU・最初の文字までのミリ秒・短いほど速い', devices: ['途中を再利用', '最初から'], note: '会話の途中結果を再利用し、読み直すトークンを317から18に減らしました。約8倍速く答え始めます。' },
+];
+const runtimes = isJa(Astro.url) ? english.map((run, i) => ({ ...run, ...japanese[i] })) : english;
 const examples = [
-  { label: 'Correct call', value: 'sev3', result: 'Pass', note: 'The call creates the right channel for INC-2091, preserves the severity and leaves the on-call engineer alone.' },
-  { label: 'Wrong severity', value: 'sev1', result: 'Argument mismatch', note: 'The schema accepts sev1, but the incident is sev3. A schema check alone would let the wrong severity through.' },
-  { label: 'No call', value: '', result: 'Required call missing', note: 'The model wrote a helpful reply without creating the incident channel. The contract requires a tool invocation.' },
+  { label: t('Correct call', '正しい呼び出し'), value: 'sev3', result: t('Pass', '合格'), note: t('The call creates the right channel for INC-2091, preserves the severity and leaves the on-call engineer alone.', 'INC-2091のチャンネルを正しい重要度で作り、担当者も呼び出していません。') },
+  { label: t('Wrong severity', '重要度の間違い'), value: 'sev1', result: t('Argument mismatch', '値が不一致'), note: t('The schema accepts sev1, but the incident is sev3. A schema check alone would let the wrong severity through.', '形式としては正しい値ですが、実際の重要度はsev3です。形式だけの確認では見逃します。') },
+  { label: t('No call', '呼び出しなし'), value: '', result: t('Required call missing', '必要な操作をしていない'), note: t('The model wrote a helpful reply without creating the incident channel. The contract requires a tool invocation.', '返事は丁寧ですが、チャンネルを作っていません。ルールでは、実際の操作が必要です。') },
 ];
 const options = kairo ? runtimes : examples;
 ---
 
 <fieldset class:list={['experiment', {compact}]}>
-  <legend>{kairo ? 'Compare recorded timings' : 'Example responses for a sev3 incident'}</legend>
+  <legend>{kairo ? t('Compare recorded timings', '計測した項目を選ぶ') : t('Example responses for a sev3 incident', '重要度sev3の障害への応答例')}</legend>
   <div class="choices">
     {options.map((option, i) => (
       <label>
@@ -37,10 +45,10 @@ const options = kairo ? runtimes : examples;
     </div>
   )) : examples.map((example, i) => (
     <div class="reading" id={project.slug + i}>
-      <p>Expected severity <b>sev3</b> · incident <b>INC-2091</b></p>
+      <p>{t('Expected severity', '正しい重要度')} <b>sev3</b> · {t('incident', '障害番号')} <b>INC-2091</b></p>
       {example.value
         ? <code>create_incident_channel({!compact && <><br />  incident_id="INC-2091",<br />  service="search-indexer",<br />  </>}severity="<em>{example.value}</em>")</code>
-        : <code>“I’ll set up the channel for you.”</code>}
+        : <code>{t('“I’ll set up the channel for you.”', '「チャンネルを作成いたします。」')}</code>}
       <strong>{example.result}</strong>
       {!compact && <p class="note">{example.note}</p>}
     </div>

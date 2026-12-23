@@ -1,33 +1,36 @@
 ---
 import type { PortfolioProject } from '../data/portfolio';
 import { briefs } from '../data/briefs';
+import { briefsJa } from '../data/ja/portfolio';
+import { isJa, words } from '../i18n';
 import Icon from './Icon.astro';
 
 interface Props { project: PortfolioProject; introduction: string }
 const { project, introduction } = Astro.props;
-const { edition, source, evidence } = briefs[project.slug];
+const { edition, source, evidence } = (isJa(Astro.url) ? briefsJa : briefs)[project.slug];
+const t = words(Astro.url);
 const pro = project.slug === 'epzero-pro';
 ---
 <header class="wrap project-head">
   <div class="context">
-    <a href="/#work">Projects</a><span aria-hidden="true">/</span>
+    <a href={t('/#work', '/ja#work')}>{t('Projects', '開発事例')}</a><span aria-hidden="true">/</span>
     <span>{edition}</span>
   </div>
   <div class="overview">
     <div>
       <h1>{project.name}</h1>
       <p class="summary">{introduction}</p>
-      <ul aria-label="Core technologies">
+      <ul aria-label={t('Core technologies', '主な技術')}>
         {project.stack.slice(0, 6).map(tech => <li>{tech}</li>)}
       </ul>
       <div class="actions">
         <a class="btn btn-primary" href="#live">{project.demo} <Icon name="down" /></a>
-        <a class="btn" href={source} target="_blank" rel="noopener">{pro ? 'Editions' : 'GitHub'} <Icon name="external" /></a>
-        {'live' in project && <a class="text-link" href={project.live.url} target="_blank" rel="noopener">{project.live.label} <Icon name="external" /></a>}
+        <a class="btn" href={source} target="_blank" rel="noopener">{pro ? t('Editions', '版の違い') : 'GitHub'} <Icon name="external" /></a>
+        {'live' in project && <a class="text-link" href={project.live.url} target="_blank" rel="noopener">{t(project.live.label, project.live.label.replace('Khonsu site', '公式サイト'))} <Icon name="external" /></a>}
       </div>
     </div>
-    <aside aria-label="Supporting evidence">
-      <h2>{project.slug === 'cali' ? 'Study results' : 'Engineering results'}</h2>
+    <aside aria-label={t('Supporting evidence', '主な成果')}>
+      <h2>{project.slug === 'cali' ? t('Study results', '検証結果') : t('Engineering results', '主な成果（自身の計測）')}</h2>
       {evidence.map(([value, label, href]) => (
         <a href={href} target={href.startsWith('https:') ? '_blank' : undefined} rel="noopener">
           <b>{value}</b>

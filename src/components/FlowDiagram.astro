@@ -1,11 +1,13 @@
 ---
 import type { Flow } from '../data/flows';
+import { words } from '../i18n';
 
 interface Props {
   flow: Flow;
 }
 
 const { flow } = Astro.props;
+const t = words(Astro.url);
 
 // Every diagram shares one frame, so nothing changes size between projects.
 const FRAME = { width: 880, height: 430 };
@@ -23,13 +25,13 @@ const payload = JSON.stringify({
 ---
 
 <div class="flow" data-exhibit="flow">
-  {flow.scenarios.length > 1 && <div class="fd-tabs" role="group" aria-label="Scenarios">
+  {flow.scenarios.length > 1 && <div class="fd-tabs" role="group" aria-label={t('Scenarios', '場面')}>
     {flow.scenarios.map((scenario, index) => <button class="chip" type="button" data-scenario={index} aria-pressed={String(index === 0)}>{scenario.name}</button>)}
   </div>}
   <div class="fd-main">
-    <p class="fd-hint">Swipe to see the whole diagram</p>
+    <p class="fd-hint">{t('Swipe to see the whole diagram', '横に動かすと全体を見られます')}</p>
     <div class="fd-stage" data-stage>
-      <svg viewBox={`0 ${top} ${FRAME.width} ${FRAME.height}`} role="group" aria-label="Architecture diagram">
+      <svg viewBox={`0 ${top} ${FRAME.width} ${FRAME.height}`} role="group" aria-label={t('Architecture diagram', '構成図')}>
         {
           flow.zones.map((zone) => (
             <g class="zone">
@@ -64,13 +66,13 @@ const payload = JSON.stringify({
           flow.scenarios.map((scenario, s) => (
             <>
               <div class:list={['fd-item', { on: s === 0 }]} data-text={`i-${s}`}>
-                <p class="fd-count">{scenario.steps.length} steps</p>
+                <p class="fd-count">{t(`${scenario.steps.length} steps`, `全${scenario.steps.length}段階`)}</p>
                 <h3>{scenario.name}</h3>
                 <p class="fd-body">{scenario.intro}</p>
               </div>
               {scenario.steps.map((step, i) => (
                 <div class="fd-item" data-text={`s-${s}-${i}`}>
-                  <p class="fd-count">Step {i + 1} of {scenario.steps.length}</p>
+                  <p class="fd-count">{t(`Step ${i + 1} of ${scenario.steps.length}`, `${i + 1}／${scenario.steps.length}`)}</p>
                   <h3>{step.title}</h3>
                   <p class="fd-body">{step.body}</p>
                 </div>
@@ -81,7 +83,7 @@ const payload = JSON.stringify({
         {
           flow.nodes.map((node) => (
             <div class="fd-item" data-text={`n-${node.id}`}>
-              <p class="fd-count">Component</p>
+              <p class="fd-count">{t('Component', '部品の説明')}</p>
               <h3>{node.label}</h3>
               <p class="fd-body">{node.info}</p>
             </div>
@@ -91,9 +93,9 @@ const payload = JSON.stringify({
       <div class="fd-bar">
         <span class="fd-meter"><i data-meter></i></span>
         <div class="fd-controls">
-          <button class="chip" type="button" data-prev>Back</button>
-          <button class="chip fd-play" type="button" data-play>Play</button>
-          <button class="chip" type="button" data-next>Next</button>
+          <button class="chip" type="button" data-prev>{t('Back', '戻る')}</button>
+          <button class="chip fd-play" type="button" data-play>{t('Play', '再生')}</button>
+          <button class="chip" type="button" data-next>{t('Next', '次へ')}</button>
         </div>
       </div>
     </div>

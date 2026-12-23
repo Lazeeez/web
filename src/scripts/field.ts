@@ -1,3 +1,4 @@
+import { t } from './text';
 // The hero artwork. Every particle is placed on the graphics card, so a frame costs the main
 // thread a handful of uniforms and the motion keeps up with any display, at any refresh rate.
 const COLS = 190;
@@ -173,7 +174,7 @@ export function startField(root: HTMLElement) {
   }
 
   function label() {
-    motion.setAttribute('aria-label', playing ? 'Pause artwork' : 'Play artwork');
+    motion.setAttribute('aria-label', playing ? t('Pause artwork', '動きを止める') : t('Play artwork', '動きを再生'));
     motion.querySelector('path')!.setAttribute('d', playing ? 'M7 4V16M13 4V16' : 'M6 4L15 10L6 16Z');
   }
 

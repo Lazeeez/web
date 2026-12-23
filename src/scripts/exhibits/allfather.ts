@@ -1,3 +1,5 @@
+import { ja, t } from '../text';
+
 // Exhibit B: all 291 benchmark bugs, shown stage by stage from the real per-issue results.
 
 interface Bug {
@@ -14,11 +16,20 @@ interface Data {
   bugs: Bug[];
 }
 
+const STAGES: Record<string, string> = {
+  'bm25-naive': '単純な検索',
+  'bm25-code': 'コード用の単語分割',
+  'bm25-code-notests': 'テスト用コードを除外',
+  'hybrid-notests': '意味の検索を追加',
+  'ltr-notests': '順位付けを学習',
+  'ltr-ce-notests': 'コードを読むモデル',
+};
 const short = (name: string) => name.split('::').pop() ?? name;
 
 export async function mount(root: HTMLElement) {
   const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
   const data: Data = await fetch('/data/allfather/bugs.json').then((r) => r.json());
+  if (ja) data.stages.forEach((s) => (s.label = STAGES[s.key] ?? s.label));
   const grid = q<HTMLElement>('[data-grid]');
   const stages = q<HTMLElement>('[data-stages]');
   const count = q<HTMLElement>('[data-count]');
@@ -90,7 +101,7 @@ export async function mount(root: HTMLElement) {
       cell.setAttribute('aria-pressed', String(index === i));
     });
     const bug = data.bugs[i];
-    const row = (rank: number | null, index: number) => `<li class="${index === stage ? 'now' : ''}"><span>${data.stages[index].label}</span><b>${rank && rank <= 10 ? `#${rank}` : 'not in top 10'}</b></li>`;
+    const row = (rank: number | null, index: number) => `<li class="${index === stage ? 'now' : ''}"><span>${data.stages[index].label}</span><b>${rank && rank <= 10 ? t(`#${rank}`, `${rank}位`) : t('not in top 10', '10位に入らず')}</b></li>`;
     card.hidden = false;
     card.innerHTML = '';
     const head = document.createElement('p');
@@ -98,7 +109,7 @@ export async function mount(root: HTMLElement) {
     head.textContent = bug.id;
     const gold = document.createElement('p');
     gold.className = 'af-gold';
-    gold.textContent = `Fix changed ${bug.gold.map(short).join(', ')}`;
+    gold.textContent = t('Fix changed ', '修正された関数：') + bug.gold.map(short).join(t(', ', '、'));
     const list = document.createElement('ul');
     list.innerHTML = bug.ranks.map(row).join('');
     const link = document.createElement('a');
@@ -106,7 +117,7 @@ export async function mount(root: HTMLElement) {
     link.href = bug.pr;
     link.target = '_blank';
     link.rel = 'noopener';
-    link.textContent = 'Open the real pull request';
+    link.textContent = t('Open the real pull request', '実際の修正を見る（GitHub）');
     card.append(head, gold, list, link);
   }
 

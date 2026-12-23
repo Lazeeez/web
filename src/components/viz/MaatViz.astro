@@ -1,12 +1,15 @@
 ---
+import { words } from '../../i18n';
+import { cases } from '../../data/ja/cases';
 import { benchmark, projects } from '../../data/projects';
 
 const table = benchmark(projects.find(p => p.slug === 'maat')!, 'Run', 'Failed');
-const rows = table.rows.map(row => [row[0], row[table.columns.indexOf('Failed')]]);
+const t = words(Astro.url);
+const rows = table.rows.map((row, i) => [t(row[0], cases.maat.tables[0].rows[i][0]), row[table.columns.indexOf('Failed')]]);
 ---
 
 <figure class="viz">
-  <figcaption>13 runs: requests failed, correctness verified</figcaption>
+  <figcaption>{t('13 runs: requests failed, correctness verified', '13種類の試験：失敗した通信の割合と、残高の検証')}</figcaption>
   <ol class="board">
     {
       rows.map(([name, failed]) => (
@@ -14,12 +17,12 @@ const rows = table.rows.map(row => [row[0], row[table.columns.indexOf('Failed')]
           <span class="name">{name}</span>
           <span class="track"><span class="fill" style={`width:${parseFloat(failed)}%`} /></span>
           <span class="num">{failed}</span>
-          <span class="pass">Pass</span>
+          <span class="pass">{t('Pass', '合格')}</span>
         </li>
       ))
     }
   </ol>
-  <p class="note">Requests can fail during a fault. A run passes only if no money was lost or duplicated.</p>
+  <p class="note">{t('Requests can fail during a fault. A run passes only if no money was lost or duplicated.', '障害中は通信が失敗することもあります。お金の消失や重複がない場合だけ合格です。')}</p>
 </figure>
 
 <style>

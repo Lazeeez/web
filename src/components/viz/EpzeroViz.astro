@@ -1,23 +1,25 @@
 ---
+import { words } from '../../i18n';
 import { benchmark, projects } from '../../data/projects';
 
+const t = words(Astro.url);
 // Queries per second at a 95% recall floor, from the release comparison table: one case where
 // Epzero leads by a wide margin and one where Glass leads.
 const table = benchmark(projects.find(p => p.slug === 'epzero')!, 'Dataset, k', 'OSS auto', 'Pro 4-bit');
 const methods = table.columns.slice(1);
 const groups = [
-  { label: 'GIST, 10 neighbors', row: 'GIST, 10' },
-  { label: 'GooAQ, 100 neighbors', row: 'GooAQ, 100' },
+  { label: t('GIST, 10 neighbors', 'GIST（上位10件）'), row: 'GIST, 10' },
+  { label: t('GooAQ, 100 neighbors', 'GooAQ（上位100件）'), row: 'GooAQ, 100' },
 ].map(({ label, row }) => {
   const cells = table.rows.find((r) => r[0] === row)!.slice(1);
   const values = cells.map((cell) => Number(cell.replace(/,/g, '')));
   const max = Math.max(...values.filter((v) => !Number.isNaN(v)));
-  return { label, bars: methods.map((name, i) => ({ name, text: cells[i], width: (values[i] / max) * 100, epzero: ['OSS auto', 'Pro 4-bit'].includes(name) })) };
+  return { label, bars: methods.map((name, i) => ({ name: t(name, name.replace('OSS auto', 'Epzero').replace('Pro 4-bit', 'Epzero Pro')), text: cells[i], width: (values[i] / max) * 100, epzero: ['OSS auto', 'Pro 4-bit'].includes(name) })) };
 });
 ---
 
 <figure class="viz">
-  <figcaption>Queries per second at a 95% recall floor, release builds, one thread</figcaption>
+  <figcaption>{t('Queries per second at a 95% recall floor, release builds, one thread', '1秒間に検索できる件数（再現率95%以上、1スレッド）')}</figcaption>
   {
     groups.map((group) => (
       <div class="group">
@@ -34,7 +36,7 @@ const groups = [
       </div>
     ))
   }
-  <p class="note">Glass is its faster mode. Epzero leads on GIST, Glass on GooAQ at 100 neighbors. Every setting is published.</p>
+  <p class="note">{t('Glass is its faster mode. Epzero leads on GIST, Glass on GooAQ at 100 neighbors. Every setting is published.', 'GISTではEpzeroが、GooAQの上位100件ではGlassが高速です。不利な結果も含め、すべての設定を公開しています。')}</p>
 </figure>
 
 <style>

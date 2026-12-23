@@ -1,3 +1,5 @@
+import { ja, t } from './text';
+
 // The command palette: every page, section and action, reachable from the keyboard.
 
 interface Command {
@@ -13,9 +15,31 @@ const go = (href: string) => () => {
 function commands(toggleTheme: () => void): Command[] {
   const sections = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')].map((link) => ({
     label: link.textContent ?? '',
-    hint: 'This page',
+    hint: t('This page', 'このページ'),
     run: go(link.hash),
   }));
+  if (ja) return [
+    ...sections,
+    { label: 'トップページ', hint: 'ページ', run: go('/ja') },
+    { label: '自己紹介・強み', hint: 'ページ', run: go('/ja#about') },
+    { label: '開発事例', hint: 'ページ', run: go('/ja#work') },
+    { label: '職務経歴（NEC、ElasticRun）', hint: 'ページ', run: go('/ja#experience') },
+    { label: '技術スキル', hint: 'ページ', run: go('/ja#skills') },
+    { label: 'よくあるご質問', hint: 'ページ', run: go('/ja#faq') },
+    { label: '連絡先', hint: 'ページ', run: go('/ja#contact') },
+    { label: '職務経歴書', hint: 'ページ', run: go('/ja/resume') },
+    { label: 'Kairo：オンデバイスAIアシスタント', hint: '開発事例', run: go('/ja/work/kairo') },
+    { label: 'Epzero：ベクトル検索エンジン', hint: '開発事例', run: go('/ja/work/epzero') },
+    { label: 'Allfather：AIコード検索', hint: '開発事例', run: go('/ja/work/allfather') },
+    { label: 'Maat：QRコード決済基盤', hint: '開発事例', run: go('/ja/work/maat') },
+    { label: 'Epzero Pro：4bit圧縮とディスク検索', hint: '開発事例', run: go('/ja/work/epzero-pro') },
+    { label: 'Khonsu：AIエージェントのデバッガー', hint: '開発事例', run: go('/ja/work/khonsu') },
+    { label: 'Cali：AIモデルの切り替え検証', hint: '開発事例', run: go('/ja/work/cali') },
+    { label: 'このサイトについて', hint: 'ページ', run: go('/ja/colophon') },
+    { label: 'English version', hint: '言語', run: go(document.querySelector<HTMLAnchorElement>('[data-language]')!.href) },
+    { label: '明るい表示と暗い表示を切り替える', hint: '操作', run: toggleTheme },
+    { label: 'メールアドレスをコピー', hint: '操作', run: () => void navigator.clipboard.writeText('lajatm9@gmail.com') },
+  ];
   return [
     ...sections,
     { label: 'Home', hint: 'Page', run: go('/') },
@@ -34,6 +58,7 @@ function commands(toggleTheme: () => void): Command[] {
     { label: 'Maat, the payment platform', hint: 'Project', run: go('/work/maat') },
     { label: 'Résumé', hint: 'Page', run: go('/resume') },
     { label: 'How this site is built', hint: 'Page', run: go('/colophon') },
+    { label: '日本語版 (Japanese version)', hint: 'Language', run: go(document.querySelector<HTMLAnchorElement>('[data-language]')!.href) },
     { label: 'Switch between dark and light', hint: 'Action', run: toggleTheme },
     { label: 'Copy my email address', hint: 'Action', run: () => void navigator.clipboard.writeText('lajatm9@gmail.com') },
   ];
@@ -49,11 +74,11 @@ function matches(query: string, text: string) {
 export function create(toggleTheme: () => void) {
   const dialog = document.createElement('dialog');
   dialog.className = 'palette';
-  dialog.setAttribute('aria-label', 'Command palette');
+  dialog.setAttribute('aria-label', t('Command palette', 'サイト内検索'));
   dialog.innerHTML = `
-    <input type="text" placeholder="Go to a page, or run a command" aria-label="Filter commands" autocomplete="off" spellcheck="false" />
+    <input type="text" placeholder="${t('Go to a page, or run a command', 'ページや操作を検索')}" aria-label="${t('Filter commands', 'ページや操作を絞り込む')}" autocomplete="off" spellcheck="false" />
     <ul role="listbox"></ul>
-    <p>Arrow keys to move, Enter to run, Esc to close</p>`;
+    <p>${t('Arrow keys to move, Enter to run, Esc to close', '矢印キーで選択、Enterで実行、Escで閉じる')}</p>`;
   document.body.append(dialog);
   const input = dialog.querySelector('input')!;
   const list = dialog.querySelector('ul')!;
@@ -92,6 +117,8 @@ export function create(toggleTheme: () => void) {
     render();
   });
   dialog.addEventListener('keydown', (event) => {
+    // Enter also confirms Japanese input, which must not run a command.
+    if (event.isComposing) return;
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       const step = event.key === 'ArrowDown' ? 1 : -1;

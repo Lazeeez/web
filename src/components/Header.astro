@@ -1,22 +1,30 @@
 ---
 import { profile } from '../data/profile';
 import { portfolio } from '../data/portfolio';
+import { portfolioJa } from '../data/ja/portfolio';
+import { isJa, versions, words } from '../i18n';
+
+const t = words(Astro.url);
+const ja = isJa(Astro.url);
+const home = t('/', '/ja');
+const name = t(profile.name, 'ラジャット マネカール');
+const other = versions(Astro.url)[ja ? 'en' : 'ja'].replace(/\/404$/, '') || '/';
 ---
 
 <header class="site-header">
   <div class="wrap bar">
-    <a class="brand" href="/" aria-label={`LM, ${profile.name}`}><span class="long">{profile.name}</span><span class="short" aria-hidden="true">LM</span></a>
-    <nav aria-label="Primary">
+    <a class="brand" href={home} aria-label={`LM, ${name}`}><span class="long">{name}</span><span class="short" aria-hidden="true">LM</span></a>
+    <nav aria-label={t('Primary', 'メインメニュー')}>
       <div class="menu" data-menu>
         <button type="button" aria-expanded="false" aria-haspopup="true" data-menu-button>
-          Projects
+          {t('Projects', '開発事例')}
           <svg viewBox="0 0 10 6" aria-hidden="true"><path d="m1 1 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4"></path></svg>
         </button>
         <div class="dropdown" data-menu-list>
-          <a href="/#work">All projects</a>
+          <a href={home + '#work'}>{t('All projects', 'すべての開発事例')}</a>
           {
-            portfolio.map((project) => (
-              <a href={`/work/${project.slug}`}>
+            (ja ? portfolioJa : portfolio).map((project) => (
+              <a href={`${t('', '/ja')}/work/${project.slug}`}>
                 <b>{project.name}</b>
                 <span>{project.claim}</span>
               </a>
@@ -24,12 +32,13 @@ import { portfolio } from '../data/portfolio';
           }
         </div>
       </div>
-      <a href="/#experience">Experience</a>
-      <a href="/#about">About</a>
-      <a href="/#contact">Contact</a>
-      <a class="resume" href={profile.resume}>Résumé</a>
-      <button class="tool palette-tool" type="button" data-palette aria-label="Ctrl K, open the command palette"><kbd>Ctrl K</kbd></button>
-      <button class="tool" type="button" data-theme-toggle aria-label="Switch between dark and light">
+      <a class:list={{ long: ja }} href={home + '#experience'}>{t('Experience', '職務経歴')}</a>
+      <a class="extra" href={home + '#about'}>{t('About', '自己紹介')}</a>
+      <a class="extra" href={home + '#contact'}>{t('Contact', '連絡先')}</a>
+      <a class="resume" href={t(profile.resume, '/ja/resume')}>{t('Résumé', '職務経歴書')}</a>
+      <a class="tool lang" href={other} hreflang={ja ? 'en' : 'ja'} lang={ja ? 'en' : 'ja'} data-language>{ja ? 'English' : '日本語'}</a>
+      <button class="tool palette-tool" type="button" data-palette aria-label={t('Ctrl K, open the command palette', 'Ctrl K、サイト内を検索')}><kbd>Ctrl K</kbd></button>
+      <button class="tool" type="button" data-theme-toggle aria-label={t('Switch between dark and light', '明るい表示と暗い表示を切り替える')}>
         <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a7 7 0 0 0 0 14z" fill="currentColor"></path><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.2"></circle></svg>
       </button>
     </nav>
@@ -49,6 +58,7 @@ import { portfolio } from '../data/portfolio';
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: nowrap;
     gap: 1rem;
     height: 3.25rem;
   }
@@ -69,7 +79,7 @@ import { portfolio } from '../data/portfolio';
     font-size: 0.875rem;
     color: var(--muted);
   }
-  nav > a,
+  nav > a:not(.tool),
   .menu > button {
     display: inline-flex;
     align-items: center;
@@ -83,8 +93,8 @@ import { portfolio } from '../data/portfolio';
     cursor: pointer;
     transition: color 0.15s ease;
   }
-  nav > a, .menu > button { position: relative; }
-  nav > a::after, .menu > button::after {
+  nav > a:not(.tool), .menu > button { position: relative; }
+  nav > a:not(.tool)::after, .menu > button::after {
     content: '';
     position: absolute;
     inset: auto 0 0;
@@ -94,7 +104,7 @@ import { portfolio } from '../data/portfolio';
     transform-origin: left;
     transition: transform .28s var(--ease);
   }
-  nav > a:is(:hover,[aria-current])::after, .menu > button:is([aria-expanded="true"],[aria-current])::after {
+  nav > a:not(.tool):is(:hover,[aria-current])::after, .menu > button:is([aria-expanded="true"],[aria-current])::after {
     transform: scaleX(1);
   }
   nav [aria-current],
@@ -170,6 +180,11 @@ import { portfolio } from '../data/portfolio';
     color: var(--ink);
     border-color: var(--line-strong);
   }
+  .lang {
+    font-size: 0.8125rem;
+    white-space: nowrap;
+  }
+  nav > a, .menu > button { white-space: nowrap; }
   .tool kbd {
     font-family: var(--mono);
     font-size: 0.6875rem;
@@ -191,7 +206,7 @@ import { portfolio } from '../data/portfolio';
     }
   }
   @media (max-width: 660px) {
-    nav > a[href="/#about"], nav > a[href="/#contact"] {
+    nav > a.extra {
       display: none;
     }
     .long {
@@ -208,9 +223,9 @@ import { portfolio } from '../data/portfolio';
       right: 1rem;
     }
   }
-  @media (min-width: 421px) {
-  }
   @media (max-width: 420px) {
+    .tool { padding-inline: 0.4rem; }
+    .lang { font-size: 0.75rem; }
   }
   @media (max-width: 340px) {
     .bar { gap: .25rem; }

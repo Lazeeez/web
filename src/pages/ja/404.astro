@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { portfolioJa } from '../../data/ja/portfolio';
+---
+
+<Base title="ページが見つかりません｜ラジャット マネカール" description="お探しのページは見つかりませんでした。開発事例、職務経歴書はこちらからご覧いただけます。" noindex>
+  <section class="wrap missing">
+    <p class="code">404</p>
+    <h1>ページが見つかりません</h1>
+    <p>リンクが古いか、URLが間違っている可能性があります。</p>
+    <p class="actions">
+      <a class="btn btn-primary" href="/ja">トップページへ <Icon name="arrow" /></a>
+      <a class="btn" href="/ja/resume">職務経歴書</a>
+    </p>
+    <ul>{portfolioJa.map((project) => <li><a href={`/ja/work/${project.slug}`}><b>{project.name}</b><span>{project.claim}</span></a></li>)}</ul>
+  </section>
+</Base>
+
+<style>
+  .missing { padding-block: 8rem 5rem; }
+  .code { color: var(--accent); font-family: var(--mono); }
+  h1 { font-size: clamp(2rem, 5vw, 3.75rem); margin-block: .5rem 1rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 2rem; }
+  ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0 1.5rem; margin-top: 3.5rem; }
+  li { border-top: 1px solid var(--line); }
+  li a { display: grid; padding-block: 1rem; }
+  li b { font: 1.5rem var(--serif); }
+  li a:hover b { color: var(--accent); }
+  li span { font-size: .9rem; color: var(--muted); }
+</style>

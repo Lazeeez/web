@@ -1,6 +1,20 @@
 import { projects, type Project } from './projects';
 
-export const pro = {
+interface Entry<Slug extends string> {
+  slug: Slug;
+  name: string;
+  kicker: string;
+  claim: string;
+  evidence: string;
+  result: { value: string; label: string };
+  demo: string;
+  title: string;
+  description: string;
+  status: string;
+  stack: string[];
+}
+
+export const pro: Entry<'epzero-pro'> = {
   slug: 'epzero-pro',
   name: 'Epzero Pro',
   kicker: 'Storage engines · Commercial edition',
@@ -12,9 +26,9 @@ export const pro = {
   description: 'Compare Epzero Pro and OSS on three datasets. Explore 4-bit search, memory-mapped storage and updates to a live vector index.',
   status: 'Commercial · v1.5.0',
   stack: ['C++20', 'Quantization', 'SIMD', 'Memory mapping', 'Python'],
-} as const;
+};
 
-export const kairo = {
+export const kairo: Entry<'kairo'> = {
   slug: 'kairo',
   name: 'Kairo',
   kicker: 'On-device AI · Windows 11',
@@ -24,11 +38,11 @@ export const kairo = {
   demo: 'Compare runtimes',
   title: 'Kairo · On-device AI for Windows',
   description: 'Explore a Windows AI assistant built with ONNX Runtime, DirectML and Epzero. Compare CPU and GPU inference and see how caching changes follow-up latency.',
-  status: 'v4.1.0',
+  status: 'v4.1.1',
   stack: ['C#', '.NET 8', 'WPF', 'ONNX Runtime', 'DirectML', 'C++20'],
-} as const;
+};
 
-export const cali = {
+export const cali: Entry<'cali'> = {
   slug: 'cali',
   name: 'Cali',
   kicker: 'LLM evaluation · Research prototype',
@@ -40,7 +54,7 @@ export const cali = {
   description: 'Try an incident response example and see what Cali found when it compared real models on 30 held-out tool contracts.',
   status: 'Research prototype',
   stack: ['Python', 'MCP', 'JSON Schema', 'Differential testing', 'Slurm'],
-} as const;
+};
 
 export type Study = typeof kairo | typeof cali | typeof pro;
 export type PortfolioProject = Project | Study;

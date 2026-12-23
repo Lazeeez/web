@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { profile } from '../data/profile';
+import { isJa, versions, words } from '../i18n';
 
 interface Props {
   title: string;
@@ -13,6 +14,10 @@ interface Props {
   noindex?: boolean;
 }
 
+const t = words(Astro.url);
+const { en, ja } = versions(Astro.url);
+const lang = isJa(Astro.url) ? 'ja' : 'en';
+const author = t(profile.name, 'ラジャット マネカール');
 const { title, description = profile.description, jsonLd, image = '/og.png', type = 'website', noindex = false } = Astro.props;
 const path = Astro.url.pathname.replace(/(index)?\.html$/, '');
 const canonical = new URL(path, Astro.site).href;
@@ -20,17 +25,20 @@ const ogImage = new URL(image, Astro.site).href;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#0d0c0a" />
-    <meta name="author" content={profile.name} />
+    <meta name="author" content={author} />
     <meta name="robots" content={noindex ? 'noindex' : 'index, follow, max-image-preview:large'} />
     <script is:inline>try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
     {!noindex && <link rel="canonical" href={canonical} />}
+    {!noindex && <link rel="alternate" hreflang="en" href={new URL(en, Astro.site).href} />}
+    {!noindex && <link rel="alternate" hreflang="ja" href={new URL(ja, Astro.site).href} />}
+    {!noindex && <link rel="alternate" hreflang="x-default" href={new URL(en, Astro.site).href} />}
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -39,8 +47,8 @@ const ogImage = new URL(image, Astro.site).href;
     <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
     {path === '/' && <link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin />}
     <meta property="og:type" content={type} />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:locale" content={t('en_US', 'ja_JP')} />
+    <meta property="og:site_name" content={author} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {!noindex && <meta property="og:url" content={canonical} />}
@@ -53,7 +61,7 @@ const ogImage = new URL(image, Astro.site).href;
     {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
   </head>
   <body>
-    <a class="skip" href="#main">Skip to content</a>
+    <a class="skip" href="#main">{t('Skip to content', '本文へ移動')}</a>
     <Header />
     <main id="main">
       <slot />

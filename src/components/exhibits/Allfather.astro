@@ -1,13 +1,17 @@
+---
+import { words } from '../../i18n';
+const t = words(Astro.url);
+---
 <div class="live wrap" data-exhibit="allfather">
   <div class="score">
-          <p><b data-count>--</b><span>of 291 found in the top 10</span></p>
-          <p class="small"><b data-first>--</b><span>ranked exactly first</span></p>
+          <p><b data-count>--</b><span>{t('of 291 found in the top 10', '件／291件（10位以内に表示）')}</span></p>
+          <p class="small"><b data-first>--</b><span>{t('ranked exactly first', '件を1位に表示')}</span></p>
           <p class="stage-name" data-label></p>
         </div>
   <div class="lab-controls" data-stages></div>
       <div class="af-layout">
-        <div class="af-grid" data-grid role="group" aria-label="Bugs grouped by project. Use left and right arrow keys to inspect a bug."></div>
+        <div class="af-grid" data-grid role="group" aria-label={t('Bugs grouped by project. Use left and right arrow keys to inspect a bug.', 'プロジェクト別のバグ。左右の矢印キーで選べます。')}></div>
         <aside class="af-card" data-card aria-live="polite" hidden></aside>
       </div>
-      <p class="legend"><i class="first"></i> Ranked first <i class="found"></i> Top 10 <i></i> Missed</p>
+      <p class="legend"><i class="first"></i> {t('Ranked first', '1位')} <i class="found"></i> {t('Top 10', '10位以内')} <i></i> {t('Missed', '見つからず')}</p>
 </div>
