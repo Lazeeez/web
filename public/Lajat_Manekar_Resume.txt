@@ -32,8 +32,8 @@ Allfather | Code intelligence for developers and AI agents | allfather.dev | htt
 - Built a persistent multi-repository index with SQLite caching, Epzero vector search and ten MCP tools.
 - Cached embeddings by Git content hash, cutting GPU time from 9 hours to about 15 minutes.
 Kairo | On-device AI runtime for Windows | github.com/Lazeeez/kairo | https://github.com/Lazeeez/kairo/blob/main/docs/BENCHMARKS.md | 2026
-- Averaged 95.9 tokens/s with Qwen2.5-1.5B on an RTX 4050 Laptop GPU using ONNX Runtime and DirectML.
-- Reused the KV cache to cut CPU time to first token on a follow-up prompt from 3,477 ms to 406 ms.
+- Averaged 91.9 tokens/s with Qwen2.5-1.5B on an RTX 4050 Laptop GPU using ONNX Runtime and DirectML.
+- Reused the KV cache to cut CPU time to first token on a follow-up prompt from 3,396 ms to 424 ms.
 Maat | Payment microservices and crash recovery | maatwallet.app | https://lajatbeinga.dev/work/maat#benchmarks | 2026
 - Built a double-entry ledger and retry-safe payment services with Kotlin, Java, Spring Boot, Kafka and TiDB.
 - Replayed 4,005 unresolved operations with their original idempotency keys after two simulated ledger crashes.

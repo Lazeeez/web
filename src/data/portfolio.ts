@@ -20,7 +20,7 @@ export const kairo = {
   kicker: 'On-device AI · Windows 11',
   claim: 'A private AI assistant on a 6 GB laptop GPU',
   evidence: 'I built a Windows runtime that transcribes meetings, searches local documents with Epzero and streams answers with DirectML. It gives GPU memory back when other apps need it.',
-  result: { value: '95.9', label: 'tokens/s on an RTX 4050 Laptop GPU, averaged across three Qwen2.5-1.5B tasks' },
+  result: { value: '91.9', label: 'tokens/s on an RTX 4050 Laptop GPU, averaged across three Qwen2.5-1.5B tasks' },
   demo: 'Compare runtimes',
   title: 'Kairo · On-device AI for Windows',
   description: 'Explore a Windows AI assistant built with ONNX Runtime, DirectML and Epzero. Compare CPU and GPU inference and see how caching changes follow-up latency.',
@@ -33,11 +33,11 @@ export const cali = {
   name: 'Cali',
   kicker: 'LLM evaluation · Research prototype',
   claim: 'Will a model upgrade break a tool call?',
-  evidence: 'I built a harness that checks whether a replacement model still calls the right tools with the right arguments. Paired trials separate repeatable failures from sampling noise.',
-  result: { value: '5', label: 'MCP test suites covering GitHub, billing, databases, incident response and file operations' },
+  evidence: 'I built a harness that checks whether a replacement model still calls the right tools with the right arguments. Paired trials on real models separate repeatable failures from sampling noise.',
+  result: { value: '21', label: 'regressions confirmed by rephrasing requests on 30 held-out contracts, moving from GPT-4.1 to GPT-6 Luna' },
   demo: 'Check a tool call',
   title: 'Cali · Testing LLM migrations',
-  description: 'Try an incident response example and see how Cali tests tool use across language models, reasoning budgets and quantization settings.',
+  description: 'Try an incident response example and see what Cali found when it compared real models on 30 held-out tool contracts.',
   status: 'Research prototype',
   stack: ['Python', 'MCP', 'JSON Schema', 'Differential testing', 'Slurm'],
 } as const;
@@ -49,13 +49,6 @@ export const portfolio: PortfolioProject[] = [
   bySlug('epzero'), bySlug('allfather'), kairo, bySlug('maat'), pro, bySlug('khonsu'), cali,
 ];
 
-export const categories = [
-  { label: 'All projects', slugs: portfolio.map(p => p.slug) },
-  { label: 'AI infrastructure', slugs: ['epzero', 'allfather', 'kairo', 'epzero-pro', 'cali'] },
-  { label: 'Backend systems', slugs: ['epzero', 'maat', 'epzero-pro'] },
-  { label: 'Developer tools', slugs: ['allfather', 'khonsu', 'cali'] },
-];
-
 export function nextProject(slug: string) {
   return portfolio[(portfolio.findIndex(p => p.slug === slug) + 1) % portfolio.length];
 }
@@ -63,7 +56,7 @@ export function nextProject(slug: string) {
 // Summarization benchmark on the same input and Qwen2.5-1.5B INT4 model.
 // The third pair measures a second CPU turn with and without KV reuse.
 export const runtimes = [
-  { label: 'Decode', caption: 'Summary · tokens/s · higher is faster', devices: ['RTX 4050', 'Core i5'], values: [93.7, 8], note: 'The GPU generated the summary at nearly 12 times the CPU rate using the same quantized model.' },
-  { label: 'First token', caption: 'Summary · ms to first token · lower is faster', devices: ['RTX 4050', 'Core i5'], values: [149.2, 628.1], note: 'The first token arrived in 149 ms on the GPU. The complete response took 683 ms.' },
-  { label: 'Follow-up', caption: 'CPU · ms to first token · lower is faster', devices: ['Reuse cache', 'Cold cache'], values: [406.1, 3477.2], note: 'Reusing the conversation prefix reduced the CPU prefill from 317 tokens to 18. The first token arrived 8.56 times faster.' },
+  { label: 'Decode', caption: 'Summary · tokens/s · higher is faster', devices: ['RTX 4050', 'Core i5'], values: [98.9, 7.9], note: 'The GPU generated the summary at about 12 times the CPU rate using the same quantized model.' },
+  { label: 'First token', caption: 'Summary · ms to first token · lower is faster', devices: ['RTX 4050', 'Core i5'], values: [186.6, 709.7], note: 'The first token arrived in 187 ms on the GPU. The complete response took 874 ms, against 6.6 seconds on the CPU.' },
+  { label: 'Follow-up', caption: 'CPU · ms to first token · lower is faster', devices: ['Reuse cache', 'Cold cache'], values: [423.7, 3395.8], note: 'Reusing the conversation prefix reduced the CPU prefill from 317 tokens to 18. The first token arrived 8 times faster.' },
 ];

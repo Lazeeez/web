@@ -22,14 +22,23 @@ const shapes = [
 
 
 <style>
-  .signal { position: relative; padding-bottom: 1.2rem; }
+  .signal {
+    position: relative;
+    padding-bottom: 1.2rem;
+    background: radial-gradient(closest-side, rgb(255 74 12 / .1), transparent) center 40% / 84% 84% no-repeat;
+  }
+  /* The canvas is its own layer, so drawing it never repaints the text beside it. */
   canvas {
     display: block;
     width: 100%;
     aspect-ratio: 660 / 480;
-    mask-image: linear-gradient(to right, transparent, #000 13%);
     touch-action: pan-y pinch-zoom;
+    contain: strict;
+    opacity: 0;
+    transition: opacity .9s ease;
   }
+  .live canvas { opacity: 1; }
+  .no-art { visibility: hidden; }
   .controls:not([hidden]) {
     display: flex;
     justify-content: center;
@@ -61,7 +70,8 @@ const shapes = [
   [data-motion] svg { stroke-width: 2.5; }
   @media (max-width: 800px) {
     .signal { max-width: 26rem; margin: auto; padding-bottom: 1rem; }
-    canvas { mask-image: none; aspect-ratio: 2.45; }
+    /* A wide crop of the same frame. */
+    canvas { margin-block: -5% -8%; }
     .signal { padding-bottom: 1.75rem; }
     button { padding: 0 .2rem; gap: .3rem; }
   }

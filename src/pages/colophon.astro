@@ -5,9 +5,9 @@ const facts = [
   { title: 'Static, with no framework at runtime', body: 'Astro renders every page to HTML at build time. There’s no client-side framework. The only JavaScript on a page is a few small hand-written modules.' },
   { title: 'Real engines, off the main thread', body: 'Epzero and Khonsu run WebAssembly in Web Workers to keep scrolling responsive. Khonsu loads its 461 KB kernel as you approach the demo. Epzero waits for your first search to download its 195 KB engine and photo index.' },
   { title: 'Inspect the evidence', body: 'The Allfather and Maat demos use exported evaluation records. The extraction script checks Allfather’s stage counts against its summaries. The case studies link to the source reports behind the benchmark tables.' },
-  { title: 'Motion controls', body: 'The particle artwork draws on demand and pauses offscreen. Move the pointer or change shapes to animate it briefly, or press Play for continuous motion. With reduced motion, it stays still until you press Play. Scroll effects and page transitions also follow your motion preference.' },
+  { title: 'Motion controls', body: 'The artwork is about 17,000 particles placed on your graphics card, so it moves at your display’s own rate and leaves the page free to scroll. It stops when it’s offscreen or when you press Pause. With reduced motion, it stays still until you press Play. Scroll effects and page transitions also follow your motion preference.' },
   { title: 'Strict by default', body: 'A strict content security policy allows only this site’s own scripts. Cross-origin isolation gives the engines 5 µs timers, which is what makes their live measurements meaningful.' },
-  { title: 'Profiled while scrolling', body: 'Lighthouse never scrolls and missed a 646 ms freeze in an earlier version of this site. So the site is also profiled by scrolling the real pages and checking for long tasks.' },
+  { title: 'Profiled while scrolling', body: 'Lighthouse never scrolls and missed a 646 ms freeze in an earlier version of this site. So I also scroll the real pages with the processor slowed four times and check every frame. The tests fail if anything on a page jumps.' },
 ];
 ---
 

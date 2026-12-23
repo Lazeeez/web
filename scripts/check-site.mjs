@@ -1,5 +1,7 @@
 // Checks the built site in dist/: every internal link, image, script and stylesheet must exist,
-// and every #anchor must match an id on the page it points to. Run after `npm run build`.
+// every #anchor must match an id on the page it points to, and the security policy must allow
+// each inline script. Run after `npm run build`.
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -20,8 +22,14 @@ const fileOf = (pathname) => {
 
 const problems = [];
 let checked = 0;
+const policy = read('_headers');
 for (const page of pages) {
   const html = read(page).replace(/<!--[\s\S]*?-->/g, '');
+  for (const [, type, code] of html.matchAll(/<script(?![^>]*\ssrc=)(?:[^>]*\stype="([^"]*)")?[^>]*>([\s\S]*?)<\/script>/g)) {
+    if (type?.includes('json')) continue;
+    const hash = crypto.createHash('sha256').update(code).digest('base64');
+    if (!policy.includes(`'sha256-${hash}'`)) problems.push(`${page}: public/_headers does not allow the inline script 'sha256-${hash}'`);
+  }
   const targets = [...html.matchAll(/\s(?:href|src|poster)="([^"]*)"/g)].map((match) => match[1]);
   for (const [, set] of html.matchAll(/\ssrcset="([^"]*)"/g)) targets.push(...set.split(',').map((item) => item.trim().split(/\s+/)[0]));
   for (const [, url] of html.matchAll(/<meta[^>]+(?:og:image|twitter:image)"[^>]+content="([^"]*)"/g)) targets.push(url);

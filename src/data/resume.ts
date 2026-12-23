@@ -175,8 +175,8 @@ export const resume = {
       evidence: { text: 'Benchmarks', href: github + '/kairo/blob/main/docs/BENCHMARKS.md' },
       tagline: 'On-device AI runtime for Windows',
       points: [
-        'Averaged 95.9 tokens/s with Qwen2.5-1.5B on an RTX 4050 Laptop GPU using ONNX Runtime and DirectML.',
-        'Reused the KV cache to cut CPU time to first token on a follow-up prompt from 3,477 ms to 406 ms.',
+        'Averaged 91.9 tokens/s with Qwen2.5-1.5B on an RTX 4050 Laptop GPU using ONNX Runtime and DirectML.',
+        'Reused the KV cache to cut CPU time to first token on a follow-up prompt from 3,396 ms to 424 ms.',
       ],
     },
     {

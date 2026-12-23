@@ -39,6 +39,20 @@ const observer = new IntersectionObserver(
 
 document.querySelectorAll<HTMLElement>('[data-exhibit]').forEach((root) => observer.observe(root));
 
+// Hide what is still below the screen, then let each part settle in once as it arrives.
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const arrivals = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting, boundingClientRect, rootBounds } of entries) {
+      if (!isIntersecting && boundingClientRect.top > (rootBounds?.bottom ?? innerHeight)) target.classList.add('wait');
+      else {
+        target.classList.remove('wait');
+        arrivals.unobserve(target);
+      }
+    }
+  }, { rootMargin: '0px 0px -6% 0px' });
+  document.querySelectorAll('.reveal').forEach((item) => arrivals.observe(item));
+}
+
 // Observe a narrow band of the viewport, without work on every scroll event.
 if (document.querySelector('.hello')) {
   const nav = document.querySelector('.site-header nav')!;
@@ -52,7 +66,7 @@ if (document.querySelector('.hello')) {
       if (!active) return;
       const id = active.target.id;
       const key = id === 'also' || id === 'skills' ? 'about' : id;
-      const link = id === 'work' || id === 'inside' ? nav.querySelector('[data-menu-button]')
+      const link = id === 'work' ? nav.querySelector('[data-menu-button]')
         : nav.querySelector(`a[href="/#${key}"]`);
       nav.querySelector('[aria-current]')?.removeAttribute('aria-current');
       link?.setAttribute('aria-current', 'location');
@@ -75,7 +89,8 @@ if (links.length) {
         links.forEach((link) => {
           const current = link.hash === `#${entry.target.id}`;
           link.setAttribute('aria-current', String(current));
-          if (current) link.parentElement!.scrollTo({ left: link.offsetLeft - 24, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+          const bar = link.parentElement!;
+          if (current && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: link.offsetLeft - 24, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
         });
       }
     },
@@ -190,51 +205,6 @@ document.querySelectorAll<HTMLTableElement>('table[data-sortable]').forEach((tab
   });
 });
 
-// Switches between the project walkthroughs on the home page.
-document.querySelectorAll<HTMLElement>('[data-inside]').forEach((root) => {
-  const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-pick]')];
-  const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
-  async function loadDiagram(placeholder: HTMLElement) {
-    if (placeholder.getAttribute('aria-busy') === 'true') return;
-    placeholder.setAttribute('aria-busy', 'true');
-    placeholder.textContent = 'Loading walkthrough…';
-    try {
-      const response = await fetch(placeholder.dataset.diagram!);
-      if (!response.ok) throw new Error('Missing diagram');
-      const template = document.createElement('template');
-      template.innerHTML = await response.text();
-      const diagram = template.content.querySelector<HTMLElement>('[data-exhibit="flow"]');
-      if (!diagram) throw new Error('Invalid diagram');
-      placeholder.replaceWith(diagram);
-      observer.observe(diagram);
-    } catch {
-      placeholder.removeAttribute('aria-busy');
-      const retry = document.createElement('button');
-      retry.className = 'chip';
-      retry.textContent = 'Retry walkthrough';
-      retry.onclick = () => void loadDiagram(placeholder);
-      placeholder.replaceChildren('Could not load the diagram. ', retry);
-    }
-  }
-  buttons.forEach((button, index) =>
-    button.addEventListener('click', () => {
-      // Keep a shared URL on the selected diagram without jumping or adding history entries.
-      const hash = '#' + button.id;
-      if (location.hash !== hash) history.replaceState(history.state, '', hash);
-      buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)));
-      panels.forEach((panel, i) => {
-        const placeholder = i === index && panel.querySelector<HTMLElement>('[data-diagram]');
-        if (placeholder) void loadDiagram(placeholder);
-        panel.classList.toggle('on', i === index);
-        panel.dispatchEvent(new Event('flowchange'));
-      });
-    }),
-  );
-  const openTour = () => buttons.find(button => '#' + button.id === location.hash)?.click();
-  addEventListener('hashchange', openTour);
-  openTour();
-});
-
 // The Projects menu opens on click, or on hover where a mouse exists.
 document.querySelectorAll<HTMLElement>('[data-menu]').forEach((menu) => {
   const button = menu.querySelector<HTMLButtonElement>('[data-menu-button]')!;
@@ -294,7 +264,9 @@ function measure() {
     const page = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
     const resources = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
     const bytes = resources.reduce((sum, item) => sum + item.transferSize, page?.transferSize ?? 0);
-    box.textContent = `This page, in your browser: ${Math.round(lcp)} ms to paint · ${Math.round(bytes / 1024)} KB`;
+    // A page prepared while you hovered over its link is already painted when it opens.
+    const wait = Math.max(0, lcp - ((page as PerformanceNavigationTiming & { activationStart?: number })?.activationStart ?? 0));
+    box.textContent = `This page, in your browser: ${Math.round(wait)} ms to paint · ${Math.round(bytes / 1024)} KB`;
   };
   try {
     new PerformanceObserver((list) => {

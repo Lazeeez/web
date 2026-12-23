@@ -1,4 +1,5 @@
 import { audit } from './evidence';
+import { allfatherLive } from './live';
 import { profile } from './profile';
 import type { PortfolioProject } from './portfolio';
 
@@ -37,7 +38,7 @@ export const briefs = {
     evidence: [
       ['77.6%', 'of 580 recent bugs had a changed function in the top 10 with GPU reranking', allfather + 'README.md#headline-results'],
       ['83.2%', 'function hit@10 on a separate 95-issue test across five additional languages', allfather + 'results/research/tier2_gpu_7877509_univ_ce_blended.json'],
-      ['1,880', 'bugs across 46 projects in the December 22 nightly evaluation', github + 'Allfather/blob/9bbd07f8/results/live/summary.json'],
+      [allfatherLive.bugs, `real bugs from ${allfatherLive.projects} projects in the nightly evaluation through ${allfatherLive.through}`, allfather + 'results/live/summary.json'],
     ],
   },
   kairo: {
@@ -45,9 +46,9 @@ export const briefs = {
     edition: 'Windows 11 · v4.1.0',
     source: github + 'kairo',
     evidence: [
-      ['95.9', 'tokens/s across three Qwen2.5-1.5B tasks on an RTX 4050 Laptop GPU', kairo + 'eval/results/csharp_directml_bench.json'],
-      ['406 ms', 'to the first token on a CPU follow-up with a reused cache, down from 3,477 ms', kairo + 'docs/BENCHMARKS.md'],
-      ['0.624 ms', 'p95 vector search over 25,000 chunks at 94.3% recall@10', kairo + 'docs/epzero_benchmark.json'],
+      ['91.9', 'tokens/s across three Qwen2.5-1.5B tasks on an RTX 4050 Laptop GPU', kairo + 'eval/results/csharp_directml_bench.json'],
+      ['424 ms', 'to the first token on a CPU follow-up with a reused cache, down from 3,396 ms', kairo + 'docs/BENCHMARKS.md'],
+      ['2.9 ms', 'p95 search over 25,000 random vectors at 99% recall@10, with the settings Kairo uses', kairo + 'docs/epzero_benchmark.json'],
     ],
   },
   maat: {
@@ -85,9 +86,9 @@ export const briefs = {
     edition: 'Research prototype',
     source: github + 'cali',
     evidence: [
-      ['5 suites', 'cover repository operations, billing, databases, incident response and files', github + 'cali/tree/main/benchmarks/killtest_mcp_v1'],
-      ['35%', 'of each token budget reserved for discovery before testing candidate failures again', cali + 'src/cali/killtest.py'],
-      ['Up to 12', 'fresh pairs of confirmation trials per candidate under the default settings', cali + 'src/cali/killtest.py'],
+      ['21', 'regressions confirmed on 30 held-out contracts by rephrasing requests, against 4 for static tests', cali + 'docs/research_findings.md'],
+      ['0 / 30', 'contracts raised a false alarm when both sides ran the same model', cali + 'docs/research_findings.md'],
+      ['98%', 'of simulated sweeps caught a model that drops 30% of its tool calls. At 10%, only 1% did', cali + 'README.md#what-a-verdict-means'],
     ],
   },
 } satisfies Record<PortfolioProject['slug'], Brief>;

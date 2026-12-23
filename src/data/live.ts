@@ -55,6 +55,9 @@ const all = summary.all_time;
 const [first, last] = all.merged;
 
 export const allfatherLive = {
+  bugs: count(all.bugs),
+  projects: all.projects,
+  through: day(last, false),
   dates: `Bugs fixed from ${day(first, first.slice(0, 4) !== last.slice(0, 4))} to ${day(last, true)}.`,
   rows: [
     row(`All, from ${all.projects} projects`, all),

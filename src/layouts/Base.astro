@@ -59,6 +59,8 @@ const ogImage = new URL(image, Astro.site).href;
       <slot />
     </main>
     <Footer />
+    <!-- Browsers that support it prepare a page while the pointer rests on its link. -->
+    <script is:inline type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.*"}}]},"eagerness":"moderate"}]}</script>
     <script>
       import '../scripts/site';
     </script>

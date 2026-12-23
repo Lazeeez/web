@@ -21,6 +21,7 @@ const options = kairo ? runtimes : examples;
       </label>
     ))}
   </div>
+  <div class="readings">
   {kairo ? runtimes.map((run, i) => (
     <div class="reading" id={project.slug + i}>
       <p>{run.caption}</p>
@@ -44,6 +45,7 @@ const options = kairo ? runtimes : examples;
       {!compact && <p class="note">{example.note}</p>}
     </div>
   ))}
+  </div>
 </fieldset>
 
 <style>
@@ -73,18 +75,24 @@ const options = kairo ? runtimes : examples;
   label:has(:checked) { color: var(--accent); border-color: currentColor; }
   label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
   .reading { padding-top: .7rem; }
+  /* The readings share one cell, so switching never changes the height of the page. */
   @supports selector(:has(*)) {
-    .reading { display: none; }
-    fieldset:has(label:nth-child(1) :checked) .reading:nth-of-type(2),
-    fieldset:has(label:nth-child(2) :checked) .reading:nth-of-type(3),
-    fieldset:has(label:nth-child(3) :checked) .reading:nth-of-type(4) { display: block; }
+    .readings { display: grid; }
+    .reading { grid-area: 1 / 1; min-width: 0; opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s; }
+    .reading i { scale: 0 1; transition: scale .5s var(--ease); }
+    fieldset:has(label:nth-child(1) :checked) .reading:nth-child(1),
+    fieldset:has(label:nth-child(2) :checked) .reading:nth-child(2),
+    fieldset:has(label:nth-child(3) :checked) .reading:nth-child(3) { opacity: 1; visibility: visible; transition: opacity .25s ease, visibility 0s; }
+    fieldset:has(label:nth-child(1) :checked) .reading:nth-child(1) i,
+    fieldset:has(label:nth-child(2) :checked) .reading:nth-child(2) i,
+    fieldset:has(label:nth-child(3) :checked) .reading:nth-child(3) i { scale: 1 1; }
   }
   dl { display: grid; gap: .35rem; margin-top: .7rem; }
   dl div, dd { display: grid; align-items: center; gap: .6rem; }
   dl div { grid-template-columns: 12ch 1fr; }
   dd { grid-template-columns: 1fr 7ch; }
   span { background: var(--line); }
-  i { display: block; height: .5rem; background: var(--muted); transform: scaleX(var(--amount)); transform-origin: left; }
+  i { display: block; height: .5rem; background: var(--muted); width: calc(100% * var(--amount)); transform-origin: left; }
   dl div:first-child i { background: var(--accent); }
   b { color: var(--ink); text-align: right; font-weight: 500; }
   code { display: block; color: var(--ink); overflow-wrap: anywhere; white-space: pre-wrap; margin: .65rem 0; }

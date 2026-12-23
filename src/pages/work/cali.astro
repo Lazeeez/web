@@ -4,38 +4,42 @@ import { cali } from '../../data/portfolio';
 ---
 <Study
   project={cali}
-  introduction="I built a test harness that compares two language models on the same tool calls. It checks whether changing the model, reasoning budget or weight precision silently changes what an agent does."
+  introduction="I built a test harness that compares two language models on the same tool calls. It checks whether switching to a newer or cheaper model silently changes what an agent does."
   prompt="An engineer reports a sev3 latency spike on search-indexer. Open a channel for INC-2091 without paging anyone. Switch between illustrative responses to check them against the incident policy. This example runs locally and sends no messages."
-  report="benchmarks/killtest_mcp_v1/04_slack_incident_ops.json"
-  reportLabel="Inspect the original test case"
+  report="docs/research_findings.md"
+  reportLabel="Read the study results"
+  sections={[['contract', 'Contracts'], ['confirmation', 'Confirming a failure'], ['results', 'Results'], ['limits', 'Limits']]}
 >
   <section id="contract">
     <h2>Define the action first</h2>
     <div>
       <p>In a model migration, one wrong argument can matter more than an average benchmark score. I describe the expected tool, forbidden calls and required argument values for each task. A response can be perfectly valid JSON and still charge the wrong account or escalate a routine incident.</p>
-      <p>I built five test suites around Model Context Protocol (MCP) tools for GitHub, Stripe, PostgreSQL, Slack and filesystem operations. The same contracts apply to both the baseline and the candidate model.</p>
-    </div>
-  </section>
-  <section id="experiment">
-    <h2>Finding failures on a fixed budget</h2>
-    <div>
-      <p>I track which tool choices, argument constraints, cache states and token limits have been exercised. The search can vary a tool response, rephrase a request or put pressure on the model’s reasoning budget. A one-shot generator gets the same token and dollar limits per contract.</p>
-      <p>When the baseline succeeds and the candidate fails, the harness can distinguish a missing call, an incorrect argument, a refusal or an exhausted generation budget. A case that defeats both models needs a different diagnosis.</p>
+      <p>The benchmark has 40 contracts built around Model Context Protocol (MCP) tools, from Redis and Jira to airline rebooking. I developed on 10 and kept 30 for the final evaluation.</p>
+      <p>The search rephrases requests, changes what a tool returns, warms the prompt cache and tightens the token budget. It records which parts of each contract it has exercised.</p>
     </div>
   </section>
   <section id="confirmation">
     <h2>Did the change really cause a regression?</h2>
     <div>
       <p>I separate discovery from confirmation. Once a test reveals a possible regression, the harness groups duplicate failures and runs fresh paired trials. It counts both directions, including cases where the replacement succeeds and the original fails.</p>
-      <p>The <a href="https://github.com/Lazeeez/cali/blob/main/src/cali/stats.py">statistical checks</a> use a one-sided exact McNemar test and the Benjamini–Hochberg procedure with a 5% target false discovery rate. The default configuration stops an unpromising case after four fresh pairs without a regression.</p>
-      <p>For cache-related failures I added a cold control. If either model already fails without a warm prefix, the comparison cannot attribute the problem to caching alone.</p>
+      <p>The <a href="https://github.com/Lazeeez/cali/blob/main/src/cali/stats.py">statistical checks</a> use a one-sided exact McNemar test and the Benjamini–Hochberg procedure with a 5% target false discovery rate. An unpromising case stops after four fresh pairs without a regression.</p>
+      <p>A run with too little evidence, too many API errors or suspects it couldn’t test again ends as inconclusive. It never counts as a pass, and a CI gate can block on it.</p>
+    </div>
+  </section>
+  <section id="results">
+    <h2>What happened on real models</h2>
+    <div>
+      <p>Moving from GPT-4.1 to GPT-6 Luna, the version of Cali that only rephrases requests confirmed 21 regressions on the 30 held-out contracts. Static tests and random inputs found 4 each with the same token limit. A one-shot LLM test generator found 16, and the gap to 21 isn’t statistically significant.</p>
+      <p>The full search covers more kinds of input but goes less deep. It confirmed 11, including 6 that rephrasing alone can’t reach. Most came from old “think step by step” prompts, which made the newer model look things up again when it should have acted.</p>
+      <p>Moving between two models of the same generation gave at most 2 regressions with any method. When both sides ran the same model, no contract raised a false alarm.</p>
     </div>
   </section>
   <section id="limits">
-    <h2>What the prototype establishes</h2>
+    <h2>What a pass doesn’t prove</h2>
     <div>
-      <p>The repository includes a deterministic simulator, statistical calibration tests and a runner for OpenAI-compatible endpoints. The simulator checks the experiment machinery. Establishing how often real models regress requires live paired runs.</p>
-      <p>The next question is how many distinct, reproducible failures each search strategy finds for the same cost. The <a href="https://github.com/Lazeeez/cali/blob/main/docs/blueprint.md">research plan</a> describes that evaluation.</p>
+      <p>Rare failures slip through. In simulation, the harness caught a model that drops 30% of its tool calls in 98% of sweeps. At a 20% drop rate it caught 61%, and at 10% only 1%.</p>
+      <p>Coverage isn’t safety either. In the same-generation test, the full search exercised 94% of the contracts and found nothing, while simpler methods found one or two failures.</p>
+      <p>The live results cover OpenAI models only. I haven’t tested quantized models yet. With 30 contracts and no false alarms, the true rate could still be as high as 9.5%.</p>
     </div>
   </section>
 </Study>

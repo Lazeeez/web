@@ -1,190 +1,251 @@
-// The same grid of particles projects onto three surfaces. Keep a snapshot of
-// the displayed points so an interrupted morph starts exactly where it stopped.
-const tau = 2 * Math.PI;
-const { sin, cos, min, max } = Math;
-const bell = (x: number) => Math.exp(-x * x);
+// The hero artwork. Every particle is placed on the graphics card, so a frame costs the main
+// thread a handful of uniforms and the motion keeps up with any display, at any refresh rate.
+const COLS = 190;
+const ROWS = 92;
+
+const vertex = `
+precision highp float;
+attribute vec2 a;
+uniform float t, scale, strength;
+uniform vec2 pointer;
+uniform vec3 w;
+varying float shade, alpha;
+const float TAU = 6.2831853;
+float bell(float x) { return exp(-x * x); }
+void main() {
+  float u = a.x, z = a.y;
+  // Position in a 660 x 480 frame, then fade and intensity. The shapes are blended by weight,
+  // so a change of shape can be interrupted at any point without a jump.
+  vec4 p = vec4(0.);
+  if (w.x > .001) {
+    float ridge = .36 + .15 * sin(6. * u - .55 + .45 * sin(t)) + .13 * cos(10. * u - .55 * sin(.8 * t));
+    float peak = 44. + 137. * bell((u - .59 - .09 * sin(t)) * 6.) + 60. * bell((u - .17) * 6.);
+    float valley = .73 - .19 * cos(6. * u - .6 + .7 * sin(t));
+    float h = peak * bell((z - ridge) * 4.3) + 106. * bell((z - valley) * 6.) * bell((u - .68) * 3.1)
+      + 28. * sin(11. * u + 7. * z - t) + 18. * sin(15. * u - 8. * z + t);
+    float x = 330. + (u - .5) * (535. + 215. * z) + 85. * (z - .5);
+    float edge = min(min(min(u * 6., (1. - u) * 6.), min(z * 6., (1. - z) * 7.)), min(x / 75., (660. - x) / 75.));
+    p += w.x * vec4(x, 192. + z * 229. - h - 48. * (u - .5), clamp(edge, 0., 1.),
+      (h + 25.) / 223. + .12 * (1. + cos(14. * u - 9. * z + t)));
+  }
+  if (w.y > .001) {
+    float angle = u * TAU + t * .23;
+    float b = TAU * z + 2. * angle;
+    float ring = 164. + 60. * cos(b) + 17. * cos(3. * angle - t);
+    float lift = 68. * sin(b) + 44. * sin(3. * angle - t);
+    float i = .43 + .32 * sin(angle) + .27 * cos(b - t);
+    p += w.y * vec4(331. + 1.13 * ring * cos(angle), 219. + .59 * ring * sin(angle) + .8 * lift - .26 * ring * cos(angle),
+      max(0., .45 + .5 * i), i);
+  }
+  if (w.z > .001) {
+    float side = step(.5, fract(z * ${ROWS}. * .5 + .25)) * 3.14159265;
+    float b = 9.6 * u + t + side + (z - .5) * 1.35;
+    float i = .48 + .4 * cos(b) + .13 * cos(z * TAU);
+    p += w.z * vec4(32. + 595. * u + 31. * cos(b), 218. + (104. + 30. * sin(z * 3.14159265)) * sin(b) - 96. * (u - .5),
+      min(1., min(u * 7., (1. - u) * 7.)) * (.58 + .4 * i), i);
+  }
+  vec2 d = p.xy - pointer;
+  float pull = strength * exp(-dot(d, d) / 9000.);
+  p.xy += vec2(d.x * .55, d.y * .55 - 22.) * pull;
+  shade = clamp(p.w + .65 * pull, 0., 1.);
+  alpha = clamp(p.z, 0., 1.) * (.26 + .74 * shade);
+  gl_Position = vec4(p.x / 330. - 1., 1. - p.y / 240., 0., 1.);
+  gl_PointSize = (1.3 + z * 1. + shade * 1.) * scale + 1.;
+}`;
+
+const fragment = `
+precision mediump float;
+uniform vec3 ramp[4];
+varying float shade, alpha;
+void main() {
+  float r = length(gl_PointCoord - .5) * 2.;
+  float k = shade * 3.;
+  vec3 c = mix(ramp[0], ramp[1], clamp(k, 0., 1.));
+  c = mix(c, ramp[2], clamp(k - 1., 0., 1.));
+  c = mix(c, ramp[3], clamp(k - 2., 0., 1.));
+  float o = alpha * smoothstep(1., .45, r);
+  gl_FragColor = vec4(c * o, o);
+}`;
+
+const ramps = {
+  dark: ['#c23510', '#fc5221', '#ff8c50', '#ffe0b2'],
+  light: ['#8a2207', '#ba3710', '#e44e17', '#ff6723'],
+};
+const rgb = (hex: string) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+
+// Moves a value toward its target by the same amount per second at 30, 60 or 144 Hz.
+const ease = (from: number, to: number, seconds: number, time: number) =>
+  Math.abs(to - from) < .0005 ? to : to + (from - to) * Math.exp(-seconds / time);
 
 export function startField(root: HTMLElement) {
   const canvas = root.querySelector('canvas')!;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  const controls = root.querySelector<HTMLElement>('.controls')!;
+  const options: WebGLContextAttributes = { antialias: false, depth: false, stencil: false, powerPreference: 'low-power' };
+  const fast = canvas.getContext('webgl', { ...options, failIfMajorPerformanceCaveat: true }) as WebGLRenderingContext | null;
+  const gl = fast ?? (canvas.getContext('webgl', options) as WebGLRenderingContext | null);
+  if (!gl) {
+    root.classList.add('no-art');
+    return;
+  }
+
   const shapes = [...root.querySelectorAll<HTMLButtonElement>('[data-shape]')];
   const motion = root.querySelector<HTMLButtonElement>('[data-motion]')!;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const small = matchMedia('(max-width: 940px)').matches;
-  const cols = small ? 88 : 124;
-  const rows = small ? 42 : 62;
-  const points = new Float32Array(cols * rows * 4);
-  const start = new Float32Array(points.length);
-  let shape = 0, blend = 1, time = 0, frame = 0, last = 0;
-  let visible = false, paused = reduce.matches, playing = false;
-  let width = 0, height = 0, until = 0;
-  let mx = 0, my = 0, hovering = false, strength = 0;
-  const dark = ['#d53e14', '#fc5221', '#ff7945', '#ffa468', '#ffe0b2'];
-  const light = ['#902408', '#ba3710', '#e44e17', '#ff6723', '#c12d08'];
+  // Without a real graphics card the artwork is a still image until someone presses Play.
+  let playing = Boolean(fast) && !reduce.matches;
+  let speed = playing ? 1 : 0;
+  let shape = 0, time = .6, last = 0, frame = 0;
+  let visible = false, width = 0;
+  const weights = [1, 0, 0];
+  const pointer = { x: 330, y: 240, tx: 330, ty: 240, strength: 0, target: 0 };
+  let at: Record<string, WebGLUniformLocation | null> = {};
 
-  function paint() {
-    if (!ctx || !width || !visible || document.hidden) return;
-    const colors = document.documentElement.dataset.theme === 'light' ? light : dark;
-    ctx.globalAlpha = 1;
-    ctx.clearRect(0, 0, 660, 480);
-    const glow = ctx.createRadialGradient(340, 224, 0, 340, 224, 275);
-    glow.addColorStop(0, colors === light ? '#ff621011' : '#ff4a0c19');
-    glow.addColorStop(1, '#ff4a0c00');
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, 660, 480);
-    const t = time;
-    const mix = blend * blend * (3 - 2 * blend);
-    for (let i = 0; i < cols; i++) {
-      const u = i / (cols - 1);
-      const ridge = .36 + .15 * sin(6 * u - .55 + .45 * sin(t)) + .13 * cos(10 * u - .55 * sin(.8 * t));
-      const peak = 44 + 137 * bell((u - .59 - .09 * sin(t)) * 6) + 60 * bell((u - .17) * 6);
-      const valley = .73 - .19 * cos(6 * u - .6 + .7 * sin(t));
-      const angle = u * tau + t * .23;
-      for (let j = 0; j < rows; j++) {
-        const z = j / rows;
-        let x, y, intensity, fade;
-        if (shape === 0) {
-          x = 330 + (u - .5) * (535 + 215 * z) + 85 * (z - .5);
-          const h = peak * bell((z - ridge) * 4.3)
-            + 106 * bell((z - valley) * 6) * bell((u - .68) * 3.1)
-            + 28 * sin(11 * u + 7 * z - t) + 18 * sin(15 * u - 8 * z + t);
-          y = 192 + z * 229 - h - 48 * (u - .5);
-          fade = min(1, u * 6, (1 - u) * 6, z * 6, (1 - z) * 7, x / 75, (660 - x) / 75);
-          intensity = (h + 25) / 223 + .12 * (1 + cos(14 * u - 9 * z + t));
-        } else if (shape === 1) {
-          // Tilted torus with three ripples travelling around its circumference.
-          const a = tau * z + 2 * angle;
-          const ring = 164 + 60 * cos(a) + 17 * cos(3 * angle - t);
-          const height = 68 * sin(a) + 44 * sin(3 * angle - t);
-          x = 331 + 1.13 * ring * cos(angle);
-          y = 219 + .59 * ring * sin(angle) + .8 * height - .26 * ring * cos(angle);
-          intensity = .43 + .32 * sin(angle) + .27 * cos(a - t);
-          fade = i === cols - 1 ? 0 : .45 + .5 * intensity;
-        } else {
-          // Two broad strands twist around a shared axis.
-          const side = j % 2 ? Math.PI : 0;
-          const a = 9.6 * u + t + side + (z - .5) * 1.35;
-          const radius = 104 + 30 * sin(z * Math.PI);
-          x = 32 + 595 * u + 31 * cos(a);
-          y = 218 + radius * sin(a) - 96 * (u - .5);
-          intensity = .48 + .4 * cos(a) + .13 * cos(z * tau);
-          fade = min(1, u * 7, (1 - u) * 7) * (.58 + .4 * intensity);
-        }
-        const k = (i * rows + j) * 4;
-        fade = max(0, fade);
-        if (mix < 1) {
-          x = start[k] + (x - start[k]) * mix;
-          y = start[k + 1] + (y - start[k + 1]) * mix;
-          fade = start[k + 2] + (fade - start[k + 2]) * mix;
-          intensity = start[k + 3] + (intensity - start[k + 3]) * mix;
-        }
-        points[k] = x;
-        points[k + 1] = y;
-        points[k + 2] = fade;
-        points[k + 3] = intensity;
-        if (fade < .01) continue;
-        if (strength > .01) {
-          const dx = x - mx, dy = y - my;
-          const influence = strength * Math.exp(-(dx * dx + dy * dy) / 9000);
-          x += dx * influence * .55;
-          y += (dy * .55 - 22) * influence;
-          intensity += .65 * influence;
-        }
-        intensity = min(1, max(0, intensity));
-        ctx.globalAlpha = min(1, fade * (.3 + .7 * intensity));
-        ctx.fillStyle = colors[Math.floor(4.3 * intensity)];
-        ctx.beginPath();
-        ctx.arc(x, y, .73 + z * .62 + intensity * .56, 0, tau);
-        ctx.fill();
+  function setup() {
+    const program = gl!.createProgram()!;
+    for (const [type, source] of [[gl!.VERTEX_SHADER, vertex], [gl!.FRAGMENT_SHADER, fragment]] as const) {
+      const shader = gl!.createShader(type)!;
+      gl!.shaderSource(shader, source);
+      gl!.compileShader(shader);
+      gl!.attachShader(program, shader);
+    }
+    gl!.linkProgram(program);
+    if (!gl!.getProgramParameter(program, gl!.LINK_STATUS)) return false;
+    gl!.useProgram(program);
+    const grid = new Float32Array(COLS * ROWS * 2);
+    for (let i = 0, k = 0; i < COLS; i++) {
+      for (let j = 0; j < ROWS; j++) {
+        grid[k++] = i / (COLS - 1);
+        grid[k++] = j / ROWS;
       }
     }
+    gl!.bindBuffer(gl!.ARRAY_BUFFER, gl!.createBuffer());
+    gl!.bufferData(gl!.ARRAY_BUFFER, grid, gl!.STATIC_DRAW);
+    const slot = gl!.getAttribLocation(program, 'a');
+    gl!.enableVertexAttribArray(slot);
+    gl!.vertexAttribPointer(slot, 2, gl!.FLOAT, false, 0, 0);
+    gl!.enable(gl!.BLEND);
+    gl!.blendFunc(gl!.ONE, gl!.ONE_MINUS_SRC_ALPHA);
+    at = Object.fromEntries(['t', 'scale', 'strength', 'pointer', 'w', 'ramp'].map(name => [name, gl!.getUniformLocation(program, name)]));
+    recolor();
+    return true;
   }
 
-  // Render a single frame at rest. Pointer input and shape changes request a
-  // short burst of frames. Continuous playback is explicitly opt-in.
-  function wake() {
-    if (!frame && visible && !paused && !document.hidden) frame = requestAnimationFrame(tick);
+  function recolor() {
+    const theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+    gl!.uniform3fv(at.ramp, ramps[theme].flatMap(rgb));
+  }
+
+  function draw() {
+    if (!width) return;
+    gl!.clear(gl!.COLOR_BUFFER_BIT);
+    gl!.uniform1f(at.t, time);
+    gl!.uniform1f(at.strength, pointer.strength);
+    gl!.uniform2f(at.pointer, pointer.x, pointer.y);
+    gl!.uniform3f(at.w, weights[0], weights[1], weights[2]);
+    gl!.drawArrays(gl!.POINTS, 0, COLS * ROWS);
   }
 
   function tick(now: number) {
     frame = 0;
-    if (last && now - last < 32) return wake();
-    const delta = last ? min(65, now - last) : 0;
+    const seconds = Math.min(.05, last ? (now - last) / 1000 : 0);
     last = now;
-    time += delta * .00067 * (playing ? 1 : min(1, max(0, (until - now) / 500)));
-    blend = min(1, blend + delta / 850);
-    const target = Number(hovering);
-    strength += (target - strength) * .23;
-    if (Math.abs(target - strength) < .01) strength = target;
-    paint();
-    if (playing || now < until || blend < 1 || strength !== target) wake();
-    else last = 0;
+    speed = ease(speed, Number(playing), seconds, .35);
+    time += seconds * .42 * speed;
+    let total = 0;
+    weights.forEach((value, i) => (total += weights[i] = ease(value, Number(i === shape), seconds, .32)));
+    weights.forEach((value, i) => (weights[i] = value / total));
+    pointer.x = ease(pointer.x, pointer.tx, seconds, .09);
+    pointer.y = ease(pointer.y, pointer.ty, seconds, .09);
+    pointer.strength = ease(pointer.strength, pointer.target, seconds, .22);
+    draw();
+    const settled = !speed && !playing && weights[shape] === 1 && pointer.strength === pointer.target
+      && pointer.x === pointer.tx && pointer.y === pointer.ty;
+    if (settled) last = 0;
+    else wake();
   }
 
-  function sync() {
+  function wake() {
+    if (!frame && visible && !document.hidden) frame = requestAnimationFrame(tick);
+  }
+
+  function sleep() {
     cancelAnimationFrame(frame);
-    last = frame = 0;
-    paint();
-    if (playing || blend < 1) wake();
+    frame = last = 0;
+  }
+
+  function label() {
     motion.setAttribute('aria-label', playing ? 'Pause artwork' : 'Play artwork');
     motion.querySelector('path')!.setAttribute('d', playing ? 'M7 4V16M13 4V16' : 'M6 4L15 10L6 16Z');
   }
 
+  if (!setup()) {
+    root.classList.add('no-art');
+    return;
+  }
+
   shapes.forEach((button, index) => button.addEventListener('click', () => {
-    if (index === shape) return;
-    start.set(points);
-    blend = paused ? 1 : 0;
     shape = index;
     shapes.forEach((b, i) => b.setAttribute('aria-pressed', String(index === i)));
-    sync();
+    if (reduce.matches && !playing) {
+      weights.forEach((_, i) => (weights[i] = Number(i === index)));
+      draw();
+    } else wake();
   }));
   motion.addEventListener('click', () => {
     playing = !playing;
-    paused = !playing;
-    if (paused) {
-      strength = 0;
-      blend = 1;
-    }
-    sync();
-  });
-  reduce.addEventListener('change', () => {
-    if (reduce.matches) {
-      playing = false;
-      strength = 0;
-      paused = true;
-      blend = 1;
-      sync();
-    }
-  });
-  canvas.addEventListener('pointermove', event => {
-    if (paused) return;
-    if (!width || !height) return;
-    mx = event.offsetX * 660 / width;
-    my = event.offsetY * 480 / height;
-    hovering = true;
-    until = performance.now() + 700;
+    label();
     wake();
   });
+  reduce.addEventListener('change', () => {
+    playing = !reduce.matches && Boolean(fast);
+    label();
+    wake();
+  });
+  canvas.addEventListener('pointermove', event => {
+    if (!width || (reduce.matches && !playing)) return;
+    pointer.tx = event.offsetX * 660 / width;
+    pointer.ty = event.offsetY * 660 / width;
+    // Start under the pointer instead of sweeping across from wherever it last left.
+    if (pointer.strength < .02) {
+      pointer.x = pointer.tx;
+      pointer.y = pointer.ty;
+    }
+    pointer.target = 1;
+    wake();
+  }, { passive: true });
   canvas.addEventListener('pointerleave', () => {
-    hovering = false;
+    pointer.target = 0;
     wake();
   });
   new ResizeObserver(([entry]) => {
     width = entry.contentRect.width;
-    height = entry.contentRect.height;
-    const scale = min(1.5, devicePixelRatio);
+    const scale = Math.min(2, devicePixelRatio);
     canvas.width = Math.round(width * scale);
-    canvas.height = Math.round(height * scale);
-    ctx.setTransform(canvas.width / 660, 0, 0, canvas.height / 480, 0, 0);
-    paint();
+    canvas.height = Math.round(width * scale * 480 / 660);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform1f(at.scale, canvas.width / 660);
+    draw();
   }).observe(canvas);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    sync();
+    if (visible) wake();
+    else sleep();
   }).observe(canvas);
-  new MutationObserver(paint).observe(document.documentElement, { attributeFilter: ['data-theme'] });
-  document.addEventListener('visibilitychange', sync);
-  controls.hidden = false;
+  new MutationObserver(() => {
+    recolor();
+    draw();
+  }).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+  document.addEventListener('visibilitychange', () => (document.hidden ? sleep() : wake()));
+  canvas.addEventListener('webglcontextlost', event => {
+    event.preventDefault();
+    sleep();
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    if (!setup()) return;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform1f(at.scale, canvas.width / 660);
+    wake();
+  });
+  label();
+  root.querySelector<HTMLElement>('.controls')!.hidden = false;
+  root.classList.add('live');
 }

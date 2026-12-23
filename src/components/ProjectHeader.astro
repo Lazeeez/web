@@ -15,7 +15,7 @@ const pro = project.slug === 'epzero-pro';
   </div>
   <div class="overview">
     <div>
-      <h1 style={`view-transition-name: p-${project.slug}`}>{project.name}</h1>
+      <h1>{project.name}</h1>
       <p class="summary">{introduction}</p>
       <ul aria-label="Core technologies">
         {project.stack.slice(0, 6).map(tech => <li>{tech}</li>)}
@@ -27,7 +27,7 @@ const pro = project.slug === 'epzero-pro';
       </div>
     </div>
     <aside aria-label="Supporting evidence">
-      <h2>{project.slug === 'cali' ? 'Experiment design' : 'Engineering results'}</h2>
+      <h2>{project.slug === 'cali' ? 'Study results' : 'Engineering results'}</h2>
       {evidence.map(([value, label, href]) => (
         <a href={href} target={href.startsWith('https:') ? '_blank' : undefined} rel="noopener">
           <b>{value}</b>

@@ -24,7 +24,6 @@ export async function mount(root: HTMLElement) {
   const nodes = new Map([...root.querySelectorAll<SVGGElement>('[data-node]')].map((node) => [node.dataset.node!, node]));
   const texts = new Map([...root.querySelectorAll<HTMLElement>('[data-text]')].map((item) => [item.dataset.text!, item]));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const panel = root.closest<HTMLElement>('[data-panel]');
 
   let scenario = 0;
   let step = -1;
@@ -32,8 +31,6 @@ export async function mount(root: HTMLElement) {
   let playing = false;
   let shown = 'i-0';
   let motion: Animation | null = null;
-
-  const visible = () => !panel || panel.classList.contains('on');
 
   function say(key: string) {
     if (key === shown) return;
@@ -167,11 +164,11 @@ export async function mount(root: HTMLElement) {
     });
   });
 
-  // Plays once when it comes into view and stops when it leaves or its tab is switched away.
+  // Plays once when it comes into view and stops when it leaves.
   let played = false;
   let inView = false;
   const maybeStart = () => {
-    if (played || reduced || !inView || !visible()) return;
+    if (played || reduced || !inView) return;
     played = true;
     start();
   };
@@ -183,8 +180,4 @@ export async function mount(root: HTMLElement) {
     },
     { threshold: 0.5 },
   ).observe(stage);
-  panel?.addEventListener('flowchange', () => {
-    if (visible()) maybeStart();
-    else stop();
-  });
 }

@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import ProjectHeader from '../../components/ProjectHeader.astro';
 import Icon from '../../components/Icon.astro';
 import DataTable from '../../components/DataTable.astro';
+import Contents from '../../components/Contents.astro';
 import FlowDiagram from '../../components/FlowDiagram.astro';
 import ProjectViz from '../../components/viz/ProjectViz.astro';
 import EpzeroExhibit from '../../components/exhibits/Epzero.astro';
@@ -107,9 +108,7 @@ const sections = [
   <div class="progress" aria-hidden="true"></div>
   <ProjectHeader project={project} introduction={story.summary} />
 
-  <nav class="toc" aria-label="On this page">
-    <div class="wrap">{sections.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}</div>
-  </nav>
+  <Contents sections={sections} />
 
   <div class="wrap">
     <article>
@@ -233,32 +232,6 @@ const sections = [
     text-transform: uppercase;
     color: var(--muted);
   }
-  .toc {
-    position: sticky;
-    top: 3.25rem;
-    z-index: 40;
-    background: var(--paper);
-    border-block: 1px solid var(--line);
-  }
-  .toc .wrap {
-    display: flex;
-    gap: clamp(0.9rem, 2vw, 1.75rem);
-    overflow-x: auto;
-    scrollbar-width: none;
-    font-size: 0.8125rem;
-    white-space: nowrap;
-    color: var(--muted);
-  }
-  .toc a {
-    padding-block: 0.65rem;
-    border-bottom: 2px solid transparent;
-    transition: color 0.15s ease;
-  }
-  .toc a:hover,
-  .toc a[aria-current='true'] {
-    color: var(--accent);
-    border-bottom-color: var(--accent);
-  }
   article {
     min-width: 0;
   }
@@ -315,7 +288,11 @@ const sections = [
   .chapters { max-width: 56rem; margin-top: 2.5rem; }
   .chapters [id] { scroll-margin-top: 4rem; }
   details { border-bottom: 1px solid var(--line); }
-  details[open] { padding-bottom: 1.5rem; }
+  details .prose { padding-bottom: 1.5rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content { height: 0; overflow: clip; transition: height .3s var(--ease), content-visibility .3s allow-discrete; }
+    details[open]::details-content { height: auto; }
+  }
   summary { cursor: pointer; padding-block: 1.1rem; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
     font-family: var(--serif);
     font-size: clamp(1.625rem, 2.6vw, 2.125rem);

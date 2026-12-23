@@ -1,24 +1,57 @@
-# Lajat Manekar's portfolio
+# lajatbeinga.dev
 
-A static [Astro](https://astro.build) site. `src/data/portfolio.ts` sets the project order and role filters. `src/data/briefs.ts` holds case study headlines, versions and evidence links. Kairo, Cali and Epzero Pro use dedicated pages under `src/pages/work/`. The other four use `[slug].astro`.
+The source of [Lajat Manekar's portfolio](https://lajatbeinga.dev). It is a static [Astro](https://astro.build) site with no client-side framework, served by a Cloudflare Worker.
+
+## Run it
+
+You need Node.js 22 or newer. The browser tests also need Google Chrome.
 
 ```sh
 npm install
 npm run dev      # local development
-npm test         # build, type-check and run Chrome smoke tests
-npm run previews # rebuild social preview cards with Chrome
-npm run build    # production output in dist/
-npm run preview  # serves dist/. Judge speed here, because `npm run dev` is unoptimized
-npm run check    # after a build: internal links, assets and anchors in dist/
-npm run resume   # rebuilds the site, then the résumé PDF and text from src/data/resume.ts (needs Tectonic)
-npm run resumes  # the three résumé versions in resumes/ (needs Tectonic)
+npm test         # build, type-check and run the Chrome tests
+npm run check    # after a build: links, assets, anchors and the security policy
+npm run preview  # serve dist/. Judge speed here, because `npm run dev` is not optimized
 ```
 
-The résumé scripts use [Tectonic](https://tectonic-typesetting.github.io) from `.tools/tectonic/` or the PATH. GitHub
-Actions builds the site and runs the check on every push. It does not rebuild the résumé.
+## Where things are
 
-## Verification and deployment
+| To change | Edit |
+| --- | --- |
+| Project order, headline numbers and the Kairo timings | `src/data/portfolio.ts` |
+| Evidence links and versions at the top of each project page | `src/data/briefs.ts` |
+| Case studies for Epzero, Allfather, Khonsu and Maat | `src/data/{projects,stories,deep}.ts`, shown by `src/pages/work/[slug].astro` |
+| Pages for Kairo, Cali and Epzero Pro | `src/pages/work/*.astro`, using `src/layouts/Study.astro` |
+| Step-by-step walkthroughs | `src/data/flows.ts` |
+| Experience, skills and education | `src/data/profile.ts` |
+| Résumés | `src/data/resume.ts` and `src/data/resumes.ts` |
 
-The browser checks use Playwright Core with locally installed Chrome. They exercise the built site at desktop and mobile sizes, check navigation and search metadata, and simulate failed diagram and photo downloads. Run `npm run previews` after changing a project headline.
+Every number on the site should link to a report in the project's own repository. When a report changes, search `src/data` and `src/pages/work` for the old number. Allfather's nightly results are the exception: each build reads the latest ones from GitHub, and falls back to a saved copy.
 
-The production Cloudflare Worker serves static assets from `dist/` on both domains configured in `wrangler.jsonc`. Wrangler runs `npm run resume` before deployment, which requires Tectonic on PATH or in `.tools/tectonic/`. The local website build and tests use the checked-in résumé files. `public/_headers` controls security, indexing and caching.
+## Motion
+
+Smooth movement is part of the design, so a few rules keep it that way:
+
+- Animate only `transform`, `translate`, `scale` and `opacity`. The one exception is opening a row, which has to change its height.
+- Content that swaps in place shares one grid cell, so the page never changes height.
+- Sections below the screen settle in once, on their own clock. Nothing is tied to the scroll position except the progress bar.
+- The hero artwork (`src/scripts/field.ts`) is drawn by the graphics card. It stops when it is offscreen, paused, or the visitor prefers reduced motion.
+- `npm test` scrolls seven pages with motion on and fails if anything shifts.
+
+## Résumés and social cards
+
+```sh
+npm run resume   # rebuild the site, then the PDF and text résumé it links to
+npm run resumes  # the three versions in resumes/, each kept to one page
+npm run previews # social preview cards. Run it after changing a project's headline
+```
+
+The résumé scripts need [Tectonic](https://tectonic-typesetting.github.io), either on the PATH or in `.tools/tectonic/`.
+
+## Deploy
+
+```sh
+npx wrangler deploy
+```
+
+Wrangler runs `npm run resume` first, so Tectonic must be available. GitHub Actions builds and checks every push but does not deploy. `wrangler.jsonc` sets the domains, and `public/_headers` sets security and caching.

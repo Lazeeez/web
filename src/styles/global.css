@@ -80,7 +80,7 @@
 
 html {
   background: var(--paper);
-  transition: background-color 0.3s ease;
+  interpolate-size: allow-keywords;
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: 3.75rem;
 }
@@ -315,21 +315,16 @@ svg {
   }
 }
 
-/* Scroll reveal runs on the compositor and needs no JavaScript. Browsers without
-   scroll-driven animations simply show the content. */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .reveal {
-      animation: reveal linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 32%;
-    }
-    @keyframes reveal {
-      from {
-        opacity: 0;
-        transform: translateY(1.75rem);
-      }
-    }
+/* Sections settle in once, on their own clock. Tying them to the scroll position made them
+   slide against the page. site.ts adds .wait only to what is still below the screen, so
+   everything shows without JavaScript. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .reveal {
+    transition: opacity 0.6s ease, translate 0.7s var(--ease);
+  }
+  .reveal.wait {
+    opacity: 0;
+    translate: 0 1rem;
   }
 }
 
@@ -338,7 +333,8 @@ svg {
   *,
   *::before,
   *::after {
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
     animation-duration: 0.01ms !important;
   }
 }
@@ -406,13 +402,12 @@ h2 {
   .text-link .icon, .btn .icon { transition: translate .24s var(--ease); }
   .text-link:hover .icon, .btn-primary:hover .icon { translate: .17rem 0; }
 }
+/* A plain cross-fade. Morphing a heading between pages animates its size, which cannot run
+   on the compositor and stutters. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.28s;
-}
-::view-transition-group(*) {
-  animation-duration: 0.42s;
-  animation-timing-function: var(--ease);
+  animation-duration: 0.22s;
+  animation-timing-function: ease;
 }
 
 .text-link,
@@ -424,12 +419,10 @@ h2 {
     border-color 0.18s ease,
     transform 0.18s var(--ease);
 }
-.btn:hover {
-  transform: translateY(-2px);
-}
+/* Buttons press in but never move away from the pointer. */
 .btn:active,
 .chip:active {
-  transform: translateY(0) scale(0.98);
+  transform: scale(0.98);
 }
 
 @keyframes rise {
@@ -453,7 +446,9 @@ h2 {
       background: var(--accent);
       transform-origin: left;
       animation: grow linear both;
-      animation-timeline: scroll(root);
+      /* The minifier folds a literal timeline into the shorthand, which browsers reject. */
+      --page: scroll(root);
+      animation-timeline: var(--page);
     }
     @keyframes grow {
       from {
