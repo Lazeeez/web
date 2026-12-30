@@ -1,6 +1,6 @@
 // Project cards and headers for the Japanese site. Every number comes from the English data.
 import { audit, lite } from '../evidence';
-import { briefs } from '../briefs';
+import { briefs, type Brief } from '../briefs';
 import { allfatherLive } from '../live';
 import { portfolio, type PortfolioProject, type Study } from '../portfolio';
 
@@ -13,6 +13,8 @@ interface Words {
   demo: string;
   field: string;
   edition: string;
+  method: string;
+  limit: string;
   // One line under each of the three figures in the page header.
   proof: [string, string, string];
 }
@@ -25,6 +27,8 @@ const words: Record<Slug, Words> = {
     result: 'トークン／秒。RTX 4050搭載ノートPCで、Qwen2.5-1.5Bを使った3種類の作業の平均',
     demo: '実測値を見る',
     field: 'オンデバイスAI',
+    method: 'DirectMLで文章の要約、C#のコード生成、英語から日本語への翻訳を行い、生成速度の平均を取りました。',
+    limit: '生成速度は回答が始まってからの速さです。回答が始まるまでの待ち時間は、会話のキャッシュを再利用してCPUで追加の質問をしたときの値です。',
     edition: 'Windows 11・v4.1.1・公開中',
     proof: [
       'トークン／秒。RTX 4050搭載ノートPCでの実測（Qwen2.5-1.5B、3種類の作業の平均）',
@@ -39,6 +43,8 @@ const words: Record<Slug, Words> = {
     result: '件／秒（GISTデータ、上位10件、再現率95%以上、1スレッド）。同条件で定番のhnswlibは282件',
     demo: '写真を検索する',
     field: 'ベクトル検索エンジン',
+    method: 'CPUの1スレッドで1,000件のクエリをまとめて処理し、ビルドごとに再現率の基準を満たす最速の設定を選びました。',
+    limit: '設定の選択と速度の計測には同じクエリを使いました。複数の利用者が同時に検索する場合の性能は、別途負荷試験が必要です。',
     edition: 'オープンソース・v1.4.0・公開中',
     proof: [
       '件／秒。公開データGISTを1スレッドで検索（上位10件、再現率95%以上、v1.3）',
@@ -53,6 +59,8 @@ const words: Record<Slug, Words> = {
     result: `件（全${lite.total}件中）。修正対象の関数を上位10件に示せたバグの数。単純なキーワード検索から改善`,
     demo: '実際のバグで試す',
     field: 'AIコード検索',
+    method: '修正前のコードを検索し、上位10件に修正対象の関数が1つでも含まれれば成功としました。',
+    limit: '複数の関数にまたがる修正でも、1つ見つかれば成功です。調査の糸口が得られても、修正箇所をすべて特定できるとは限りません。',
     edition: 'オープンソース・v0.2.0・公開中',
     proof: [
       '最近のバグ580件のうち、修正された関数を上位10件に示せた割合（GPU使用時）',
@@ -67,6 +75,8 @@ const words: Record<Slug, Words> = {
     result: `件の模擬取引を${audit.runs}種類の負荷・障害試験で実行し、すべての残高が一致`,
     demo: '監査結果を見る',
     field: '決済基盤',
+    method: '試験のたびに元のキーでリクエストを再送し、各ウォレットの残高を台帳、精算記録、模擬銀行の記録と照合しました。',
+    limit: '同じ送金が重複しても、借方と貸方の合計は一致します。重複チェックを無効にした試験では、ウォレットごとの照合で誤りを検出しました。',
     edition: '模擬決済サービス・公開中',
     proof: [
       `件の模擬取引（支払い、入金、返金、送金）を${audit.runs}回の試験で検証`,
@@ -81,6 +91,8 @@ const words: Record<Slug, Words> = {
     result: '件／秒（GISTデータ、上位100件、1スレッド、Pro 1.4）。オープンソース版1.3は1,110件',
     demo: '性能を比べる',
     field: '圧縮・ストレージ',
+    method: '両方の版をCPUの1スレッドで動かし、各クエリで近傍を100件取得しました。再現率の下限は95%です。',
+    limit: 'GISTとCOCOでは速度の優劣が逆転しました。ビット数はベクトルの符号だけを指します。グラフの接続情報や各ベクトルの付加情報にもメモリが必要です。',
     edition: '商用版・v1.5.0',
     proof: [
       '検索に使う符号の、1次元あたりの大きさ',
@@ -95,6 +107,8 @@ const words: Record<Slug, Words> = {
     result: '回の再生がすべて記録と一致（8種類の作業）。同じ作業を実際にやり直すと16回とも違う結果に',
     demo: '記録を再生する',
     field: 'AIエージェントのデバッグ',
+    method: 'モデルを停止した状態で、記録したモデルとツールの応答を再生し、生成されたコードを元の実行結果と比較しました。',
+    limit: 'この試験で確認したのは、記録した実行を再現できるかどうかです。モデルを使って新たに実行した16回は、毎回コードが変わりました。',
     edition: 'オープンソース・v0.3.0・公開中',
     proof: [
       '回の再生が、モデルを止めた状態で記録と完全に一致',
@@ -109,6 +123,8 @@ const words: Record<Slug, Words> = {
     result: '件の不具合を確認。GPT-4.1からGPT-6 Lunaへの切り替えを、30種類の業務ルールで試験',
     demo: '判定を試す',
     field: 'モデルの評価',
+    method: 'ツールの仕様を固定して依頼文を言い換え、確認できた不具合を固定のテストと比較しました。対照試験では比較の両側に同じモデルを使いました。',
+    limit: '対照試験の結果は今回の仕様の範囲に限られます。別のシミュレーションでは、ツールの呼び出し率の小さな低下は見逃しやすいことが分かりました。',
     edition: 'オープンソース・v0.2.1・公開中',
     proof: [
       '件。質問の言い換えで見つけた不具合の数（30種類のルール）。固定のテストでは4件',
@@ -132,12 +148,12 @@ const studyText = {
 export const studiesJa = Object.fromEntries(Object.entries(studyText).map(([slug, text]) => [slug, { ...portfolioJa.find((project) => project.slug === slug), ...text }])) as unknown as Record<Study['slug'], Study>;
 
 export const briefsJa = Object.fromEntries(portfolio.map(({ slug }) => {
-  const { field, edition, proof } = words[slug];
+  const { field, edition, method, limit, proof } = words[slug];
   const { source, evidence } = briefs[slug];
   // The figures keep their order and value. Units are written the Japanese way.
   const units: Record<string, string> = { '4 bits': '4bit', '2.9 ms': '2.9ms', '1.12 ms': '1.12ms', '~68k': '約6.8万', '200 / 200': '200/200', '24 / 24': '24/24', '0 / 30': '0/30' };
   return [slug, {
-    field, edition, source,
+    field, edition, source, method, limit,
     evidence: evidence.map(([value, , href], i) => [units[value] ?? value, proof[i], href.startsWith('#') ? (href === '#live' ? href : '#benchmarks') : href] as [string, string, string]),
   }];
-})) as Record<Slug, { field: string; edition: string; source: string; evidence: [string, string, string][] }>;
+})) as Record<Slug, Brief>;

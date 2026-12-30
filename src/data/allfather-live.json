@@ -1,82 +1,82 @@
 {
-  "generated": "2026-12-29T11:47:20+00:00",
+  "generated": "2026-12-30T11:26:03+00:00",
   "all_time": {
-    "bugs": 2078,
-    "projects": 47,
+    "bugs": 2119,
+    "projects": 48,
     "function": {
-      "hit@10": 0.7146
+      "hit@10": 0.7131
     },
     "file": {
-      "hit@10": 0.8927
+      "hit@10": 0.8933
     },
     "merged": [
       "2026-10-08",
-      "2026-12-28"
+      "2026-12-29"
     ]
   },
   "all_time_new_projects": {
-    "bugs": 1145,
+    "bugs": 1172,
     "projects": 29,
     "function": {
-      "hit@10": 0.7301
+      "hit@10": 0.7287
     },
     "file": {
-      "hit@10": 0.8838
+      "hit@10": 0.8848
     },
     "merged": [
       "2026-10-08",
-      "2026-12-28"
+      "2026-12-29"
     ]
   },
   "all_time_trained_projects": {
-    "bugs": 933,
-    "projects": 18,
+    "bugs": 947,
+    "projects": 19,
     "function": {
-      "hit@10": 0.6956
+      "hit@10": 0.6938
     },
     "file": {
-      "hit@10": 0.9035
+      "hit@10": 0.9039
     },
     "merged": [
       "2026-10-08",
-      "2026-12-28"
+      "2026-12-29"
     ]
   },
   "last_30_days_by_language": {
     "go": {
-      "bugs": 123,
+      "bugs": 129,
       "function": {
-        "hit@10": 0.6911
+        "hit@10": 0.6822
       }
     },
     "java": {
-      "bugs": 41,
+      "bugs": 42,
       "function": {
-        "hit@10": 0.878
+        "hit@10": 0.881
       }
     },
     "javascript": {
-      "bugs": 50,
+      "bugs": 53,
       "function": {
-        "hit@10": 0.78
+        "hit@10": 0.7358
       }
     },
     "python": {
-      "bugs": 449,
+      "bugs": 456,
       "function": {
-        "hit@10": 0.7439
+        "hit@10": 0.7434
       }
     },
     "rust": {
-      "bugs": 17,
+      "bugs": 18,
       "function": {
-        "hit@10": 0.8824
+        "hit@10": 0.9444
       }
     },
     "typescript": {
-      "bugs": 60,
+      "bugs": 62,
       "function": {
-        "hit@10": 0.5667
+        "hit@10": 0.5484
       }
     }
   }

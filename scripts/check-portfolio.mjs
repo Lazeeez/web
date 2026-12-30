@@ -69,6 +69,28 @@ try {
       assert.equal(new URL(meta.image).pathname, '/og/ja/home.png', url.pathname + ' should use Japanese OG image');
     }
     if (url.pathname.includes('/work/')) {
+      if (url.pathname.endsWith('/work/maat')) {
+        const receipt = page.locator('[data-receipt]:visible');
+        assert.equal(await receipt.getAttribute('data-receipt'), 'chaos-ledger-kill');
+        await receipt.scrollIntoViewIfNeeded();
+        const height = await page.locator('.audit').evaluate(el => el.offsetHeight);
+        await page.locator('[data-name="planted-bug"]').click();
+        assert.equal(await receipt.getAttribute('data-receipt'), 'planted-bug');
+        assert(await receipt.locator('.bad').count() > 0);
+        assert.equal(await page.locator('.audit').evaluate(el => el.offsetHeight), height);
+        await page.locator('[data-name="chaos-ledger-kill"]').click();
+        assert.equal(await receipt.getAttribute('data-receipt'), 'chaos-ledger-kill');
+      }
+      const method = page.locator('.project-head .method');
+      const toggle = method.locator('summary');
+      assert.equal(await method.locator('p').count(), 2, url.pathname);
+      assert.equal(await method.locator('p').first().isVisible(), false);
+      await toggle.press('Enter');
+      for (const paragraph of await method.locator('p').all()) {
+        assert(await paragraph.isVisible() && (await paragraph.innerText()).trim().length > 20, url.pathname);
+      }
+      await toggle.press('Space');
+      assert.equal(await method.locator('p').last().isVisible(), false);
       assert(meta.schemas.length > 0);
       const graph = meta.schemas[0]['@graph'];
       assert(Array.isArray(graph), url.pathname + ' JSON-LD should use @graph');

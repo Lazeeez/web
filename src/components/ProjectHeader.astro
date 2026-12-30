@@ -7,7 +7,7 @@ import Icon from './Icon.astro';
 
 interface Props { project: PortfolioProject; introduction: string }
 const { project, introduction } = Astro.props;
-const { edition, source, evidence } = (isJa(Astro.url) ? briefsJa : briefs)[project.slug];
+const { edition, source, evidence, method, limit } = (isJa(Astro.url) ? briefsJa : briefs)[project.slug];
 const t = words(Astro.url);
 const pro = project.slug === 'epzero-pro';
 ---
@@ -38,6 +38,11 @@ const pro = project.slug === 'epzero-pro';
           <Icon name={href.startsWith('#') ? 'down' : 'external'} />
         </a>
       ))}
+      <details class="method">
+        <summary>{t('How to read these results', '検証方法と結果の見方')}</summary>
+        <p>{method}</p>
+        <p>{limit}</p>
+      </details>
     </aside>
   </div>
 </header>
@@ -62,7 +67,11 @@ const pro = project.slug === 'epzero-pro';
     gap: 1.1rem; padding: 1.35rem .2rem; border-top: 1px solid var(--line);
     color: var(--muted); font-size: .96rem; line-height: 1.42;
   }
-  aside a:last-child { border-bottom: 1px solid var(--line); }
+  .method { border-top: 1px solid var(--line); font-size: .94rem; line-height: 1.55; }
+  .method summary { padding: .85rem .2rem; cursor: pointer; color: var(--accent); }
+  .method summary:hover { text-decoration: underline; text-underline-offset: .25rem; }
+  .method p { margin: 0 .2rem .7rem; text-wrap: pretty; }
+  .method p:last-child { color: var(--muted); }
   aside b { color: var(--accent); font: clamp(2rem,3vw,3rem)/1 var(--serif); letter-spacing: -.02em; }
   aside a:hover { color: var(--ink); border-color: var(--accent); }
   @media (max-width: 950px) {

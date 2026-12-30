@@ -57,12 +57,12 @@ function half(h: number) {
   return sign * (1 + fraction / 1024) * 2 ** (exponent - 15);
 }
 
-function addBlock(file: Uint8Array, offset: number, lo: number, hi: number) {
+function addBlock(file: Uint8Array, lo: number, hi: number) {
   const w = hi - lo;
-  scales.set(new Float32Array(file.buffer, offset, w), lo);
-  const rotation = new Uint16Array(file.buffer, offset + 4 * w, w * fullDim);
+  scales.set(new Float32Array(file.buffer, 0, w), lo);
+  const rotation = new Uint16Array(file.buffer, 4 * w, w * fullDim);
   for (let i = 0; i < rotation.length; i++) axes[lo * fullDim + i] = half(rotation[i]);
-  const block = new Int8Array(file.buffer, offset + 4 * w + 2 * w * fullDim, count * w);
+  const block = new Int8Array(file.buffer, 4 * w + 2 * w * fullDim, count * w);
   const next = new Int8Array(count * hi);
   for (let i = 0; i < count; i++) {
     if (lo) next.set(codes.subarray(i * lo, (i + 1) * lo), i * hi);
@@ -80,13 +80,6 @@ function rotate(query: Float32Array) {
     out[j] = sum;
   }
   return out;
-}
-
-// The prebuilt graph records its dimension; the links are valid for any prefix of the vectors.
-function graphFor(graph: Uint8Array, dims: number) {
-  const copy = graph.slice();
-  new DataView(copy.buffer).setBigUint64(12, BigInt(dims), true);
-  return copy;
 }
 
 async function load() {
@@ -117,32 +110,42 @@ async function load() {
   if (!response.ok || !response.body || metadata.path.length !== count) throw new Error('Incomplete photo index');
   photos = metadata;
 
-  let end = 0;
-  let lo = 0;
-  const ends = config.stages.map((dims) => {
-    const w = dims - lo;
-    end += 4 * w + 2 * w * fullDim + count * w;
-    lo = dims;
-    return end;
+  const bytesPerAxis = 4 + 2 * fullDim + count;
+  const sizes = config.stages.map((dims, i) => {
+    const width = dims - (config.stages[i - 1] ?? 0);
+    if (!Number.isInteger(width) || width <= 0) throw new Error('Invalid vector stage');
+    return width * bytesPerAxis;
   });
-  const total = ends[ends.length - 1];
+  if (config.stages.at(-1) !== fullDim) throw new Error('Incomplete vector stages');
+  const total = fullDim * bytesPerAxis;
   const reader = response.body.getReader();
-  const file = new Uint8Array(total);
+  const file = new Uint8Array(Math.max(...sizes));
+  const header = new DataView(graph.buffer, graph.byteOffset, graph.byteLength);
+  let buffered = 0;
   let length = 0;
   let stage = 0;
 
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
-    file.set(value, length);
     length += value.length;
+    if (length > total) throw new Error('Unexpected vector data');
     postMessage({ type: 'progress', loaded: length, total });
-    while (stage < config.stages.length && length >= ends[stage]) {
-      addBlock(file, stage === 0 ? 0 : ends[stage - 1], stage === 0 ? 0 : config.stages[stage - 1], config.stages[stage]);
+    // A network chunk can end anywhere, including partway through the next stage.
+    for (let cursor = 0; cursor < value.length;) {
+      const take = Math.min(value.length - cursor, sizes[stage] - buffered);
+      file.set(value.subarray(cursor, cursor + take), buffered);
+      cursor += take;
+      buffered += take;
+      if (buffered < sizes[stage]) break;
+      addBlock(file, config.stages[stage - 1] ?? 0, config.stages[stage]);
+      buffered = 0;
       // load() resets the native graph and reuses the vector storage.
       const next: Collection = collection ?? new module.Collection();
       next.load(codes, scales.subarray(0, dim), dim);
-      next.loadGraph(graphFor(graph, dim), config.M, config.efConstruction);
+      // WASM copies the graph synchronously. Its links apply to every prefix.
+      header.setBigUint64(12, BigInt(dim), true);
+      next.loadGraph(graph, config.M, config.efConstruction);
       collection = next;
       postMessage({ type: 'ready', dims: dim, fullDim, count, ms: performance.now() - started });
       stage++;
