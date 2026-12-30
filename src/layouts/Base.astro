@@ -18,7 +18,7 @@ const t = words(Astro.url);
 const { en, ja } = versions(Astro.url);
 const lang = isJa(Astro.url) ? 'ja' : 'en';
 const author = t(profile.name, 'ラジャット マネカール');
-const { title, description = profile.description, jsonLd, image = '/og.png', type = 'website', noindex = false } = Astro.props;
+const { title, description = profile.description, jsonLd, image = isJa(Astro.url) ? '/og/ja/home.png' : '/og.png', type = 'website', noindex = false } = Astro.props;
 const path = Astro.url.pathname.replace(/(index)?\.html$/, '');
 const canonical = new URL(path, Astro.site).href;
 const ogImage = new URL(image, Astro.site).href;

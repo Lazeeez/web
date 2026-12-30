@@ -4,7 +4,7 @@ import { studiesJa } from '../../../data/ja/portfolio';
 ---
 <Study
   project={studiesJa.cali}
-  introduction="2つの言語モデルに同じツールを呼び出させて比べる、テストツールを開発しました。新しいモデルや安いモデルに切り替えたとき、エージェントの動作が気づかないうちに変わらないかを確かめます。"
+  introduction="2つの言語モデルに同じツールを呼び出させて比べる、テストツールを開発しました。新しいモデルや安いモデルに切り替えたとき、エージェントの動作が気づかないうちに変わらないかを確かめます。v0.2.1はPyPI（cali-fuzz）で公開しており、ブラウザ版のStudioでも試せます。"
   prompt="search-indexerの応答が遅くなり、エンジニアが重要度sev3の障害を報告しました。担当者を呼び出さずに、INC-2091の連絡用チャンネルを作ります。応答の例を切り替え、障害対応の規則に合うかを確かめてください。この例は端末の中だけで動き、メッセージは送りません。"
   report="docs/research_findings.md"
   reportLabel="検証結果の詳細（英語）"
@@ -22,7 +22,7 @@ import { studiesJa } from '../../../data/ja/portfolio';
     <h2>本当に、切り替えが原因の不具合か</h2>
     <div>
       <p>発見と確認を分けています。不具合の可能性が見つかると、同じ失敗をまとめ、両方のモデルで新しく試行し直します。切り替え先が成功し、元のモデルが失敗した場合も含めて、両方向を数えます。</p>
-      <p><a href="https://github.com/Lazeeez/cali/blob/main/src/cali/stats.py">統計による判定</a>には、片側の正確マクネマー検定と、偽発見率の目標を5%としたBenjamini–Hochberg法を使います。見込みの薄いものは、新しい4組で不具合が出なければ、そこで打ち切ります。</p>
+      <p><a href="https://github.com/Lazeeez/cali/blob/main/src/cali/stats.py" target="_blank" rel="noopener">統計による判定</a>には、片側の正確マクネマー検定と、偽発見率の目標を5%としたBenjamini–Hochberg法を使います。見込みの薄いものは、新しい4組で不具合が出なければ、そこで打ち切ります。</p>
       <p>証拠が足りない、APIの失敗が多い、疑わしいものを再試行できなかった、という場合は「判定できない」で終わります。合格とは数えず、CIで先に進まないようにもできます。</p>
     </div>
   </section>

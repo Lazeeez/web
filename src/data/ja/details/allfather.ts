@@ -3,7 +3,7 @@ import { allfatherLive } from '../../live';
 import type { Detail } from './types';
 
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('ja-JP', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
-const { first, last, hit10 } = allfatherLive.raw;
+const { first, last, hit10, weakest } = allfatherLive.raw;
 
 export const allfather: Detail = {
   title: 'Allfather｜バグの修正箇所を探すAIコード検索',
@@ -43,7 +43,7 @@ export const allfather: Detail = {
       paragraphs: [
         '最初の候補に決める前に、シンボル、参照、呼び出し元を確かめられる、読み取り専用の調査機能を加えました。一緒に変更された履歴と、差分の影響の分析も、あわせて直すべきファイルを見つける手がかりになります。',
         '任意の4段階目では、複数の候補をまとめて検討します。呼び出し関係で関連するコードをまとめることもできます。Ollama、vLLM、または設定した外部サービスを使います。これは、公開している580件の評価に使ったGPUのクロスエンコーダーとは別の処理です。',
-        '候補をまとめて並べる方法と、検索結果を手がかりとして渡す方法を比べる、対の評価の仕組みも作りました。提案した場所が修正の助けになるのか、最初の候補が外れたときに惑わせるのかを調べています。この実験は現在も続いています。',
+        'Qwen3-Coder-30Bによる対の評価で、2つの結果が出ました。fresh-2026の全580件では、第4段階（Stage-4）のリスト単位の並べ替えにより、hit@1が41.7%から55.3%、MRRが0.516から0.614に上がりました。一方、60件でエージェントへの検索ツール提供と誘導の影響を調べた試験では、ツールあり・なしとも関数のhit@10は46.7%で、改善は見られませんでした。',
       ],
     },
     {
@@ -201,6 +201,6 @@ export const allfather: Detail = {
     '以前のSWE-bench Liteの比較では、LocAgentとSweRankの公表値を使いました。580件の評価は、各検索方式を条件をそろえて別に実行したものです。',
     '封印した評価データとLiteは、プロジェクト、修正の大きさ、時期が異なるため、比較は参考であり、条件をそろえたものではありません。',
     'SWE-bench Liteでの関数のhit@10は、GPUを使う場合の79.4%に対し、ブラウザ版は69.1%です。',
-    '2026年10月8日から12月21日に直された1,880件では、ブラウザ版の関数のhit@10は70.7%で、評価データでの結果より低くなっています。直近30日ではTypeScriptが最も低く、61件で52.5%でした。',
+    `${day(first)}から${day(last)}に直された${allfatherLive.bugs}件では、ブラウザ版の関数のhit@10は${hit10}で、評価データでの結果より低くなっています。直近30日では${weakest.language}が最も低く、${weakest.bugs}件で${weakest.hit10}でした。`,
   ],
 };

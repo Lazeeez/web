@@ -6,7 +6,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { splitOutcome } from '../src/data/resume.ts';
 
-const local = path.resolve('.tools/tectonic/tectonic.exe');
+const binary = process.platform === 'win32' ? 'tectonic.exe' : 'tectonic';
+const local = path.resolve('.tools/tectonic', binary);
 const tectonic = fs.existsSync(local) ? local : 'tectonic';
 
 // From roomiest to tightest. The first setting that fits one page is used, so each résumé
@@ -52,7 +53,7 @@ export function toTex(resume, [size, leading, section, item, entry]) {
     '\\setmainfont{XCharter}[Extension=.otf,UprightFont=*-Roman,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic,Ligatures={NoCommon},Kerning=Off]',
     '\\usepackage{xcolor}',
     '\\usepackage{enumitem}',
-    `\\usepackage[hidelinks,pdftitle={${resume.name} Resume, ${resume.title}},pdfauthor={${resume.name}}]{hyperref}`,
+    `\\usepackage[hidelinks,pdftitle={${escape(resume.name)} Resume, ${escape(resume.title)}},pdfauthor={${escape(resume.name)}}]{hyperref}`,
     '\\definecolor{link}{HTML}{006962}',
     '\\definecolor{ink}{HTML}{14283B}',
     '\\definecolor{rule}{HTML}{AAC5C5}',
@@ -118,16 +119,19 @@ export function toText(resume) {
 
 function compile(tex) {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'resume-'));
-  fs.writeFileSync(path.join(folder, 'resume.tex'), tex);
   try {
-    execFileSync(tectonic, ['-X', 'compile', '--keep-logs', 'resume.tex'], { cwd: folder, stdio: 'pipe' });
-  } catch (error) {
-    throw new Error(error.code === 'ENOENT' ? 'Tectonic was not found. Put tectonic.exe in .tools/tectonic/ or on the PATH.' : `LaTeX failed:\n${error.stderr ?? error}`);
+    fs.writeFileSync(path.join(folder, 'resume.tex'), tex);
+    try {
+      execFileSync(tectonic, ['-X', 'compile', '--keep-logs', 'resume.tex'], { cwd: folder, stdio: 'pipe' });
+    } catch (error) {
+      throw new Error(error.code === 'ENOENT' ? `Tectonic was not found. Put ${binary} in .tools/tectonic/ or on the PATH.` : `LaTeX failed:\n${error.stderr ?? error}`);
+    }
+    const pages = Number(fs.readFileSync(path.join(folder, 'resume.log'), 'utf8').match(/Output written on .*?\((\d+) pages?/)?.[1] ?? 0);
+    const pdf = fs.readFileSync(path.join(folder, 'resume.pdf'));
+    return { pdf, pages };
+  } finally {
+    fs.rmSync(folder, { recursive: true, force: true });
   }
-  const pages = Number(fs.readFileSync(path.join(folder, 'resume.log'), 'utf8').match(/Output written on .*?\((\d+) pages?/)?.[1] ?? 0);
-  const pdf = fs.readFileSync(path.join(folder, 'resume.pdf'));
-  fs.rmSync(folder, { recursive: true, force: true });
-  return { pdf, pages };
 }
 
 // Sets the résumé at the roomiest setting that still fits one page.

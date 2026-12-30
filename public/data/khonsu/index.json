@@ -45,18 +45,5 @@
       { "call": 6, "text": "The summary says the problem was fixed. It wasn't. This is a real hallucination, preserved exactly." },
       { "text": "Open \"Coding agent\" from Examples and press \"Compare with a re-run\": Khonsu lines the two runs up call by call and points at the first place they diverged." }
     ]
-  },
-  {
-    "file": "coding-agent-fork.khn",
-    "title": "Fork: a new future from the failure",
-    "blurb": "khonsu fork at call #6: the first six calls come from the recording, the rest runs live.",
-    "summary": "Made with khonsu fork coding-agent.khn@6. Khonsu restored the files as they were at the start, replayed calls #0 to #5 from the original recording (no model, no cost, the same failing test) and let the model take over live from call #6, the moment it read the failure. The model tried a different fix.",
-    "story": [
-      { "call": 0, "text": "Calls #0 to #5 are hollow on the dial: served from the original recording, byte for byte, including the failing test." },
-      { "call": 6, "text": "The fork point. The model sees the same failure as before but writes a different solution, this time with a dictionary of numerals." },
-      { "call": 7, "text": "solution.py changes. Compare it with call #7 of the original run: a different implementation of the same function." },
-      { "call": 8, "text": "The agent ran out of rounds before testing the new code, so it goes straight to its summary. Forking lets you explore these alternatives without paying again for everything before the fork point." },
-      { "text": "The fork is saved as its own recording that remembers its parent (see the \"fork of\" chip in the header)." }
-    ]
   }
 ]

@@ -73,15 +73,15 @@ const sections = [
         {project.slug === 'allfather' && <p class="sources">
           <a class="text-link" href="#local-search">{t('Epzero integration', 'Epzeroとの連携')} <Icon name="down" /></a>
           <a class="text-link" href="#agent-tools">{t('Agent tools', 'エージェント向けの機能')} <Icon name="down" /></a>
-          <a class="text-link" href={repository + '/blob/main/docs/local-cli-and-mcp.md'}>{t('Local CLI and MCP guide', 'コマンドとMCPの使い方（英語）')} <Icon name="external" /></a>
+          <a class="text-link" href={repository + '/blob/main/docs/local-cli-and-mcp.md'} target="_blank" rel="noopener">{t('Local CLI and MCP guide', 'コマンドとMCPの使い方（英語）')} <Icon name="external" /></a>
         </p>}
         {project.slug === 'maat' && <p class="sources">
-          <a class="text-link" href={repository + '/blob/main/docs/results/chaos-ledger-kill.md'}>{t('Ledger crash report', '台帳の停止試験の報告（英語）')} <Icon name="external" /></a>
-          <a class="text-link" href={repository + '/blob/main/docs/results/risk-model.md'}>{t('Simulated fraud evaluation', '不正検知の評価（英語）')} <Icon name="external" /></a>
+          <a class="text-link" href={repository + '/blob/main/docs/results/chaos-ledger-kill.md'} target="_blank" rel="noopener">{t('Ledger crash report', '台帳の停止試験の報告（英語）')} <Icon name="external" /></a>
+          <a class="text-link" href={repository + '/blob/main/docs/results/risk-model.md'} target="_blank" rel="noopener">{t('Simulated fraud evaluation', '不正検知の評価（英語）')} <Icon name="external" /></a>
         </p>}
         {project.slug === 'khonsu' && <p class="sources">
-          <a class="text-link" href={repository + '/blob/main/docs/adr/0006-tool-replay-semantics.md'}>{t('Tool replay contract', 'ツールの再生の仕様（英語）')} <Icon name="external" /></a>
-          <a class="text-link" href={repository + '/blob/main/docs/RESULTS.md'}>{t('Reproduce the study', '検証の再現方法（英語）')} <Icon name="external" /></a>
+          <a class="text-link" href={repository + '/blob/main/docs/adr/0006-tool-replay-semantics.md'} target="_blank" rel="noopener">{t('Tool replay contract', 'ツールの再生の仕様（英語）')} <Icon name="external" /></a>
+          <a class="text-link" href={repository + '/blob/main/docs/RESULTS.md'} target="_blank" rel="noopener">{t('Reproduce the study', '検証の再現方法（英語）')} <Icon name="external" /></a>
         </p>}
       </section>
 
@@ -128,8 +128,8 @@ const sections = [
       <section id="benchmarks">
         <h2>{t('Benchmarks', '計測結果')}</h2>
         <a class="text-link report" href={`${repository}/blob/main/${project.report}`} target="_blank" rel="noopener">{t('Read the results on GitHub', '計測結果の詳細（GitHub、英語）')} <Icon name="external" /></a>
-        {project.slug === 'allfather' && <a class="text-link report" href={repository + '/blob/main/results/research/tier2_gpu_7877509_univ_ce_blended.json'}>{t('95-issue evaluation data', '95件の評価データ')} <Icon name="external" /></a>}
-        {project.slug === 'allfather' && <a class="text-link report" href={repository + '/blob/9bbd07f8/results/live/summary.json'}>{t('Nightly evaluation snapshot', '毎晩の評価の記録')} <Icon name="external" /></a>}
+        {project.slug === 'allfather' && <a class="text-link report" href={repository + '/blob/main/results/research/tier2_gpu_7877509_univ_ce_blended.json'} target="_blank" rel="noopener">{t('95-issue evaluation data', '95件の評価データ')} <Icon name="external" /></a>}
+        {project.slug === 'allfather' && <a class="text-link report" href={repository + '/blob/main/results/live/summary.json'} target="_blank" rel="noopener">{t('Nightly evaluation snapshot', '毎晩の評価の記録')} <Icon name="external" /></a>}
         <div class="figure"><ProjectViz slug={project.slug} /></div>
         <div class="tables">
           {project.results.map((table) => <DataTable table={table} />)}

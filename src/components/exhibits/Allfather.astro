@@ -11,7 +11,7 @@ const t = words(Astro.url);
   <div class="lab-controls" data-stages></div>
       <div class="af-layout">
         <div class="af-grid" data-grid role="group" aria-label={t('Bugs grouped by project. Use left and right arrow keys to inspect a bug.', 'プロジェクト別のバグ。左右の矢印キーで選べます。')}></div>
-        <aside class="af-card" data-card aria-live="polite" hidden></aside>
+        <aside class="af-card" data-card aria-live="off" hidden></aside>
       </div>
       <p class="legend"><i class="first"></i> {t('Ranked first', '1位')} <i class="found"></i> {t('Top 10', '10位以内')} <i></i> {t('Missed', '見つからず')}</p>
 </div>

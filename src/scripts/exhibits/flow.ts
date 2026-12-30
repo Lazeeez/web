@@ -182,4 +182,7 @@ export async function mount(root: HTMLElement) {
     },
     { threshold: 0.5 },
   ).observe(stage);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop();
+  });
 }

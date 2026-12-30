@@ -12,12 +12,26 @@ interface Group {
   file: { 'hit@10': number };
   merged: string[];
 }
+interface LanguageGroup {
+  bugs: number;
+  function: { 'hit@10': number };
+}
 interface Summary {
   generated: string;
   all_time: Group;
   all_time_new_projects: Group;
   all_time_trained_projects: Group;
+  last_30_days_by_language?: Record<string, LanguageGroup>;
 }
+
+const LANGUAGE_NAMES: Record<string, string> = {
+  go: 'Go',
+  java: 'Java',
+  javascript: 'JavaScript',
+  python: 'Python',
+  rust: 'Rust',
+  typescript: 'TypeScript',
+};
 
 const share = (x: unknown) => typeof x === 'number' && x > 0 && x <= 1;
 const validGroup = (g?: Group) =>
@@ -54,9 +68,19 @@ const row = (name: string, g: Group) => [name, count(g.bugs), percent(g.function
 const all = summary.all_time;
 const [first, last] = all.merged;
 
+const byLanguage = Object.entries(summary.last_30_days_by_language ?? saved.last_30_days_by_language)
+  .filter(([, g]) => g && g.bugs > 0 && share(g.function?.['hit@10']))
+  .sort((a, b) => a[1].function['hit@10'] - b[1].function['hit@10']);
+const [weakKey, weakStats] = byLanguage[0] ?? ['typescript', saved.last_30_days_by_language.typescript];
+const weakest = {
+  language: LANGUAGE_NAMES[weakKey] ?? weakKey,
+  bugs: count(weakStats.bugs),
+  hit10: percent(weakStats.function['hit@10']),
+};
+
 export const allfatherLive = {
   // For the Japanese pages, which write the dates their own way.
-  raw: { first, last, hit10: percent(all.function['hit@10']) },
+  raw: { first, last, hit10: percent(all.function['hit@10']), weakest },
   bugs: count(all.bugs),
   projects: all.projects,
   through: day(last, false),
@@ -67,4 +91,5 @@ export const allfatherLive = {
     row('Projects the rankers trained on', summary.all_time_trained_projects),
   ],
   sentence: `Nightly evaluation through ${day(last, true)}, ${percent(all.function['hit@10'])} on ${count(all.bugs)} bugs from ${all.projects} projects since mid-October.`,
+  caveat: `On ${count(all.bugs)} bugs fixed between ${day(first, first.slice(0, 4) !== last.slice(0, 4))} and ${day(last, true)}, the browser pipeline’s function hit@10 is ${percent(all.function['hit@10'])}, lower than on the benchmarks. Over the last 30 days ${weakest.language} was weakest, at ${weakest.hit10} of ${weakest.bugs} bugs.`,
 };

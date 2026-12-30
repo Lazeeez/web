@@ -83,7 +83,7 @@ export const briefs = {
   },
   cali: {
     field: 'Model evaluation',
-    edition: 'Research prototype',
+    edition: 'Open source · v0.2.1',
     source: github + 'cali',
     evidence: [
       ['21', 'regressions confirmed on 30 held-out contracts by rephrasing requests, against 4 for static tests', cali + 'docs/research_findings.md'],

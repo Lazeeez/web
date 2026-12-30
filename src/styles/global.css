@@ -532,6 +532,23 @@ dialog.palette::backdrop {
   background: var(--accent);
   color: var(--on-accent);
 }
+.palette li.empty {
+  cursor: default;
+  color: var(--muted);
+}
+.palette-toast {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 80;
+  padding: 0.55rem 0.9rem;
+  background: var(--paper-2);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.35);
+}
 .palette small {
   font-family: var(--mono);
   font-size: 0.75rem;

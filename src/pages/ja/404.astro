@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
-import { details } from '../../data/ja/details';
+import { portfolioJa } from '../../data/ja/portfolio';
 ---
 
 <Base title="ページが見つかりません｜ラジャット マネカール" description="お探しのページは見つかりませんでした。開発事例、職務経歴書はこちらからご覧いただけます。" noindex>
@@ -14,7 +14,7 @@ import { details } from '../../data/ja/details';
       <a class="btn" href="/ja/resume">職務経歴書</a>
       <button class="btn" type="button" data-palette>サイト内を検索</button>
     </p>
-    <ul>{Object.values(details).map(({ project }) => <li><a href={`/ja/work/${project.slug}`}><b>{project.name}</b><span>{project.claim}</span></a></li>)}</ul>
+    <ul>{portfolioJa.map((project) => <li><a href={`/ja/work/${project.slug}`}><b>{project.name}</b><span>{project.claim}</span></a></li>)}</ul>
   </section>
 </Base>
 

@@ -91,7 +91,10 @@ function graphFor(graph: Uint8Array, dims: number) {
 
 async function load() {
   const started = performance.now();
-  const config: Config = await fetch(`${BASE}config.json`).then((r) => r.json());
+  const config: Config = await fetch(`${BASE}config.json`).then((r) => {
+    if (!r.ok) throw new Error('Config unavailable');
+    return r.json();
+  });
   fullDim = config.dim;
   count = config.count;
   axes = new Float32Array(fullDim * fullDim);
@@ -136,7 +139,8 @@ async function load() {
     postMessage({ type: 'progress', loaded: length, total });
     while (stage < config.stages.length && length >= ends[stage]) {
       addBlock(file, stage === 0 ? 0 : ends[stage - 1], stage === 0 ? 0 : config.stages[stage - 1], config.stages[stage]);
-      const next: Collection = new module.Collection();
+      // load() resets the native graph and reuses the vector storage.
+      const next: Collection = collection ?? new module.Collection();
       next.load(codes, scales.subarray(0, dim), dim);
       next.loadGraph(graphFor(graph, dim), config.M, config.efConstruction);
       collection = next;
@@ -145,6 +149,8 @@ async function load() {
     }
   }
   if (length !== total) throw new Error('Vector download interrupted');
+  // Release the staged int8 buffer once the full index is loaded inside WASM.
+  codes = new Int8Array(0);
 }
 
 function describe(id: number) {
@@ -168,16 +174,8 @@ self.onmessage = (event: MessageEvent) => {
   const { k, ef, seq } = message;
   const query = message.id === undefined ? rotate(new Float32Array(message.vector)) : null;
   const once = () => (query ? collection!.search(query, k, ef) : collection!.searchById(message.id, k, ef));
-  // Browsers coarsen their clocks, so one search can't be timed. Repeating it and averaging can.
+  // WASM traced() already averages 5 HNSW runs and 3 exact scans internally.
   const trace = once();
-  let micros = trace.micros;
-  let exactMicros = trace.exactMicros;
-  const repeats = 12;
-  for (let i = 1; i < repeats; i++) {
-    const next = once();
-    micros += next.micros;
-    exactMicros += next.exactMicros;
-  }
   const exact = new Set(trace.exact);
   const ids = [...trace.results];
   postMessage({
@@ -185,8 +183,8 @@ self.onmessage = (event: MessageEvent) => {
     seq,
     ids,
     photos: ids.map(describe),
-    micros: micros / repeats,
-    exactMicros: exactMicros / repeats,
+    micros: trace.micros,
+    exactMicros: trace.exactMicros,
     compared: trace.distanceComputations,
     overlap: ids.filter((id) => exact.has(id)).length,
     dims: dim,

@@ -9,14 +9,37 @@ export const getStaticPaths = () => projects.map(({ slug }) => ({ params: { slug
 
 const { title, description, question, project, story, more } = details[Astro.params.slug as Project['slug']];
 const site = Astro.site!.href;
+const homeUrl = new URL('/ja', site).href;
 const url = new URL(`/ja/work/${project.slug}`, site).href;
+const imagePath = `/og/ja/${project.slug}.png`;
 const jsonLd = {
-  '@context': 'https://schema.org', '@type': 'TechArticle', '@id': url + '#article', inLanguage: 'ja',
-  headline: title, description, url,
-  author: { '@type': 'Person', '@id': site + '#person', name: profile.name, alternateName: me.name, url: new URL('/ja', site).href },
-  about: { '@type': 'SoftwareSourceCode', name: project.name, codeRepository: `${profile.github}/${project.name}`, url: project.live.url },
-  keywords: project.stack.join('、'),
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'TechArticle',
+      '@id': `${url}#article`,
+      inLanguage: 'ja',
+      mainEntityOfPage: url,
+      isPartOf: { '@id': `${site}#website` },
+      headline: title,
+      description,
+      url,
+      image: new URL(imagePath, site).href,
+      datePublished: '2026-10-31',
+      dateModified: '2026-12-30',
+      author: { '@type': 'Person', '@id': `${site}#person`, name: profile.name, alternateName: me.name, url: homeUrl },
+      about: { '@type': 'SoftwareSourceCode', name: project.name, codeRepository: `${profile.github}/${project.name}`, url: project.live.url },
+      keywords: project.stack.join('、'),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'ホーム', item: homeUrl },
+        { '@type': 'ListItem', position: 2, name: project.name, item: url },
+      ],
+    },
+  ],
 };
 ---
 
-<ProjectPage title={`${title}｜${me.name}`} description={description} image={`/og/ja/${project.slug}.png`} jsonLd={jsonLd} question={question} project={project} story={story} more={more} />
+<ProjectPage title={`${title}｜${me.name}`} description={description} image={imagePath} jsonLd={jsonLd} question={question} project={project} story={story} more={more} />

@@ -62,9 +62,22 @@ const CHECKS: [string, string, boolean][] = [
 
 export async function mount(root: HTMLElement) {
   const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
-  const runs: Run[] = await fetch('/data/maat/runs.json').then((r) => r.json());
   const list = q<HTMLElement>('[data-runs]');
   const receipt = q<HTMLElement>('[data-receipt]');
+  let runs: Run[];
+  try {
+    const response = await fetch('/data/maat/runs.json');
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    runs = await response.json();
+  } catch (error) {
+    root.classList.add('failed');
+    receipt.classList.add('failed');
+    const message = document.createElement('p');
+    message.className = 'exhibit-error';
+    message.textContent = t('Could not load the audit receipts. Reload to retry.', '監査レシートを読み込めませんでした。再読み込みしてもう一度お試しください。');
+    receipt.replaceChildren(message);
+    throw error;
+  }
 
   function print(run: Run) {
     list.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.name === run.name)));

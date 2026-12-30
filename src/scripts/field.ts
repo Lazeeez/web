@@ -101,15 +101,38 @@ export function startField(root: HTMLElement) {
   let at: Record<string, WebGLUniformLocation | null> = {};
 
   function setup() {
-    const program = gl!.createProgram()!;
+    const program = gl!.createProgram();
+    if (!program) return false;
+    const compiled: WebGLShader[] = [];
     for (const [type, source] of [[gl!.VERTEX_SHADER, vertex], [gl!.FRAGMENT_SHADER, fragment]] as const) {
-      const shader = gl!.createShader(type)!;
+      const shader = gl!.createShader(type);
+      if (!shader) {
+        compiled.forEach((s) => gl!.deleteShader(s));
+        gl!.deleteProgram(program);
+        return false;
+      }
       gl!.shaderSource(shader, source);
       gl!.compileShader(shader);
+      if (!gl!.getShaderParameter(shader, gl!.COMPILE_STATUS)) {
+        gl!.deleteShader(shader);
+        compiled.forEach((s) => gl!.deleteShader(s));
+        gl!.deleteProgram(program);
+        return false;
+      }
       gl!.attachShader(program, shader);
+      compiled.push(shader);
     }
     gl!.linkProgram(program);
-    if (!gl!.getProgramParameter(program, gl!.LINK_STATUS)) return false;
+    compiled.forEach((s) => gl!.deleteShader(s));
+    if (!gl!.getProgramParameter(program, gl!.LINK_STATUS)) {
+      gl!.deleteProgram(program);
+      return false;
+    }
+    const buffer = gl!.createBuffer();
+    if (!buffer) {
+      gl!.deleteProgram(program);
+      return false;
+    }
     gl!.useProgram(program);
     const grid = new Float32Array(COLS * ROWS * 2);
     for (let i = 0, k = 0; i < COLS; i++) {
@@ -118,7 +141,7 @@ export function startField(root: HTMLElement) {
         grid[k++] = j / ROWS;
       }
     }
-    gl!.bindBuffer(gl!.ARRAY_BUFFER, gl!.createBuffer());
+    gl!.bindBuffer(gl!.ARRAY_BUFFER, buffer);
     gl!.bufferData(gl!.ARRAY_BUFFER, grid, gl!.STATIC_DRAW);
     const slot = gl!.getAttribLocation(program, 'a');
     gl!.enableVertexAttribArray(slot);

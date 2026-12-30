@@ -96,29 +96,47 @@ function explain(call: Call) {
 
 export async function mount(root: HTMLElement) {
   const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
-  const samples: Sample[] = await fetch('/data/khonsu/index.json').then((r) => r.json());
+  const verdict = q<HTMLElement>('[data-verdict]');
+  async function download(file: string) {
+    const response = await fetch(`/data/khonsu/${file}`, { signal: AbortSignal.timeout(30000) });
+    if (!response.ok) throw new Error(`Recording request failed (${response.status})`);
+    return response;
+  }
+  const samples: Sample[] = await download('index.json').then((r) => r.json()).catch((error) => {
+    root.classList.add('failed');
+    verdict.classList.add('bad');
+    verdict.textContent = t('Could not load recordings. Reload to retry.', '記録を読み込めません。再読み込みしてください。');
+    root.querySelectorAll<HTMLButtonElement>('[data-act]').forEach((b) => (b.disabled = true));
+    throw error;
+  });
   if (ja) for (const s of samples) {
     const jp = JAPANESE[s.file];
     if (jp) Object.assign(s, { title: jp.title, summary: jp.summary, story: Object.entries(jp.story).map(([call, text]) => ({ call: Number(call), text })) });
   }
-  const worker = new Worker(new URL('./khonsu.worker.ts', import.meta.url), { type: 'module' });
+  let worker: Worker | undefined;
   let seq = 0;
-  const waiting = new Map<number, (value: any) => void>();
-  worker.onmessage = (event) => {
-    waiting.get(event.data.seq)?.(event.data.value);
-    waiting.delete(event.data.seq);
-  };
+  // Only one operation runs at a time, so a reply always belongs to the active recording.
   const ask = (message: object) =>
-    new Promise<any>((resolve) => {
-      seq++;
-      waiting.set(seq, resolve);
-      worker.postMessage({ seq, ...message });
+    new Promise<any>((resolve, reject) => {
+      worker ??= new Worker(new URL('./khonsu.worker.ts', import.meta.url), { type: 'module' });
+      const id = ++seq;
+      const timer = window.setTimeout(() => reject(new Error('Kernel timed out')), 30000);
+      worker.onerror = worker.onmessageerror = () => {
+        clearTimeout(timer);
+        reject(new Error('Kernel failed'));
+      };
+      worker.onmessage = ({ data }) => {
+        if (data.seq !== id) return;
+        clearTimeout(timer);
+        if (data.error) reject(new Error(data.error));
+        else resolve(data.value);
+      };
+      worker.postMessage({ seq: id, ...message });
     });
 
   const list = q<HTMLElement>('[data-calls]');
   const pane = q<HTMLElement>('[data-pane]');
   const story = q<HTMLElement>('[data-story]');
-  const verdict = q<HTMLElement>('[data-verdict]');
   const tabs = q<HTMLElement>('[data-tabs]');
   const log = q<HTMLElement>('[data-log]');
 
@@ -126,9 +144,49 @@ export async function mount(root: HTMLElement) {
   let original = new Uint8Array();
   let bytes = new Uint8Array();
   let recording: Recording;
+  let openHandle: number | null = null;
   let calls: Call[] = [];
   let active = 0;
   let tampered = false;
+  let busy = false;
+
+  async function run(action: () => Promise<void>) {
+    if (busy) return;
+    busy = true;
+    const prevFocus = root.contains(document.activeElement) ? (document.activeElement as HTMLElement) : null;
+    root.setAttribute('aria-busy', 'true');
+    const controls = [...root.querySelectorAll<HTMLButtonElement>('[data-act], [data-tabs] button')];
+    controls.forEach((b) => (b.disabled = true));
+    try {
+      await action();
+      root.classList.remove('failed');
+    } catch {
+      worker?.terminate();
+      worker = undefined;
+      openHandle = null;
+      root.classList.add('failed');
+      verdict.classList.add('bad');
+      verdict.textContent = t('Could not open the recording. Select a tab to retry.', '記録を開けません。タブを選んで再試行してください。');
+      list.replaceChildren();
+      pane.replaceChildren();
+      story.textContent = '';
+    } finally {
+      busy = false;
+      root.removeAttribute('aria-busy');
+      const failed = root.classList.contains('failed');
+      q<HTMLElement>('[data-restore]').hidden = !tampered;
+      root.querySelectorAll<HTMLButtonElement>('[data-tabs] button').forEach((b) => (b.disabled = false));
+      root.querySelectorAll<HTMLButtonElement>('[data-act]').forEach((b) => (b.disabled = failed));
+      if (prevFocus && root.contains(prevFocus)) {
+        const disabled = 'disabled' in prevFocus && Boolean((prevFocus as HTMLButtonElement).disabled);
+        if (!prevFocus.hidden && !disabled) prevFocus.focus({ preventScroll: true });
+        else {
+          const fallback = root.querySelector<HTMLButtonElement>('[data-act="flip"]:not(:disabled), [data-tabs] button:not(:disabled)');
+          fallback?.focus({ preventScroll: true });
+        }
+      }
+    }
+  }
 
   function say(line: string, hot = false) {
     const row = text('li', line, hot ? 'hot' : '');
@@ -137,18 +195,25 @@ export async function mount(root: HTMLElement) {
   }
 
   function select(index: number) {
-    active = index;
-    [...list.children].forEach((row, i) => row.setAttribute('aria-current', String(i === index)));
-    const call = calls[index];
+    if (!calls.length) return;
+    const clamped = Math.max(0, Math.min(index, calls.length - 1));
+    active = clamped;
+    [...list.children].forEach((row, i) => row.setAttribute('aria-current', String(i === clamped)));
+    const call = calls[clamped];
     const view = explain(call);
-    pane.replaceChildren(text('p', t(`Call #${index} · ${view.kind}`, `${index}番目の呼び出し・${view.kind === 'tool' ? 'ツール' : 'AIモデル'}`), 'kh-kind'), text('h4', view.title));
+    pane.replaceChildren(text('p', t(`Call #${clamped} · ${view.kind}`, `${clamped}番目の呼び出し・${view.kind === 'tool' ? 'ツール' : 'AIモデル'}`), 'kh-kind'), text('h4', view.title));
     for (const [label, value] of view.lines) pane.append(text('p', label, 'kh-label'), text('pre', value));
-    const note = sample.story.filter((s) => s.call <= index).at(-1);
+    const note = sample.story.filter((s) => s.call <= clamped).at(-1);
     story.textContent = note?.text ?? sample.summary;
   }
 
   async function open(bytesToLoad: Uint8Array, note?: string) {
+    const prev = openHandle;
     recording = await ask({ op: 'load', bytes: bytesToLoad });
+    openHandle = recording.handle;
+    if (prev !== null && prev !== openHandle) {
+      await ask({ op: 'close', handle: prev }).catch(() => {});
+    }
     calls = [];
     for (let i = 0; ; i++) {
       const call: Call = await ask({ op: 'call', handle: recording.handle, index: i });
@@ -166,6 +231,10 @@ export async function mount(root: HTMLElement) {
       }),
     );
     if (calls.length) select(Math.min(active, calls.length - 1));
+    else {
+      pane.replaceChildren();
+      story.textContent = '';
+    }
     const ok = recording.chain_ok && !recording.recovery;
     verdict.classList.toggle('bad', !ok);
     verdict.textContent = ok
@@ -176,7 +245,7 @@ export async function mount(root: HTMLElement) {
 
   async function choose(next: Sample) {
     sample = next;
-    original = new Uint8Array((await fetch(`/data/khonsu/${next.file}`).then((r) => r.arrayBuffer())) as ArrayBuffer);
+    original = new Uint8Array(await (await download(next.file)).arrayBuffer());
     bytes = original.slice();
     tampered = false;
     active = 0;
@@ -191,21 +260,30 @@ export async function mount(root: HTMLElement) {
     tab.className = 'chip';
     tab.dataset.file = s.file;
     tab.textContent = s.title;
-    tab.addEventListener('click', () => choose(s));
+    tab.addEventListener('click', () => run(() => choose(s)));
     tabs.append(tab);
   }
 
-  root.addEventListener('click', async (event) => {
+  root.addEventListener('click', (event) => {
     const button = (event.target as HTMLElement).closest<HTMLElement>('[data-act]');
-    if (!button) return;
+    if (button) void run(() => act(button));
+  });
+
+  async function act(button: HTMLElement) {
     if (button.dataset.act === 'flip') {
       bytes = original.slice();
       const position = Math.floor(bytes.length * (0.15 + Math.random() * 0.7));
       const bit = Math.floor(Math.random() * 8);
       bytes[position] ^= 1 << bit;
       tampered = true;
-      await open(bytes, t(`Flipped bit ${bit} of byte ${position.toLocaleString('en-US')}. Kernel says: ${recording?.recovery || 'checking'}`, `${position.toLocaleString('en-US')}バイト目を1bitだけ変更しました`));
-      say(t(`Kernel result: ${recording.recovery || 'no integrity failure'}`, `判定：${recording.recovery ? `破損を検出（${recording.recovery}）` : '問題なし'}`), Boolean(recording.recovery));
+      await open(bytes);
+      say(
+        t(
+          `Flipped bit ${bit} of byte ${position.toLocaleString('en-US')}. Kernel result: ${recording.recovery || 'no integrity failure'}`,
+          `${position.toLocaleString('en-US')}バイト目のビット${bit}を変更しました。判定：${recording.recovery ? `破損を検出（${recording.recovery}）` : '問題なし'}`,
+        ),
+        Boolean(recording.recovery),
+      );
     } else if (button.dataset.act === 'restore') {
       bytes = original.slice();
       tampered = false;
@@ -213,16 +291,17 @@ export async function mount(root: HTMLElement) {
     } else if (button.dataset.act === 'rerun') {
       const other = samples.find((s) => s.file === 'coding-agent-again.khn')!;
       const base = samples.find((s) => s.file === 'coding-agent.khn')!;
-      if (sample !== base) await choose(base);
-      const second = await ask({ op: 'load', bytes: new Uint8Array((await fetch(`/data/khonsu/${other.file}`).then((r) => r.arrayBuffer())) as ArrayBuffer) });
-      const first = await ask({ op: 'load', bytes: original });
-      const diff = await ask({ op: 'diff', a: first.handle, b: second.handle });
-      select(Math.min(diff.first_divergence, calls.length - 1));
-      say(t(`Same agent, same task, run twice: first divergence at call #${diff.first_divergence}. ${diff.a_calls} calls against ${diff.b_calls}.`, `同じAIに同じ作業を2回させた比較：${diff.first_divergence}番目の呼び出しから違う動きになりました（${diff.a_calls}回と${diff.b_calls}回）`), true);
+      if (sample !== base || tampered) await choose(base);
+      const second = await ask({ op: 'load', bytes: new Uint8Array(await (await download(other.file)).arrayBuffer()) });
+      try {
+        const diff = await ask({ op: 'diff', a: recording.handle, b: second.handle });
+        select(diff.first_divergence);
+        say(t(`Same agent, same task, run twice: first divergence at call #${diff.first_divergence}. ${diff.a_calls} calls against ${diff.b_calls}.`, `同じAIに同じ作業を2回させた比較：${diff.first_divergence}番目の呼び出しから違う動きになりました（${diff.a_calls}回と${diff.b_calls}回）`), true);
+      } finally {
+        await ask({ op: 'close', handle: second.handle }).catch(() => {});
+      }
     }
-    button.blur();
-    q<HTMLElement>('[data-restore]').hidden = !tampered;
-  });
+  }
 
-  await choose(samples[0]);
+  await run(() => choose(samples[0]));
 }

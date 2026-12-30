@@ -12,6 +12,42 @@ const go = (href: string) => () => {
   location.href = href;
 };
 
+let toastTimer = 0;
+function notify(message: string) {
+  let toast = document.querySelector<HTMLElement>('.palette-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.className = 'palette-toast';
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    document.body.append(toast);
+  }
+  toast.textContent = message;
+  toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => {
+    if (toast) toast.hidden = true;
+  }, 2200);
+}
+
+async function copyEmail() {
+  const email = 'lajatm9@gmail.com';
+  try {
+    await navigator.clipboard.writeText(email);
+    notify(t(`Copied ${email}`, `${email} をコピーしました`));
+  } catch {
+    notify(t('Opening your mail app…', 'メールアプリを開きます…'));
+    location.href = `mailto:${email}`;
+  }
+}
+
+function switchLanguage() {
+  const link = document.querySelector<HTMLAnchorElement>('[data-language]');
+  const target = new URL(link?.href ?? (ja ? '/' : '/ja'), location.origin);
+  if (location.hash) target.hash = location.hash;
+  location.href = target.href;
+}
+
 function commands(toggleTheme: () => void): Command[] {
   const sections = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')].map((link) => ({
     label: link.textContent ?? '',
@@ -35,9 +71,9 @@ function commands(toggleTheme: () => void): Command[] {
     { label: 'Khonsu：AIエージェントのデバッガー', hint: '開発事例', run: go('/ja/work/khonsu') },
     { label: 'Cali：AIモデルの切り替え検証', hint: '開発事例', run: go('/ja/work/cali') },
     { label: 'このサイトについて', hint: 'ページ', run: go('/ja/colophon') },
-    { label: 'English version', hint: '言語', run: go(document.querySelector<HTMLAnchorElement>('[data-language]')!.href) },
+    { label: 'English version', hint: '言語', run: switchLanguage },
     { label: '明るい表示と暗い表示を切り替える', hint: '操作', run: toggleTheme },
-    { label: 'メールアドレスをコピー', hint: '操作', run: () => void navigator.clipboard.writeText('lajatm9@gmail.com') },
+    { label: 'メールアドレスをコピー', hint: '操作', run: () => void copyEmail() },
   ];
   return [
     ...sections,
@@ -57,9 +93,9 @@ function commands(toggleTheme: () => void): Command[] {
     { label: 'Maat, the payment platform', hint: 'Project', run: go('/work/maat') },
     { label: 'Résumé', hint: 'Page', run: go('/resume') },
     { label: 'How this site is built', hint: 'Page', run: go('/colophon') },
-    { label: '日本語版 (Japanese version)', hint: 'Language', run: go(document.querySelector<HTMLAnchorElement>('[data-language]')!.href) },
+    { label: '日本語版 (Japanese version)', hint: 'Language', run: switchLanguage },
     { label: 'Switch between dark and light', hint: 'Action', run: toggleTheme },
-    { label: 'Copy my email address', hint: 'Action', run: () => void navigator.clipboard.writeText('lajatm9@gmail.com') },
+    { label: 'Copy my email address', hint: 'Action', run: () => void copyEmail() },
   ];
 }
 
@@ -75,8 +111,8 @@ export function create(toggleTheme: () => void) {
   dialog.className = 'palette';
   dialog.setAttribute('aria-label', t('Command palette', 'サイト内検索'));
   dialog.innerHTML = `
-    <input type="text" placeholder="${t('Go to a page, or run a command', 'ページや操作を検索')}" aria-label="${t('Filter commands', 'ページや操作を絞り込む')}" autocomplete="off" spellcheck="false" />
-    <ul role="listbox"></ul>
+    <input type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="palette-list" placeholder="${t('Go to a page, or run a command', 'ページや操作を検索')}" aria-label="${t('Filter commands', 'ページや操作を絞り込む')}" autocomplete="off" spellcheck="false" />
+    <ul id="palette-list" role="listbox"></ul>
     <p>${t('Arrow keys to move, Enter to run, Esc to close', '矢印キーで選択、Enterで実行、Escで閉じる')}</p>`;
   document.body.append(dialog);
   const input = dialog.querySelector('input')!;
@@ -88,10 +124,21 @@ export function create(toggleTheme: () => void) {
   function render() {
     const query = input.value.toLowerCase().replace(/\s/g, '');
     shown = all.filter((command) => matches(query, command.label));
-    active = Math.min(active, Math.max(0, shown.length - 1));
+    if (!shown.length) {
+      active = 0;
+      input.removeAttribute('aria-activedescendant');
+      const empty = document.createElement('li');
+      empty.className = 'empty';
+      empty.setAttribute('role', 'presentation');
+      empty.textContent = t('No matching results', '一致する項目がありません');
+      list.replaceChildren(empty);
+      return;
+    }
+    active = Math.min(active, shown.length - 1);
     list.replaceChildren(
       ...shown.map((command, index) => {
         const item = document.createElement('li');
+        item.id = `palette-opt-${index}`;
         item.setAttribute('role', 'option');
         item.setAttribute('aria-selected', String(index === active));
         const label = document.createElement('span');
@@ -103,12 +150,15 @@ export function create(toggleTheme: () => void) {
         return item;
       }),
     );
+    input.setAttribute('aria-activedescendant', `palette-opt-${active}`);
     list.children[active]?.scrollIntoView({ block: 'nearest' });
   }
 
   function run(index: number) {
+    const selected = shown[index];
+    if (!selected) return;
     dialog.close();
-    shown[index]?.run();
+    selected.run();
   }
 
   input.addEventListener('input', () => {
@@ -120,8 +170,9 @@ export function create(toggleTheme: () => void) {
     if (event.isComposing) return;
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
+      if (!shown.length) return;
       const step = event.key === 'ArrowDown' ? 1 : -1;
-      active = (active + step + shown.length) % Math.max(shown.length, 1);
+      active = (active + step + shown.length) % shown.length;
       render();
     } else if (event.key === 'Enter') {
       event.preventDefault();
@@ -131,12 +182,21 @@ export function create(toggleTheme: () => void) {
   dialog.addEventListener('click', (event) => {
     if (event.target === dialog) dialog.close();
   });
+  dialog.addEventListener('close', () => {
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+  });
 
   return {
     open() {
+      if (dialog.open) {
+        dialog.close();
+        return;
+      }
       input.value = '';
       active = 0;
       render();
+      input.setAttribute('aria-expanded', 'true');
       dialog.showModal();
       input.focus();
     },

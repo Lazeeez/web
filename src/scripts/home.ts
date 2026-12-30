@@ -1,8 +1,9 @@
 import { startField } from './field';
+import { ja } from './text';
 
 // Walkthroughs used to live on this page. Old links still reach them.
 const tour = location.hash.match(/^#tour-([a-z-]+)$/)?.[1];
-if (tour && document.getElementById('project-' + tour)) location.replace(`/work/${tour}#how`);
+if (tour && document.getElementById('project-' + tour)) location.replace(`${ja ? '/ja' : ''}/work/${tour}#how`);
 
 const artwork = document.querySelector<HTMLElement>('[data-signal]');
 if (artwork) startField(artwork);

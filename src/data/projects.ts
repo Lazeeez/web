@@ -1,4 +1,5 @@
 import { audit, lite } from './evidence';
+import { allfatherLive } from './live';
 
 export interface Stat {
   value: string;
@@ -322,7 +323,7 @@ export const projects: Project[] = [
       'The earlier SWE-bench Lite comparison used published LocAgent and SweRank results. The 580-bug study used a separate, controlled evaluation of the retrievers.',
       'The holdout and Lite differ in projects, fix size and date, so comparing them is descriptive rather than controlled.',
       'On SWE-bench Lite, the browser pipeline reaches 69.1% function hit@10 against the GPU pipeline’s 79.4%.',
-      'On 1,880 bugs fixed between 8 October and 21 December 2026, the browser pipeline’s function hit@10 is 70.7%, lower than on the benchmarks. Over the last 30 days TypeScript was weakest, at 52.5% of 61 bugs.',
+      allfatherLive.caveat,
     ],
   },
   {

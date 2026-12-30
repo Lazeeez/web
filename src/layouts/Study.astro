@@ -12,7 +12,7 @@ import { flows } from '../data/flows';
 import { flowsJa } from '../data/ja/flows';
 import { me } from '../data/ja/profile';
 import { profile } from '../data/profile';
-import { words } from '../i18n';
+import { isJa, words } from '../i18n';
 interface Props {
   project: Study;
   introduction: string;
@@ -22,6 +22,7 @@ interface Props {
   sections: string[][];
 }
 const t = words(Astro.url);
+const ja = isJa(Astro.url);
 const base = t('', '/ja');
 const { project, introduction, prompt, report, reportLabel, sections } = Astro.props;
 const next = nextProject(project.slug);
@@ -29,20 +30,41 @@ const pro = project.slug === 'epzero-pro';
 const repository = profile.github + '/' + (pro ? 'Epzero' : project.slug);
 const about = pro
   ? { '@type': 'SoftwareApplication', name: project.name, url: 'https://epzero.dev/download#editions' }
-  : { '@type': 'SoftwareSourceCode', name: project.name, codeRepository: repository };
+  : { '@type': 'SoftwareSourceCode', name: project.name, codeRepository: repository, ...(project.live ? { url: project.live.url } : {}) };
 const url = new URL(base + '/work/' + project.slug, Astro.site).href;
 const site = Astro.site!.href;
+const homeUrl = ja ? new URL('/ja', site).href : site;
+const imagePath = `/og/${t('', 'ja/')}${project.slug}.png`;
 const jsonLd = {
-  '@context':'https://schema.org', '@type':'TechArticle', '@id': url + '#article',
-  inLanguage: t('en', 'ja'),
-  headline: project.title, description: project.description, url,
-  isPartOf: { '@id': site + '#website' },
-  author: { '@type': 'Person', '@id': site + '#person', name: profile.name, url: site },
-  about,
-  keywords: project.stack.join(', '),
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'TechArticle',
+      '@id': `${url}#article`,
+      inLanguage: t('en', 'ja'),
+      mainEntityOfPage: url,
+      isPartOf: { '@id': `${site}#website` },
+      headline: project.title,
+      description: project.description,
+      url,
+      image: new URL(imagePath, site).href,
+      datePublished: '2026-10-31',
+      dateModified: '2026-12-30',
+      author: { '@type': 'Person', '@id': `${site}#person`, name: profile.name, ...(ja ? { alternateName: me.name } : {}), url: homeUrl },
+      about,
+      keywords: project.stack.join(t(', ', '、')),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: t('Home', 'ホーム'), item: homeUrl },
+        { '@type': 'ListItem', position: 2, name: project.name, item: url },
+      ],
+    },
+  ],
 };
 ---
-<Base title={project.title + t(' · ' + profile.name, '｜' + me.name)} description={project.description} type="article" jsonLd={jsonLd} image={`/og/${t('', 'ja/')}${project.slug}.png`}>
+<Base title={project.title + t(' · ' + profile.name, '｜' + me.name)} description={project.description} type="article" jsonLd={jsonLd} image={imagePath}>
   <div class="progress" aria-hidden="true"></div>
   <ProjectHeader project={project} introduction={introduction} />
   <Contents sections={[['live', project.demo], ['how', t('How it works', '仕組み')], ...sections]} />

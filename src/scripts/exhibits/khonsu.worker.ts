@@ -44,6 +44,10 @@ self.onmessage = async (event: MessageEvent) => {
       value = recording;
     } else if (op === 'call') value = read(k, 'kh_rec_call', ['number', 'number'], [handle, index]);
     else if (op === 'diff') value = read(k, 'kh_rec_diff', ['number', 'number'], [a, b]);
+    else if (op === 'close') {
+      if (typeof handle === 'number') k.ccall('kh_rec_close', null, ['number'], [handle]);
+      value = null;
+    }
     postMessage({ seq, value });
   } catch (error) {
     postMessage({ seq, error: String(error) });

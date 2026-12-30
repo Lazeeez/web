@@ -39,6 +39,7 @@ const jsonLd = {
     {
       '@type': 'TechArticle',
       '@id': `${url}#article`,
+      inLanguage: 'en',
       mainEntityOfPage: url,
       isPartOf: { '@id': `${site}#website` },
       headline: titles[project.slug],
@@ -46,6 +47,7 @@ const jsonLd = {
       url,
       image: new URL(`/og/${project.slug}.png`, site).href,
       datePublished: '2026-10-31',
+      dateModified: '2026-12-30',
       author: { '@type': 'Person', '@id': `${site}#person`, name: profile.name, url: site },
       about: {
         '@type': 'SoftwareSourceCode',

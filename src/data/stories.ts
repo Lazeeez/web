@@ -141,7 +141,7 @@ export const stories: Record<string, Story> = {
         paragraphs: [
           'I added read-only diagnostic probes so an agent can check a symbol, reference or caller before committing to the first suggestion. Git co-change history and diff impact analysis give it other ways to identify files that might need a coordinated edit.',
           'An optional fourth stage considers multiple candidates together, with call-graph clustering available to group related code. It can use Ollama, vLLM or a configured provider. This path is separate from the GPU cross-encoder that produced the published 580-bug score.',
-          'I built paired evaluation runners to test listwise ranking and retrieval anchoring. The question is whether a suggested location helps an agent find a fix or distracts it when the first result is wrong. Those experiments are ongoing.',
+          'Paired evaluation with Qwen3-Coder-30B gave two clear answers. Across all 580 fresh-2026 bugs, Stage-4 listwise reranking lifted hit@1 from 41.7% to 55.3% and MRR from 0.516 to 0.614. On a 60-bug subset testing agent-tool anchoring, handing the locator to the agent showed no benefit: 46.7% function hit@10 with or without the tool.',
         ],
       },
       {

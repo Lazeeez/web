@@ -4,7 +4,7 @@ import { cali } from '../../data/portfolio';
 ---
 <Study
   project={cali}
-  introduction="I built a test harness that compares two language models on the same tool calls. It checks whether switching to a newer or cheaper model silently changes what an agent does."
+  introduction="I built a test harness that compares two language models on the same tool calls. It checks whether switching to a newer or cheaper model silently changes what an agent does. Version 0.2.1 installs from PyPI as cali-fuzz and ships with a browser Studio."
   prompt="An engineer reports a sev3 latency spike on search-indexer. Open a channel for INC-2091 without paging anyone. Switch between illustrative responses to check them against the incident policy. This example runs locally and sends no messages."
   report="docs/research_findings.md"
   reportLabel="Read the study results"
@@ -22,7 +22,7 @@ import { cali } from '../../data/portfolio';
     <h2>Did the change really cause a regression?</h2>
     <div>
       <p>I separate discovery from confirmation. Once a test reveals a possible regression, the harness groups duplicate failures and runs fresh paired trials. It counts both directions, including cases where the replacement succeeds and the original fails.</p>
-      <p>The <a href="https://github.com/Lazeeez/cali/blob/main/src/cali/stats.py">statistical checks</a> use a one-sided exact McNemar test and the Benjamini–Hochberg procedure with a 5% target false discovery rate. An unpromising case stops after four fresh pairs without a regression.</p>
+      <p>The <a href="https://github.com/Lazeeez/cali/blob/main/src/cali/stats.py" target="_blank" rel="noopener">statistical checks</a> use a one-sided exact McNemar test and the Benjamini–Hochberg procedure with a 5% target false discovery rate. An unpromising case stops after four fresh pairs without a regression.</p>
       <p>A run with too little evidence, too many API errors or suspects it couldn’t test again ends as inconclusive. It never counts as a pass, and a CI gate can block on it.</p>
     </div>
   </section>

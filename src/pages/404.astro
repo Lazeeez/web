@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import { profile } from '../data/profile';
-import { projects } from '../data/projects';
+import { portfolio } from '../data/portfolio';
 ---
 
 <Base title="Page not found · Lajat Manekar" description="This page doesn’t exist. You can find my projects, experience and résumé from here." noindex>
@@ -17,7 +17,7 @@ import { projects } from '../data/projects';
     </p>
     <ul>
       {
-        projects.map((project) => (
+        portfolio.map((project) => (
           <li>
             <a href={`/work/${project.slug}`}>
               <b>{project.name}</b>

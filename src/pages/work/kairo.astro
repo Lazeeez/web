@@ -14,7 +14,7 @@ import { kairo } from '../../data/portfolio';
     <h2>Sharing the GPU with other apps</h2>
     <div>
       <p>A desktop assistant has to give memory back when someone starts a game or switches to another GPU-heavy app. I separated the WPF interface from the inference process and streamed tokens over a Windows named pipe. Cancelling in the interface stops generation in the runtime.</p>
-      <p>I keep one language model resident at a time. A watchdog checks fullscreen activity and GPU memory. With less than 900 MB free and 15 seconds of inactivity, it can release the model. A nonblocking lock protects active generation. I log each release through Windows Event Tracing so I can <a href="https://github.com/Lazeeez/kairo/blob/main/docs/adr/006-epzero-vector-store-and-idle-vram.md">inspect the decision</a> alongside the GPU timeline.</p>
+      <p>I keep one language model resident at a time. A watchdog checks fullscreen activity and GPU memory. With less than 900 MB free and 15 seconds of inactivity, it can release the model. A nonblocking lock protects active generation. I log each release through Windows Event Tracing so I can <a href="https://github.com/Lazeeez/kairo/blob/main/docs/adr/006-epzero-vector-store-and-idle-vram.md" target="_blank" rel="noopener">inspect the decision</a> alongside the GPU timeline.</p>
       <p>One early model dropped to 3.3 tokens per second when control-flow nodes prevented DirectML graph capture. I switched to compatible INT4 graphs. The fast Qwen2.5 model averaged 91.9 tokens per second across summaries, C# generation and translation. Kairo 4.1 also offers Qwen3-4B with optional reasoning.</p>
     </div>
   </section>
@@ -30,14 +30,14 @@ import { kairo } from '../../data/portfolio';
     <h2>What can leave the device?</h2>
     <div>
       <p>I separated model installation from inference. The model manager checks a signed catalog of 18 models and verifies file hashes before use. The user can run a query over a private transcript without connecting to a remote model.</p>
-      <p>Remote inference requires the user to turn off strict local mode and configure an endpoint. I added <a href="https://github.com/Lazeeez/kairo/blob/main/docs/PRIVACY_SECURITY.md">local routing checks</a> for identifiers, credentials and confidential text. A multilingual entity detector can catch names in English and Japanese that fixed patterns miss. Detection can still miss sensitive data, so local mode remains the default.</p>
+      <p>Remote inference requires the user to turn off strict local mode and configure an endpoint. I added <a href="https://github.com/Lazeeez/kairo/blob/main/docs/PRIVACY_SECURITY.md" target="_blank" rel="noopener">local routing checks</a> for identifiers, credentials and confidential text. A multilingual entity detector can catch names in English and Japanese that fixed patterns miss. Detection can still miss sensitive data, so local mode remains the default.</p>
     </div>
   </section>
   <section id="tradeoff">
     <h2>Where the CPU won</h2>
     <div>
-      <p>The routing classifier is so small that sending work to the GPU costs more than computing it. At the same FP32 precision, p95 latency was 0.41 ms on the CPU and 1.81 ms on DirectML.</p>
-      <p>Shrinking it to INT8 made it slower, at 1.31 ms, even though the file is a third of the size. So I keep the full-precision model on the CPU and save GPU memory for generating the answer.</p>
+      <p>In the auxiliary ONNX classifier benchmark, the model is so small that sending work to the GPU costs more than computing it. At the same FP32 precision, p95 latency was 0.41 ms on the CPU and 1.81 ms on DirectML.</p>
+      <p>Shrinking it to INT8 made it slower, at 1.31 ms, even though the file is a third of the size. Live intent routing uses rules and labelled examples (80% on 80 held-out prompts), keeping small classification work off the GPU so VRAM stays free for generating the answer.</p>
     </div>
   </section>
   <section id="limits">

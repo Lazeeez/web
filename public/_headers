@@ -4,6 +4,8 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: credentialless
   Cache-Control: public, max-age=0, must-revalidate
 
 /Lajat_Manekar_Resume.pdf
@@ -12,37 +14,14 @@
 /Lajat_Manekar_Resume.txt
   Link: <https://lajatbeinga.dev/resume>; rel="canonical"
 
-/
-  Cross-Origin-Opener-Policy: same-origin
-  Cross-Origin-Embedder-Policy: credentialless
-
-/index.html
-  Cross-Origin-Opener-Policy: same-origin
-  Cross-Origin-Embedder-Policy: credentialless
-
-/work/*
-  Cross-Origin-Opener-Policy: same-origin
-  Cross-Origin-Embedder-Policy: credentialless
-
-/ja
-  Cross-Origin-Opener-Policy: same-origin
-  Cross-Origin-Embedder-Policy: credentialless
-
-/ja/work/*
-  Cross-Origin-Opener-Policy: same-origin
-  Cross-Origin-Embedder-Policy: credentialless
-
 /_astro/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
-  Cross-Origin-Embedder-Policy: credentialless
 
 /data/*
   ! Cache-Control
   Cache-Control: public, max-age=604800
-  Cross-Origin-Embedder-Policy: credentialless
 
 /fonts/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
-

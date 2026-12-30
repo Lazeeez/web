@@ -28,14 +28,23 @@ const short = (name: string) => name.split('::').pop() ?? name;
 
 export async function mount(root: HTMLElement) {
   const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
-  const data: Data = await fetch('/data/allfather/bugs.json').then((r) => r.json());
-  if (ja) data.stages.forEach((s) => (s.label = STAGES[s.key] ?? s.label));
   const grid = q<HTMLElement>('[data-grid]');
   const stages = q<HTMLElement>('[data-stages]');
   const count = q<HTMLElement>('[data-count]');
   const first = q<HTMLElement>('[data-first]');
   const label = q<HTMLElement>('[data-label]');
   const card = q<HTMLElement>('[data-card]');
+  let data: Data;
+  try {
+    const response = await fetch('/data/allfather/bugs.json');
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    data = await response.json();
+  } catch (error) {
+    root.classList.add('failed');
+    label.textContent = t('Could not load the bug results. Reload to retry.', 'バグの評価データを読み込めませんでした。再読み込みしてもう一度お試しください。');
+    throw error;
+  }
+  if (ja) data.stages.forEach((s) => (s.label = STAGES[s.key] ?? s.label));
   let stage = 0;
   let timer = 0;
   let selected = -1;
@@ -75,6 +84,7 @@ export async function mount(root: HTMLElement) {
     if (!(event.key in offsets)) return;
     event.preventDefault();
     clearInterval(timer);
+    card.setAttribute('aria-live', 'polite');
     const target = displayed[(current + offsets[event.key] + displayed.length) % displayed.length];
     detail(Number(target.dataset.i));
     target.focus();
@@ -128,6 +138,7 @@ export async function mount(root: HTMLElement) {
 
   function autoplay() {
     clearInterval(timer);
+    card.setAttribute('aria-live', 'off');
     go(0);
     timer = window.setInterval(() => {
       if (stage >= data.stages.length - 1) clearInterval(timer);
@@ -142,6 +153,7 @@ export async function mount(root: HTMLElement) {
     button.textContent = `${i + 1}. ${s.label}`;
     button.addEventListener('click', () => {
       clearInterval(timer);
+      card.setAttribute('aria-live', 'polite');
       go(i);
     });
     stages.append(button);
@@ -151,6 +163,7 @@ export async function mount(root: HTMLElement) {
     const cell = (event.target as HTMLElement).closest<HTMLElement>('[data-i]');
     if (!cell) return;
     clearInterval(timer);
+    card.setAttribute('aria-live', 'polite');
     detail(Number(cell.dataset.i));
   });
 

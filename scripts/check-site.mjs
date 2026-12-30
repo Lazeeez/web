@@ -4,6 +4,8 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { toText } from './latex.mjs';
+import { resume } from '../src/data/resume.ts';
 
 const root = path.resolve('dist');
 const site = 'https://lajatbeinga.dev';
@@ -43,6 +45,14 @@ for (const page of pages) {
     else if (url.hash.length > 1 && file.endsWith('.html') && !ids.get(file).has(decodeURIComponent(url.hash.slice(1)))) {
       problems.push(`${page}: ${target} has no matching id in ${file}`);
     }
+  }
+}
+
+const expectedResumeText = toText(resume).replace(/\r\n/g, '\n');
+for (const resumeTxt of ['public/Lajat_Manekar_Resume.txt', 'dist/Lajat_Manekar_Resume.txt']) {
+  if (!fs.existsSync(resumeTxt)) problems.push(`${resumeTxt} is missing`);
+  else if (fs.readFileSync(resumeTxt, 'utf8').replace(/\r\n/g, '\n') !== expectedResumeText) {
+    problems.push(`${resumeTxt} is out of date with src/data/resume.ts (run \`npm run resume\`)`);
   }
 }
 

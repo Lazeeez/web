@@ -18,6 +18,7 @@ jobs:
           node-version: "24"
           cache: npm
       - run: npm ci
-      - run: npm run build
+      - name: Build, type-check and exercise the demos in Chrome
+        run: npm test
       - name: Check internal links, assets and anchors
         run: npm run check

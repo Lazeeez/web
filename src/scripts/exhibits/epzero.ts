@@ -42,7 +42,7 @@ function decode(base64: string) {
 const thumb = (p: { host: number; path: string }) => `https://c${p.host}.staticflickr.com/${p.path}_n.jpg`;
 
 export async function mount(root: HTMLElement) {
-  const q = <T extends Element>(s: string) => document.querySelector<T>(s)!;
+  const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
   const wall = q<HTMLElement>('[data-wall]');
   const status = q<HTMLElement>('[data-status]');
   const readout = q<HTMLElement>('[data-readout]');
@@ -51,7 +51,17 @@ export async function mount(root: HTMLElement) {
   const efLabel = q<HTMLElement>('[data-ef-label]');
   const caption = q<HTMLElement>('[data-caption]');
   const evaluation = q<HTMLElement>('[data-evaluation]');
-  const config: Config = await fetch('/data/epzero/config.json').then((r) => r.json());
+  let config: Config;
+  try {
+    const response = await fetch('/data/epzero/config.json');
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    config = await response.json();
+  } catch (error) {
+    root.classList.add('failed');
+    slider.disabled = true;
+    status.textContent = t('Could not load the photo index. Reload to retry.', '写真の索引を読み込めませんでした。再読み込みしてもう一度お試しください。');
+    throw error;
+  }
 
   const tiles = [...wall.querySelectorAll<HTMLButtonElement>('button')];
   let worker: Worker | null = null;
@@ -86,22 +96,36 @@ export async function mount(root: HTMLElement) {
     worker?.terminate();
     worker = null;
     ready = fullyLoaded = false;
+    delete status.dataset.progress;
+    status.style.removeProperty('--progress');
+    root.classList.add('failed');
     status.textContent = t('Search could not load. Select a photo or query to retry.', '読み込めませんでした。写真か言葉をもう一度選んでください。');
   }
 
   function boot() {
     if (worker) return;
+    root.classList.remove('failed');
     worker = new Worker(new URL('./epzero.worker.ts', import.meta.url), { type: 'module' });
-    status.textContent = t('Downloading the index', '索引を読み込んでいます');
+    status.dataset.progress = '0';
+    status.style.setProperty('--progress', '0');
+    status.textContent = t('Downloading the index: 0%', '索引を読み込んでいます：0%');
     worker.onmessage = (event) => {
       const m = event.data;
       if (m.type === 'progress') {
-        status.dataset.progress = String(m.loaded / m.total);
-        status.style.setProperty('--progress', String(m.loaded / m.total));
-        if (ready) status.textContent = t(`Sharpening: ${Math.round((m.loaded / m.total) * 100)}% of vectors loaded`, `精度を上げています：${Math.round((m.loaded / m.total) * 100)}%`);
+        const fraction = Math.min(1, m.loaded / m.total);
+        const pct = Math.round(fraction * 100);
+        status.dataset.progress = String(fraction);
+        status.style.setProperty('--progress', String(fraction));
+        status.textContent = ready
+          ? t(`Sharpening: ${pct}% of vectors loaded`, `精度を上げています：${pct}%`)
+          : t(`Downloading the index: ${pct}%`, `索引を読み込んでいます：${pct}%`);
       } else if (m.type === 'ready') {
         const firstReady = !ready;
         ready = true;
+        if (m.dims === m.fullDim) {
+          delete status.dataset.progress;
+          status.style.removeProperty('--progress');
+        }
         status.textContent =
           m.dims === m.fullDim
             ? t(`Ready: ${m.count.toLocaleString('en-US')} photos, ${m.fullDim} dimensions, in this tab`, `準備完了：${m.count.toLocaleString('en-US')}枚をこの端末の中で検索できます`)
@@ -186,9 +210,17 @@ export async function mount(root: HTMLElement) {
     chips.append(chip);
   });
 
+  let searchTimer = 0;
+  let evalTimer = 0;
   slider.addEventListener('input', () => {
     efLabel.textContent = String(ef());
-    if (last) run(last);
+    clearTimeout(searchTimer);
+    clearTimeout(evalTimer);
+    if (last) searchTimer = window.setTimeout(() => run(last!), 80);
+    evalTimer = window.setTimeout(() => measure(), 300);
+  });
+  slider.addEventListener('change', () => {
+    clearTimeout(evalTimer);
     measure();
   });
 }

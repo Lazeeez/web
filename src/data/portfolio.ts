@@ -11,6 +11,7 @@ interface Entry<Slug extends string> {
   title: string;
   description: string;
   status: string;
+  live?: { label: string; url: string };
   stack: string[];
 }
 
@@ -45,14 +46,15 @@ export const kairo: Entry<'kairo'> = {
 export const cali: Entry<'cali'> = {
   slug: 'cali',
   name: 'Cali',
-  kicker: 'LLM evaluation · Research prototype',
+  kicker: 'LLM evaluation · v0.2.1',
   claim: 'Will a model upgrade break a tool call?',
   evidence: 'I built a harness that checks whether a replacement model still calls the right tools with the right arguments. Paired trials on real models separate repeatable failures from sampling noise.',
   result: { value: '21', label: 'regressions confirmed by rephrasing requests on 30 held-out contracts, moving from GPT-4.1 to GPT-6 Luna' },
   demo: 'Check a tool call',
   title: 'Cali · Testing LLM migrations',
   description: 'Try an incident response example and see what Cali found when it compared real models on 30 held-out tool contracts.',
-  status: 'Research prototype',
+  status: 'v0.2.1',
+  live: { label: 'Cali Studio', url: 'https://lazeeez.github.io/cali/' },
   stack: ['Python', 'MCP', 'JSON Schema', 'Differential testing', 'Slurm'],
 };
 

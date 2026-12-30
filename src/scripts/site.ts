@@ -76,7 +76,11 @@ if (document.querySelector('.hello')) {
   // Avoid forcing layout while HTML, fonts and chart controls are still settling.
   if (document.readyState === 'complete') track();
   else addEventListener('load', track, { once: true });
-  addEventListener('resize', track);
+  let resizeTimer = 0;
+  addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(track, 150);
+  });
 }
 
 // Marks the section being read in a project page's contents.
@@ -179,19 +183,47 @@ document.querySelector('[data-language]')?.addEventListener('click', (event) => 
 document.querySelector('[data-print]')?.addEventListener('click', () => print());
 
 // Any data table can be sorted by clicking a column heading.
+type SortKey = { kind: 'num'; v: number } | { kind: 'str'; v: string } | { kind: 'missing' };
+
+function parseCell(raw: string): SortKey {
+  const normalized = raw
+    .replace(/[\u00a0\u2060]/g, ' ')
+    .replace(/,/g, '')
+    .replace(/−/g, '-')
+    .trim();
+  if (!normalized || /^[—–－-]+$/.test(normalized)) return { kind: 'missing' };
+
+  const bytes = normalized.match(/^[<~≈]?\s*([+-]?\d+(?:\.\d+)?)\s*(B|KiB|MiB|GiB|KB|MB|GB)\b/);
+  if (bytes) {
+    const scale: Record<string, number> = {
+      B: 1,
+      KiB: 1024,
+      MiB: 1024 ** 2,
+      GiB: 1024 ** 3,
+      KB: 1e3,
+      MB: 1e6,
+      GB: 1e9,
+    };
+    return { kind: 'num', v: Number(bytes[1]) * scale[bytes[2]] };
+  }
+
+  const duration = normalized.match(/^[<~≈]?\s*([+-]?\d+(?:\.\d+)?)\s*(ns|µs|us|ms|s|ミリ秒|秒)(?:\s*(?:\/.*|$))/);
+  if (duration) {
+    const nanos: Record<string, number> = { ns: 1, 'µs': 1e3, us: 1e3, ms: 1e6, s: 1e9, ミリ秒: 1e6, 秒: 1e9 };
+    return { kind: 'num', v: Number(duration[1]) * nanos[duration[2]] };
+  }
+
+  const stripped = normalized.replace(/^(?:[<~≈$¥]|毎秒)\s*/, '');
+  if (/^[+-]?\d/.test(stripped)) {
+    const number = parseFloat(stripped);
+    if (!Number.isNaN(number)) return { kind: 'num', v: number };
+  }
+
+  return { kind: 'str', v: normalized.toLowerCase() };
+}
+
 document.querySelectorAll<HTMLTableElement>('table[data-sortable]').forEach((table) => {
   const body = table.tBodies[0];
-  const value = (row: HTMLTableRowElement, index: number) => {
-    const text = row.cells[index].textContent ?? '';
-    const normalized = text.replace(/,/g, '').replace(/−/g, '-').trim();
-    const duration = normalized.match(/^([\d.]+)\s*(ns|µs|ms|s|ミリ秒|秒)$/);
-    if (duration) {
-      const nanos: Record<string, number> = { ns: 1, 'µs': 1e3, ms: 1e6, s: 1e9, ミリ秒: 1e6, 秒: 1e9 };
-      return Number(duration[1]) * nanos[duration[2]];
-    }
-    const number = parseFloat(normalized.replace(/^([<~$¥]|毎秒)/, ''));
-    return Number.isNaN(number) ? text.toLowerCase() : number;
-  };
   table.querySelectorAll<HTMLElement>('th').forEach((heading, index) => {
     const button = document.createElement('button');
     button.type = 'button';
@@ -202,9 +234,15 @@ document.querySelectorAll<HTMLTableElement>('table[data-sortable]').forEach((tab
       table.querySelectorAll('th').forEach((th) => th.removeAttribute('aria-sort'));
       heading.setAttribute('aria-sort', down ? 'descending' : 'ascending');
       const rows = [...body.rows].sort((a, b) => {
-        const x = value(a, index);
-        const y = value(b, index);
-        const order = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y));
+        const x = parseCell(a.cells[index].textContent ?? '');
+        const y = parseCell(b.cells[index].textContent ?? '');
+        if (x.kind === 'missing' && y.kind === 'missing') return 0;
+        if (x.kind === 'missing') return 1;
+        if (y.kind === 'missing') return -1;
+        let order: number;
+        if (x.kind !== y.kind) order = x.kind === 'num' ? -1 : 1;
+        else if (x.kind === 'num' && y.kind === 'num') order = x.v - y.v;
+        else order = (x as { v: string }).v.localeCompare((y as { v: string }).v);
         return down ? -order : order;
       });
       body.append(...rows);

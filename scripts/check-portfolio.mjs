@@ -28,7 +28,10 @@ const server = await preview({ server: { host: '127.0.0.1', port: 0 }, logLevel:
 const origin = 'http://127.0.0.1:' + server.port;
 let browser;
 try {
-  browser = await chromium.launch({ channel: 'chrome' });
+  browser = await chromium.launch({
+    channel: 'chrome',
+    args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+  });
   const page = await browser.newPage({ reducedMotion: 'reduce' });
   page.setDefaultTimeout(5000);
   const errors = [];
@@ -62,7 +65,18 @@ try {
     assert.equal(meta.h1, 1);
     assert.equal(new Set(meta.ids).size, meta.ids.length, url.pathname);
     assert(fs.existsSync('dist' + new URL(meta.image).pathname));
-    if (url.pathname.includes('/work/')) assert(meta.schemas.length > 0);
+    if (url.pathname === '/ja/resume' || url.pathname === '/ja/colophon') {
+      assert.equal(new URL(meta.image).pathname, '/og/ja/home.png', url.pathname + ' should use Japanese OG image');
+    }
+    if (url.pathname.includes('/work/')) {
+      assert(meta.schemas.length > 0);
+      const graph = meta.schemas[0]['@graph'];
+      assert(Array.isArray(graph), url.pathname + ' JSON-LD should use @graph');
+      const article = graph.find(item => item['@type'] === 'TechArticle');
+      const crumbs = graph.find(item => item['@type'] === 'BreadcrumbList');
+      assert(article && article.mainEntityOfPage && article.image && article.dateModified, url.pathname + ' TechArticle fields');
+      assert(crumbs && crumbs.itemListElement?.length === 2, url.pathname + ' BreadcrumbList');
+    }
     // Each page names its counterpart in the other language, and the header button opens it.
     const ja = /^\/ja($|\/)/.test(url.pathname);
     const english = ja ? url.pathname.slice(3) || '/' : url.pathname;
@@ -191,10 +205,58 @@ try {
     await open('/work/epzero-pro#live');
     await page.click('[data-sample]:nth-child(2)');
     assert.deepEqual(await page.locator('[data-comparison] dd b').allTextContents(), ['656', '1,073', '1,282']);
-    // Addresses shared before the walkthroughs moved still work.
+    // Addresses shared before the walkthroughs moved still work, preserving locale.
     await open('/#tour-khonsu');
     await page.waitForURL('**/work/khonsu#how');
+    await open('/ja#tour-khonsu');
+    await page.waitForURL('**/ja/work/khonsu#how');
   }
+
+  // Both 404 pages list all 7 projects.
+  for (const [path, prefix] of [['/404', ''], ['/ja/404', '/ja']]) {
+    await open(path);
+    const hrefs = await page.locator('.missing ul a').evaluateAll(els => els.map(el => el.getAttribute('href')));
+    assert.equal(hrefs.length, slugs.length, path + ' should list all 7 projects');
+    for (const slug of slugs) assert(hrefs.includes(prefix + '/work/' + slug), `${path} missing ${slug}`);
+  }
+
+  // exhibits.css must never bleed into .site-header .bar on long project pages.
+  await page.setViewportSize({ width: 1440, height: 850 });
+  for (const path of ['/work/epzero', '/work/allfather', '/work/khonsu', '/work/maat']) {
+    await open(path);
+    const headerBar = await page.locator('.site-header .bar').evaluate(el => {
+      const s = getComputedStyle(el);
+      return { height: el.getBoundingClientRect().height, borderTop: s.borderTopWidth, wrap: s.flexWrap };
+    });
+    assert(headerBar.height <= 54 && headerBar.borderTop === '0px' && headerBar.wrap === 'nowrap', `${path} header bar bleed: ${JSON.stringify(headerBar)}`);
+  }
+
+  // Table sorting: missing markers stay last in both directions, and binary/duration units sort numerically.
+  await open('/work/epzero#benchmarks');
+  const glassHeading = page.locator('table[data-sortable]').first().locator('th').nth(3).locator('button');
+  await glassHeading.click(); // descending
+  const glassDesc = await page.locator('table[data-sortable]').first().locator('tbody tr td:nth-child(4)').allTextContents();
+  assert.equal(glassDesc.at(-1).trim(), '—', 'Missing marker must sort last descending');
+  await glassHeading.click(); // ascending
+  const glassAsc = await page.locator('table[data-sortable]').first().locator('tbody tr td:nth-child(4)').allTextContents();
+  assert.equal(glassAsc.at(-1).trim(), '—', 'Missing marker must sort last ascending');
+
+  await open('/work/khonsu#benchmarks');
+  const altTable = page.locator('table[data-sortable]').nth(1);
+  await altTable.locator('th').nth(2).locator('button').click(); // descending
+  const altDesc = await altTable.locator('tbody tr td:nth-child(3)').allTextContents();
+  const idxMiB = altDesc.findIndex(v => v.includes('2.1'));
+  const idxKiB = altDesc.findIndex(v => v.includes('452'));
+  assert(idxMiB >= 0 && idxKiB >= 0 && idxMiB < idxKiB, `Expected 2.1 MiB before 452 KiB descending, got ${JSON.stringify(altDesc)}`);
+  const engTable = page.locator('table[data-sortable]').nth(2);
+  await engTable.locator('th').nth(1).locator('button').click(); // descending
+  const engDesc = (await engTable.locator('tbody tr td:nth-child(2)').allTextContents()).map(s => s.replace(/\u00a0/g, ' ').trim());
+  const idx146 = engDesc.findIndex(v => v.startsWith('146 ms'));
+  const idx85 = engDesc.findIndex(v => v === '8.5 ms');
+  const idx134 = engDesc.findIndex(v => v === '134 µs');
+  const idx2 = engDesc.findIndex(v => v === '~2 µs');
+  const idx13 = engDesc.findIndex(v => v === '1.3 ns');
+  assert(idx146 < idx85 && idx85 < idx134 && idx134 < idx2 && idx2 < idx13, `Duration sort order wrong: ${JSON.stringify(engDesc)}`);
 
   // With motion on, parts of the page wait below the screen, settle in once and shift nothing.
   const scrolled = ['/', '/work/epzero', '/work/allfather', '/work/khonsu', '/work/maat', '/work/kairo', '/work/cali', '/ja', '/ja/work/epzero', '/ja/work/allfather', '/ja/work/khonsu', '/ja/work/maat', '/ja/work/kairo', '/ja/work/cali', '/ja/work/epzero-pro'];
@@ -225,6 +287,33 @@ try {
   await motion.close();
   }));
 
+  // A kernel startup failure should allow retrying the recording without reloading the page.
+  await page.route('**/data/khonsu/khonsu.mjs', route => route.abort(), { times: 1 });
+  await open('/work/khonsu#live');
+  await page.waitForSelector('[data-exhibit="khonsu"].failed [data-verdict].bad');
+  await page.locator('[data-tabs] button').first().click();
+  await page.waitForSelector('[data-calls] button');
+  // Flip twice: focus stays on the flip button and logs never contain stale "checking" text.
+  const flipBtn = page.locator('[data-act="flip"]');
+  await flipBtn.focus();
+  await flipBtn.click();
+  await page.waitForFunction(() => document.querySelector('[data-log] li')?.textContent?.includes('Kernel result:'));
+  assert(await flipBtn.evaluate(el => document.activeElement === el), 'Focus must stay on flip button after first flip');
+  const firstLogCount = await page.locator('[data-log] li').count();
+  await flipBtn.click();
+  await page.waitForFunction((n) => document.querySelectorAll('[data-log] li').length > n, firstLogCount);
+  assert(await flipBtn.evaluate(el => document.activeElement === el), 'Focus must stay on flip button after second flip');
+  const logText = await page.locator('[data-log]').textContent();
+  assert(!logText.includes('checking'), 'Flip log must not interpolate stale pre-open state: ' + logText);
+  await page.locator('[data-act="rerun"]').click();
+  await page.waitForFunction(() => document.querySelector('[data-log]').textContent.includes('first divergence'));
+
+  // index.json failure should mark verdict bad and disable action buttons.
+  await page.route('**/data/khonsu/index.json', route => route.abort(), { times: 1 });
+  await page.reload();
+  await page.waitForSelector('[data-exhibit="khonsu"].failed [data-verdict].bad');
+  assert(await page.locator('[data-act="flip"]').isDisabled(), 'Action buttons must be disabled when index.json fails');
+
   // Interrupt the first metadata request and delay the retry. Hover must never fetch the index.
   requests.length = 0;
   await page.route('**/data/epzero/photos.json', route => route.abort(), { times: 1 });
@@ -247,6 +336,15 @@ try {
   release();
   await page.waitForSelector('[data-readout] .hot');
   assert.notDeepEqual(await ids(), original);
+  // Adjusting the ef slider updates label and triggers a debounced search + evaluation cleanly.
+  await page.waitForFunction(() => document.querySelector('[data-status]')?.textContent?.startsWith('Ready:'));
+  await page.locator('[data-ef]').evaluate((el) => {
+    el.value = '3';
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  assert.equal(await page.locator('[data-ef-label]').textContent(), '24');
+  await page.waitForFunction(() => document.querySelector('[data-evaluation]')?.textContent?.includes('Measured just now:'));
   // The language button keeps the visitor's place, and the Japanese demo and search work.
   await open('/work/epzero#live');
   await page.click('[data-language]');
@@ -254,6 +352,17 @@ try {
   await page.locator('[data-queries] button').first().click();
   await page.waitForSelector('[data-readout] .hot');
   assert.match(await page.locator('[data-readout]').textContent(), /お使いの端末/);
+  // Pressing Ctrl+K twice opens then closes the palette without InvalidStateError; combobox ARIA + empty state work.
+  await page.keyboard.press('Control+k');
+  await page.waitForSelector('dialog.palette[open]');
+  assert.equal(await page.locator('.palette input').getAttribute('role'), 'combobox');
+  assert.equal(await page.locator('.palette input').getAttribute('aria-expanded'), 'true');
+  assert.equal(await page.locator('.palette input').getAttribute('aria-controls'), 'palette-list');
+  assert(await page.locator('.palette input').getAttribute('aria-activedescendant'));
+  await page.locator('.palette input').fill('zzzzzz-no-match');
+  assert.match(await page.locator('.palette li.empty').textContent(), /一致する項目がありません/);
+  await page.keyboard.press('Control+k');
+  assert.equal(await page.locator('dialog.palette[open]').count(), 0, 'Second Ctrl+K must close the palette');
   await page.keyboard.press('Control+k');
   await page.locator('.palette input').fill('職務経歴書');
   await page.keyboard.press('Enter');
