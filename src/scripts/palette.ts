@@ -5,6 +5,7 @@ import { ja, t } from './text';
 interface Command {
   label: string;
   hint: string;
+  aliases?: string[];
   run: () => void;
 }
 
@@ -54,56 +55,56 @@ function commands(toggleTheme: () => void): Command[] {
     hint: t('This page', 'このページ'),
     run: go(link.hash),
   }));
-  if (ja) return [
-    ...sections,
-    { label: 'トップページ', hint: 'ページ', run: go('/ja') },
-    { label: '自己紹介', hint: 'ページ', run: go('/ja#about') },
-    { label: '開発事例', hint: 'ページ', run: go('/ja#work') },
-    { label: '職務経歴（NEC、ElasticRun）', hint: 'ページ', run: go('/ja#experience') },
-    { label: '技術スキル', hint: 'ページ', run: go('/ja#skills') },
-    { label: '連絡先', hint: 'ページ', run: go('/ja#contact') },
-    { label: '職務経歴書', hint: 'ページ', run: go('/ja/resume') },
-    { label: 'Kairo：オンデバイスAIアシスタント', hint: '開発事例', run: go('/ja/work/kairo') },
-    { label: 'Epzero：ベクトル検索エンジン', hint: '開発事例', run: go('/ja/work/epzero') },
-    { label: 'Allfather：AIコード検索', hint: '開発事例', run: go('/ja/work/allfather') },
-    { label: 'Maat：QRコード決済基盤', hint: '開発事例', run: go('/ja/work/maat') },
-    { label: 'Epzero Pro：4bit圧縮とディスク検索', hint: '開発事例', run: go('/ja/work/epzero-pro') },
-    { label: 'Khonsu：AIエージェントのデバッガー', hint: '開発事例', run: go('/ja/work/khonsu') },
-    { label: 'Cali：AIモデルの切り替え検証', hint: '開発事例', run: go('/ja/work/cali') },
-    { label: 'このサイトについて', hint: 'ページ', run: go('/ja/colophon') },
-    { label: 'English version', hint: '言語', run: switchLanguage },
-    { label: '明るい表示と暗い表示を切り替える', hint: '操作', run: toggleTheme },
-    { label: 'メールアドレスをコピー', hint: '操作', run: () => void copyEmail() },
-  ];
+  const home = ja ? '/ja' : '/';
+  const route = (path: string, en: string, jp: string, hint = t('Page', 'ページ'), aliases: string[] = []) => ({
+    label: t(en, jp),
+    hint,
+    aliases: [t(jp, en), ...aliases],
+    run: go(path.startsWith('/') ? (ja ? '/ja' : '') + path : home + path),
+  });
+  const project = t('Project', '開発事例');
   return [
     ...sections,
-    { label: 'Home', hint: 'Page', run: go('/') },
-    { label: 'About', hint: 'Page', run: go('/#about') },
-    { label: 'Work at NEC', hint: 'Page', run: go('/#now') },
-    { label: 'Projects', hint: 'Page', run: go('/#work') },
-    { label: 'Contact', hint: 'Page', run: go('/#contact') },
-    { label: 'Experience', hint: 'Page', run: go('/#experience') },
-    { label: 'Technical strengths', hint: 'Skills', run: go('/#skills') },
-    { label: 'Epzero, the vector database', hint: 'Project', run: go('/work/epzero') },
-    { label: 'Epzero Pro, compression and disk storage', hint: 'Project', run: go('/work/epzero-pro') },
-    { label: 'Allfather, AI code search', hint: 'Project', run: go('/work/allfather') },
-    { label: 'Kairo, on-device AI for Windows', hint: 'Project', run: go('/work/kairo') },
-    { label: 'Cali, LLM migration testing', hint: 'Project', run: go('/work/cali') },
-    { label: 'Khonsu, the agent debugger', hint: 'Project', run: go('/work/khonsu') },
-    { label: 'Maat, the payment platform', hint: 'Project', run: go('/work/maat') },
-    { label: 'Résumé', hint: 'Page', run: go('/resume') },
-    { label: 'How this site is built', hint: 'Page', run: go('/colophon') },
-    { label: '日本語版 (Japanese version)', hint: 'Language', run: switchLanguage },
-    { label: 'Switch between dark and light', hint: 'Action', run: toggleTheme },
-    { label: 'Copy my email address', hint: 'Action', run: () => void copyEmail() },
+    route('', 'Home', 'トップページ'),
+    route('#about', 'About', '自己紹介'),
+    route('#now', 'Work at NEC', 'NECでの仕事'),
+    route('#work', 'Projects', '開発事例'),
+    route('#contact', 'Contact', '連絡先'),
+    route('#experience', 'Experience', '職務経歴（NEC、ElasticRun）'),
+    route('#skills', 'Technical strengths', '技術スキル', t('Skills', 'ページ'), ['skills']),
+    route('/work/epzero', 'Epzero, the vector database', 'Epzero：ベクトル検索エンジン', project),
+    route('/work/epzero-pro', 'Epzero Pro, compression and disk storage', 'Epzero Pro：4bit圧縮とディスク検索', project),
+    route('/work/allfather', 'Allfather, AI code search', 'Allfather：AIコード検索', project),
+    route('/work/kairo', 'Kairo, on-device AI for Windows', 'Kairo：オンデバイスAIアシスタント', project),
+    route('/work/cali', 'Cali, LLM migration testing', 'Cali：AIモデルの切り替え検証', project),
+    route('/work/khonsu', 'Khonsu, the agent debugger', 'Khonsu：AIエージェントのデバッガー', project),
+    route('/work/maat', 'Maat, the payment platform', 'Maat：QRコード決済基盤', project),
+    route('/resume', 'Résumé', '職務経歴書', t('Page', 'ページ'), ['cv', '履歴書']),
+    route('/colophon', 'How this site is built', 'このサイトについて'),
+    { label: t('日本語版 (Japanese version)', 'English version'), hint: t('Language', '言語'), run: switchLanguage },
+    { label: t('Switch between dark and light', '明るい表示と暗い表示を切り替える'), aliases: ['theme', 'テーマ'], hint: t('Action', '操作'), run: toggleTheme },
+    { label: t('Copy my email address', 'メールアドレスをコピー'), aliases: ['email', 'メール'], hint: t('Action', '操作'), run: () => void copyEmail() },
   ];
 }
 
-// True when the letters of `query` appear in order in `text`.
-function matches(query: string, text: string) {
+function normalize(text: string) {
+  // Fold full-width input and Latin accents without dropping Japanese voicing marks.
+  return text.normalize('NFKC').toLowerCase().normalize('NFD')
+    .replace(/([a-z])\p{M}+/gu, '$1').normalize('NFC').replace(/[\s-]/g, '');
+}
+
+function rank(query: string, text: string) {
+  if (text === query) return 0;
+  if (text.startsWith(query)) return 1;
+  if (text.includes(query)) return 2;
+  // Keep ordered-letter shortcuts available after direct matches.
   let at = 0;
-  for (const char of text.toLowerCase()) if (char === query[at]) at++;
-  return at === query.length;
+  for (const char of query) {
+    const index = text.indexOf(char, at);
+    if (index < 0) return Infinity;
+    at = index + char.length;
+  }
+  return 3;
 }
 
 export function create(toggleTheme: () => void) {
@@ -113,17 +114,27 @@ export function create(toggleTheme: () => void) {
   dialog.innerHTML = `
     <input type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="palette-list" placeholder="${t('Go to a page, or run a command', 'ページや操作を検索')}" aria-label="${t('Filter commands', 'ページや操作を絞り込む')}" autocomplete="off" spellcheck="false" />
     <ul id="palette-list" role="listbox"></ul>
-    <p>${t('Arrow keys to move, Enter to run, Esc to close', '矢印キーで選択、Enterで実行、Escで閉じる')}</p>`;
+    <p><span>${t('Arrow keys to move, Enter to run, Esc to close', '矢印キーで選択、Enterで実行、Escで閉じる')}</span>
+      <span role="status" aria-atomic="true"></span></p>`;
   document.body.append(dialog);
   const input = dialog.querySelector('input')!;
   const list = dialog.querySelector('ul')!;
-  const all = commands(toggleTheme);
+  const status = dialog.querySelector('[role=status]')!;
+  const all = commands(toggleTheme).map(command => ({
+    ...command, terms: [command.label, ...(command.aliases ?? [])].map(normalize),
+  }));
   let shown = all;
   let active = 0;
 
   function render() {
-    const query = input.value.toLowerCase().replace(/\s/g, '');
-    shown = all.filter((command) => matches(query, command.label));
+    const query = normalize(input.value);
+    shown = !query ? all : all
+      .map(command => ({ command, score: Math.min(...command.terms.map(term => rank(query, term))) }))
+      .filter(result => Number.isFinite(result.score))
+      .sort((a, b) => a.score - b.score)
+      .map(result => result.command);
+    const count = shown.length;
+    status.textContent = t(`${count} ${count === 1 ? 'result' : 'results'}`, `${count}件`);
     if (!shown.length) {
       active = 0;
       input.removeAttribute('aria-activedescendant');
@@ -150,8 +161,16 @@ export function create(toggleTheme: () => void) {
         return item;
       }),
     );
-    input.setAttribute('aria-activedescendant', `palette-opt-${active}`);
-    list.children[active]?.scrollIntoView({ block: 'nearest' });
+    select(active);
+  }
+
+  function select(index: number) {
+    list.children[active]?.setAttribute('aria-selected', 'false');
+    active = index;
+    const item = list.children[active];
+    item.setAttribute('aria-selected', 'true');
+    input.setAttribute('aria-activedescendant', item.id);
+    item.scrollIntoView({ block: 'nearest' });
   }
 
   function run(index: number) {
@@ -172,8 +191,7 @@ export function create(toggleTheme: () => void) {
       event.preventDefault();
       if (!shown.length) return;
       const step = event.key === 'ArrowDown' ? 1 : -1;
-      active = (active + step + shown.length) % shown.length;
-      render();
+      select((active + step + shown.length) % shown.length);
     } else if (event.key === 'Enter') {
       event.preventDefault();
       run(active);
@@ -195,9 +213,9 @@ export function create(toggleTheme: () => void) {
       }
       input.value = '';
       active = 0;
-      render();
       input.setAttribute('aria-expanded', 'true');
       dialog.showModal();
+      render();
       input.focus();
     },
   };

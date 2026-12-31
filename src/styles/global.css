@@ -494,6 +494,9 @@ dialog.palette {
   box-shadow: 0 24px 80px rgb(0 0 0 / 0.5);
 }
 dialog.palette[open] {
+  display: flex;
+  flex-direction: column;
+  max-height: 82dvh;
   animation: pop 0.18s var(--ease);
 }
 @keyframes pop {
@@ -517,6 +520,7 @@ dialog.palette::backdrop {
   outline: none;
 }
 .palette ul {
+  min-height: 0;
   max-height: 22rem;
   overflow-y: auto;
   padding: 0.35rem;
@@ -550,16 +554,27 @@ dialog.palette::backdrop {
   box-shadow: 0 12px 32px rgb(0 0 0 / 0.35);
 }
 .palette small {
+  white-space: nowrap;
   font-family: var(--mono);
   font-size: 0.75rem;
   opacity: 0.75;
 }
+.palette li > span {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
 .palette p {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
   padding: 0.5rem 1.1rem;
   border-top: 1px solid var(--line);
   font-family: var(--mono);
   font-size: 0.6875rem;
   color: var(--muted);
+}
+.palette [role='status'] {
+  white-space: nowrap;
 }
 
 html {

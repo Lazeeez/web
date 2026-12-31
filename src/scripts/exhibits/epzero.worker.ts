@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-export {};
+import { appendBlock, vectorBuffer } from './vector-blocks';
 
 // Runs the production Epzero WebAssembly build. Vectors stream in by principal-axis blocks, so
 // search starts after the first block and sharpens as the rest arrives.
@@ -41,7 +41,6 @@ interface Photos {
 const BASE = '/data/epzero/';
 let collection: Collection | null = null;
 let photos: Photos | null = null;
-let codes = new Int8Array(0);
 let scales = new Float32Array(0);
 let axes = new Float32Array(0);
 let dim = 0;
@@ -57,19 +56,14 @@ function half(h: number) {
   return sign * (1 + fraction / 1024) * 2 ** (exponent - 15);
 }
 
-function addBlock(file: Uint8Array, lo: number, hi: number) {
+function addBlock(file: Uint8Array, buffer: ArrayBuffer, lo: number, hi: number) {
   const w = hi - lo;
   scales.set(new Float32Array(file.buffer, 0, w), lo);
   const rotation = new Uint16Array(file.buffer, 4 * w, w * fullDim);
   for (let i = 0; i < rotation.length; i++) axes[lo * fullDim + i] = half(rotation[i]);
   const block = new Int8Array(file.buffer, 4 * w + 2 * w * fullDim, count * w);
-  const next = new Int8Array(count * hi);
-  for (let i = 0; i < count; i++) {
-    if (lo) next.set(codes.subarray(i * lo, (i + 1) * lo), i * hi);
-    next.set(block.subarray(i * w, (i + 1) * w), i * hi + lo);
-  }
-  codes = next;
   dim = hi;
+  return appendBlock(buffer, block, count, lo, hi);
 }
 
 function rotate(query: Float32Array) {
@@ -119,6 +113,7 @@ async function load() {
   if (config.stages.at(-1) !== fullDim) throw new Error('Incomplete vector stages');
   const total = fullDim * bytesPerAxis;
   const reader = response.body.getReader();
+  const buffer = vectorBuffer(count, fullDim);
   const file = new Uint8Array(Math.max(...sizes));
   const header = new DataView(graph.buffer, graph.byteOffset, graph.byteLength);
   let buffered = 0;
@@ -138,7 +133,7 @@ async function load() {
       cursor += take;
       buffered += take;
       if (buffered < sizes[stage]) break;
-      addBlock(file, config.stages[stage - 1] ?? 0, config.stages[stage]);
+      const codes = addBlock(file, buffer, config.stages[stage - 1] ?? 0, config.stages[stage]);
       buffered = 0;
       // load() resets the native graph and reuses the vector storage.
       const next: Collection = collection ?? new module.Collection();
@@ -152,8 +147,6 @@ async function load() {
     }
   }
   if (length !== total) throw new Error('Vector download interrupted');
-  // Release the staged int8 buffer once the full index is loaded inside WASM.
-  codes = new Int8Array(0);
 }
 
 function describe(id: number) {

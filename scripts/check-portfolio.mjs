@@ -3,6 +3,21 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { preview } from 'astro';
 import { chromium } from 'playwright-core';
+import { appendBlock, vectorBuffer } from '../src/scripts/exhibits/vector-blocks.ts';
+
+// Compare every intermediate search matrix with its full-width reference,
+// including non-doubling prefixes and browsers with fixed-size ArrayBuffers.
+for (const buffer of [vectorBuffer(17, 13), new ArrayBuffer(17 * 13)]) {
+  const matrix = Array.from({ length: 17 }, (_, i) => Array.from({ length: 13 }, (_, j) => i * 13 + j - 110));
+  let lo = 0;
+  for (const hi of [2, 5, 6, 13]) {
+    const block = Int8Array.from(matrix.flatMap(row => row.slice(lo, hi)));
+    const prefix = appendBlock(buffer, block, 17, lo, hi);
+    assert.equal(prefix.buffer, buffer);
+    assert.deepEqual([...prefix], matrix.flatMap(row => row.slice(0, hi)));
+    lo = hi;
+  }
+}
 
 // One entry for each part of a page: its elements in order and the figures it contains.
 function outline() {
@@ -381,7 +396,41 @@ try {
   assert.equal(await page.locator('.palette input').getAttribute('aria-expanded'), 'true');
   assert.equal(await page.locator('.palette input').getAttribute('aria-controls'), 'palette-list');
   assert(await page.locator('.palette input').getAttribute('aria-activedescendant'));
+  const filter = page.locator('.palette input');
+  const selectedLabel = async () => {
+    const selected = page.locator('.palette [role=option][aria-selected=true]');
+    assert.equal(await selected.count(), 1);
+    assert.equal(await filter.getAttribute('aria-activedescendant'), await selected.getAttribute('id'));
+    return selected.locator('span').textContent();
+  };
+  await filter.fill('Ｅｐｚｅｒｏ　Ｐｒｏ');
+  assert.match(await selectedLabel(), /^Epzero Pro/);
+  await page.setViewportSize({ width: 375, height: 655 });
+  assert(await page.locator('.palette small').evaluateAll(hints => hints.every(hint => {
+    const range = document.createRange();
+    range.selectNodeContents(hint);
+    return range.getClientRects().length === 1 && hint.getBoundingClientRect().right <= innerWidth;
+  })), 'Japanese result categories should fit on one line');
+  await filter.dispatchEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true });
+  assert.equal(await page.locator('dialog.palette[open]').count(), 1, 'IME confirmation must not navigate');
+  await filter.fill('Epzero');
+  // Arrow navigation should preserve option nodes, scroll position and the active descendant.
+  const firstOption = await page.locator('#palette-opt-0').elementHandle();
+  const optionCount = await page.locator('.palette [role=option]').count();
+  assert(optionCount >= 2);
+  await page.keyboard.press('ArrowUp');
+  assert.equal(await filter.getAttribute('aria-activedescendant'), 'palette-opt-' + (optionCount - 1));
+  await page.keyboard.press('ArrowDown');
+  assert.equal(await filter.getAttribute('aria-activedescendant'), 'palette-opt-0');
+  assert(await firstOption.evaluate(option => option.isConnected));
+  await firstOption.dispose();
+  await filter.fill('vector database');
+  assert.match(await selectedLabel(), /^Epzero：/);
+  await filter.fill('resume');
+  assert.equal(await selectedLabel(), '職務経歴書');
   await page.locator('.palette input').fill('zzzzzz-no-match');
+  assert.equal(await filter.getAttribute('aria-activedescendant'), null);
+  assert.equal(await page.locator('.palette [role=status]').textContent(), '0件');
   assert.match(await page.locator('.palette li.empty').textContent(), /一致する項目がありません/);
   await page.keyboard.press('Control+k');
   assert.equal(await page.locator('dialog.palette[open]').count(), 0, 'Second Ctrl+K must close the palette');
@@ -389,6 +438,27 @@ try {
   await page.locator('.palette input').fill('職務経歴書');
   await page.keyboard.press('Enter');
   await page.waitForURL('**/ja/resume');
+  await page.setViewportSize({ width: 740, height: 340 });
+  await open('/');
+  await page.keyboard.press('Control+k');
+  await page.waitForSelector('dialog.palette[open]');
+  await page.keyboard.press('ArrowUp');
+  await page.waitForFunction(() => {
+    const active = document.querySelector('.palette [aria-selected=true]').getBoundingClientRect();
+    const footer = document.querySelector('.palette p').getBoundingClientRect();
+    return active.bottom <= footer.top + 1 && footer.bottom <= innerHeight;
+  });
+  assert.match(await page.locator('.palette [role=status]').textContent(), /^\d+ results$/);
+  for (const search of ['resume', 'Re\u0301sume\u0301', 'cv', '履歴書', '職務経歴書']) {
+    await filter.fill(search);
+    assert.equal(await selectedLabel(), 'Résumé', search);
+  }
+  await filter.fill('コード検索');
+  assert.match(await selectedLabel(), /^Allfather/);
+  await filter.fill('epzero-pro');
+  assert.match(await selectedLabel(), /^Epzero Pro/);
+  await page.keyboard.press('Enter');
+  await page.waitForURL('**/work/epzero-pro');
   assert.deepEqual(errors, []);
   console.log('Project shelf, walkthroughs, study controls, layout stability and Epzero recovery passed');
 } finally {
