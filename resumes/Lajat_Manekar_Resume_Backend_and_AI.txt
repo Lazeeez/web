@@ -30,7 +30,7 @@ Epzero | Replicated vector database in C++20 | epzero.dev | https://lajatbeinga.
 - Restored recall from 85.3% to 95.7% on an index grown from 2,000 to 262,000 vectors with automatic recalibration.
 - Built a Go router with quorum writes and epoch fencing, so a stale primary cannot accept writes after failover.
 - Found and fixed two replication bugs by checking linearizability across about 68,000 simulated operations under crashes, network partitions and packet loss.
-- Released Python packages for three operating systems, a REST server and a WebAssembly build for in-browser search.
+- Released Python packages for three operating systems, a stable C11 ABI with Go and Rust bindings, a REST server and a WebAssembly build for in-browser search.
 Allfather | Code search for developers and AI agents | allfather.dev | https://lajatbeinga.dev/work/allfather#benchmarks | 2026
 - Trained a LambdaMART ranker and fine-tuned Qwen3 with LoRA on hard negatives to find functions from bug reports.
 - Ranked a changed function in the top 10 for 231 of 291 SWE-bench Lite bugs, up from 95 with BM25.
