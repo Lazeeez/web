@@ -22,6 +22,10 @@ const other = versions(Astro.url)[ja ? 'en' : 'ja'].replace(/\/404$/, '') || '/'
         </button>
         <div class="dropdown" data-menu-list>
           <a href={home + '#work'}>{t('All projects', 'すべての開発事例')}</a>
+          <a href={t('/research', '/ja/research')}>
+            <b>{t('Research', '研究・論文')}</b>
+            <span>{t('ANN papers & stack architecture', 'ANN論文と全体アーキテクチャ')}</span>
+          </a>
           {
             (ja ? portfolioJa : portfolio).map((project) => (
               <a href={`${t('', '/ja')}/work/${project.slug}`}>
@@ -33,6 +37,7 @@ const other = versions(Astro.url)[ja ? 'en' : 'ja'].replace(/\/404$/, '') || '/'
         </div>
       </div>
       <a class:list={{ long: ja }} href={home + '#experience'}>{t('Experience', '職務経歴')}</a>
+      <a class="extra" href={t('/research', '/ja/research')}>{t('Research', '研究')}</a>
       <a class="extra" href={home + '#about'}>{t('About', '自己紹介')}</a>
       <a class="extra" href={home + '#contact'}>{t('Contact', '連絡先')}</a>
       <a class="resume" href={t(profile.resume, '/ja/resume')}>{t('Résumé', '職務経歴書')}</a>

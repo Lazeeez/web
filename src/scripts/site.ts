@@ -17,10 +17,13 @@ if (/Mac|iPhone|iPad/.test(navigator.userAgent)) {
 
 const loaders: Record<string, () => Promise<{ mount: (root: HTMLElement) => Promise<void> }>> = {
   epzero: () => import('./exhibits/epzero'),
+  'epzero-pro': () => import('./exhibits/epzero-pro'),
   allfather: () => import('./exhibits/allfather'),
+  kairo: () => import('./exhibits/kairo'),
   khonsu: () => import('./exhibits/khonsu'),
   maat: () => import('./exhibits/maat'),
   cali: () => import('./exhibits/cali'),
+  research: () => import('./exhibits/research'),
   flow: () => import('./exhibits/flow'),
 };
 
@@ -158,7 +161,8 @@ addEventListener('keydown', (event: KeyboardEvent) => {
 });
 
 for (const chart of document.querySelectorAll<HTMLElement>('[data-comparison]')) {
-  const controls = chart.querySelector<HTMLElement>('.options')!;
+  const controls = chart.querySelector<HTMLElement>('.options');
+  if (!controls) continue;
   const buttons = [...chart.querySelectorAll<HTMLButtonElement>('[data-sample]')];
   const rows = chart.querySelectorAll('dd');
   for (const button of buttons) {

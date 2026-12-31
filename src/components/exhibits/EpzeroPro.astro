@@ -1,0 +1,362 @@
+---
+import { pro } from '../../data/portfolio';
+import { comparison } from '../../data/comparisons';
+import { words } from '../../i18n';
+
+const t = words(Astro.url);
+const chart = comparison(pro, t)!;
+const first = chart.samples[0];
+const max = Math.max(...first.values);
+
+const scales = [
+  { id: '100k', n: 100_000, label: '100k' },
+  { id: '1m', n: 1_000_000, label: '1M' },
+  { id: '10m', n: 10_000_000, label: '10M' },
+  { id: '50m', n: 50_000_000, label: '50M' },
+];
+
+const dims = [384, 768, 960, 1536];
+
+const modes = [
+  { id: 'fp32', labelEn: 'FP32 (OSS)', labelJa: 'FP32（OSS）' },
+  { id: 'sq8', labelEn: 'SQ8 (8-bit)', labelJa: 'SQ8（8bit）' },
+  { id: 'sah4', labelEn: 'SAH-SQ4 (4-bit)', labelJa: 'SAH-SQ4（4bit）' },
+  { id: 'mmap', labelEn: 'SAH-SQ4 + MmapOverlay', labelJa: 'SAH-SQ4＋MmapOverlay' },
+];
+---
+
+<div class="eppro-ex" data-exhibit="epzero-pro">
+  <div class="ep-section">
+    <div class="ep-head">
+      <div>
+        <p class="ep-eyebrow">{t('Verified throughput · Xeon Gold 6226 (1 thread)', '公開版の処理性能 · Xeon Gold 6226（1スレッド）')}</p>
+        <p class="ep-sub" data-ep-caption>{first.caption}</p>
+      </div>
+      <div class="ep-btns" role="group" aria-label={chart.name}>
+        {chart.samples.map((sample, i) => (
+          <button
+            type="button"
+            class="chip"
+            aria-pressed={i === 0 ? 'true' : 'false'}
+            data-sample={JSON.stringify({
+              caption: sample.caption,
+              bars: sample.values.map((v) => ({
+                value: v.toLocaleString('en-US'),
+                share: `${((v / Math.max(...sample.values)) * 100).toFixed(1)}%`,
+              })),
+            })}
+          >
+            {sample.label}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="ep-bars" data-comparison>
+      <dl>
+        {chart.rows.map((label, i) => (
+          <div class:list={{ first: i === 0 }}>
+            <dt>{label}</dt>
+            <dd>
+              <span style={`--w:${((first.values[i] / max) * 100).toFixed(1)}%`}></span>
+              <b>{first.values[i].toLocaleString('en-US')}</b>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </div>
+
+  <div class="ep-section ep-calc">
+    <div class="ep-head">
+      <div>
+        <p class="ep-eyebrow">{t('Memory & MmapOverlay footprint calculator', 'メモリ容量・MmapOverlay試算ツール')}</p>
+        <p class="ep-sub">
+          {t(
+            'Compare vector storage + HNSW graph (M=16) RAM footprint and auto-promoting overlay quantization.',
+            'ベクトル本体＋HNSWグラフ（M=16）のメモリ消費と、自動昇格オーバーレイ量子化の挙動を試算します。',
+          )}
+        </p>
+      </div>
+    </div>
+
+    <div class="ep-controls">
+      <div class="ep-group">
+        <span class="ep-label">{t('Vectors', 'ベクトル数')}</span>
+        <div class="ep-btns" role="group" aria-label={t('Vector count', 'ベクトル数')}>
+          {scales.map((s) => (
+            <button
+              type="button"
+              class="chip"
+              data-ep-scale={String(s.n)}
+              aria-pressed={s.id === '10m' ? 'true' : 'false'}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="ep-group">
+        <span class="ep-label">{t('Dimensions', '次元数')}</span>
+        <div class="ep-btns" role="group" aria-label={t('Embedding dimensions', '次元数')}>
+          {dims.map((d) => (
+            <button
+              type="button"
+              class="chip"
+              data-ep-dim={String(d)}
+              aria-pressed={d === 768 ? 'true' : 'false'}
+            >
+              {`${d}d`}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="ep-group ep-group-wide">
+        <span class="ep-label">{t('Storage mode', '保存方式')}</span>
+        <div class="ep-btns" role="group" aria-label={t('Storage mode', '保存方式')}>
+          {modes.map((m) => (
+            <button
+              type="button"
+              class="chip"
+              data-ep-mode={m.id}
+              aria-pressed={m.id === 'mmap' ? 'true' : 'false'}
+            >
+              {t(m.labelEn, m.labelJa)}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <dl class="ep-kpis">
+      <div>
+        <dt>{t('Total index size', '索引の総容量')}</dt>
+        <dd data-ep-out="total">4.84 GiB</dd>
+      </div>
+      <div>
+        <dt>{t('Active RAM (RSS)', '常駐RAM（RSS）')}</dt>
+        <dd data-ep-out="ram">0.97 GiB</dd>
+      </div>
+      <div>
+        <dt>{t('Savings vs FP32', 'FP32比の削減')}</dt>
+        <dd data-ep-out="savings">96.8%</dd>
+      </div>
+      <div>
+        <dt>{t('Bytes / vector', '1件あたり容量')}</dt>
+        <dd data-ep-out="bpv">520 B</dd>
+      </div>
+    </dl>
+
+    <p class="ep-note" data-ep-note>
+      {t(
+        'MmapOverlay keeps the base SAH-SQ4 graph on disk via mmap (~20% hot working set in RAM) and auto-promotes pending overlay deltas once writes exceed 2,048.',
+        'MmapOverlayはSAH-SQ4基盤をmmapでディスク配置（ホット領域約20%のみRAM常駐）し、更新が2,048件を超えると差分を自動で量子化昇格します。',
+      )}
+    </p>
+  </div>
+</div>
+
+<style>
+  .eppro-ex {
+    --e-ink: var(--panel-fg);
+    --e-muted: var(--panel-muted);
+    --e-faint: #8f8a80;
+    --e-line: rgb(255 255 255 / 0.14);
+    --e-line-strong: rgb(255 255 255 / 0.28);
+    --e-accent: #ff6a47;
+    --e-ok: #8fd19e;
+    background: var(--panel);
+    color: var(--e-ink);
+    border: 1px solid var(--e-line-strong);
+    border-top: 2px solid var(--e-accent);
+    font-family: var(--sans);
+    min-width: 0;
+  }
+
+  .ep-section + .ep-section {
+    border-top: 1px solid var(--e-line-strong);
+  }
+
+  .ep-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+    padding: 0.95rem 1.15rem;
+    border-bottom: 1px solid var(--e-line);
+  }
+
+  .ep-eyebrow {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--e-ink);
+  }
+
+  .ep-sub {
+    margin-top: 0.2rem;
+    font-size: 0.8rem;
+    color: var(--e-muted);
+  }
+
+  .ep-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .eppro-ex .chip {
+    border-color: var(--e-line-strong);
+    color: var(--e-ink);
+  }
+
+  .eppro-ex .chip[aria-pressed='true'] {
+    background: var(--e-ink);
+    border-color: var(--e-ink);
+    color: var(--panel);
+  }
+
+  .ep-bars {
+    padding: 1rem 1.15rem;
+  }
+
+  .ep-bars dl {
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .ep-bars dl > div {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .ep-bars dt {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--e-muted);
+  }
+
+  .ep-bars dd {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 4.2rem;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .ep-bars dd span {
+    display: block;
+    height: 0.55rem;
+    width: var(--w);
+    background: rgb(255 255 255 / 0.28);
+    transition: width 0.22s var(--ease);
+  }
+
+  .ep-bars dl > div.first dd span {
+    background: var(--e-accent);
+  }
+
+  .ep-bars dd b {
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    font-weight: 500;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--e-ink);
+  }
+
+  .ep-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem 1.25rem;
+    padding: 0.95rem 1.15rem;
+    border-bottom: 1px solid var(--e-line);
+    background: rgb(255 255 255 / 0.02);
+  }
+
+  .ep-group {
+    display: grid;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+
+  .ep-group-wide {
+    grid-column: 1 / -1;
+  }
+
+  .ep-label {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--e-faint);
+  }
+
+  .ep-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-bottom: 1px solid var(--e-line);
+  }
+
+  .ep-kpis > div {
+    padding: 0.8rem 1.15rem;
+    min-width: 0;
+  }
+
+  .ep-kpis > div + div {
+    border-left: 1px solid var(--e-line);
+  }
+
+  .ep-kpis dt {
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    color: var(--e-faint);
+  }
+
+  .ep-kpis dd {
+    margin-top: 0.2rem;
+    font-family: var(--mono);
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--e-ink);
+  }
+
+  .ep-note {
+    min-height: 2.9rem;
+    padding: 0.75rem 1.15rem;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--e-muted);
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 900px) {
+    .ep-controls {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ep-kpis {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .ep-kpis > div:nth-child(3) {
+      border-left: 0;
+    }
+    .ep-kpis > div:nth-child(n + 3) {
+      border-top: 1px solid var(--e-line);
+    }
+  }
+
+  @media (max-width: 520px) {
+    .ep-head,
+    .ep-bars,
+    .ep-controls,
+    .ep-kpis > div,
+    .ep-note {
+      padding-inline: 0.85rem;
+    }
+    .ep-bars dl > div {
+      grid-template-columns: 6.2rem minmax(0, 1fr);
+    }
+  }
+</style>

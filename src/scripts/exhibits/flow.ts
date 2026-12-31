@@ -185,4 +185,5 @@ export async function mount(root: HTMLElement) {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stop();
   });
+  root.dataset.ready = '1';
 }

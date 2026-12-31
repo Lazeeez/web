@@ -1,15 +1,17 @@
 ---
 import Study from '../../../layouts/Study.astro';
+import EpzeroPro from '../../../components/exhibits/EpzeroPro.astro';
 import { studiesJa } from '../../../data/ja/portfolio';
 ---
 <Study
   project={studiesJa['epzero-pro']}
   introduction="大きなベクトル索引とメモリを分け合うアプリのための、Epzeroの商用版を開発しました。4bitでの検索、ディスク上の保存、使いながらの更新を組み合わせています。"
-  prompt="OSS 1.3.0とPro 1.4.0を、Xeon Gold 6226の1スレッドで動かしました。どちらも、上位100件を再現率95%以上で返すことが条件です。データを切り替えて、圧縮が有利な場合を確かめてください。グラフはPro 1.5より前の計測です。"
+  prompt="Xeon Gold 6226の1スレッド計測（上位100件・再現率95%以上）をデータ別に比べ、さらにFP32・SQ8・SAH-SQ4・自動昇格MmapOverlayのRAM容量を試算できます。"
   report="docs/server-cpu-20261213.md"
   reportLabel="公開している計測結果（英語）"
   sections={[['compression', '圧縮'], ['writes', '使いながらの更新'], ['limits', 'OSSを選ぶ場合']]}
 >
+  <EpzeroPro slot="demo" />
   <section id="compression">
     <h2>メモリの節約と、検索の質</h2>
     <div>
@@ -22,7 +24,7 @@ import { studiesJa } from '../../../data/ja/portfolio';
     <h2>メモリマップした索引を更新する</h2>
     <div>
       <p>メモリマップを使うと、検索に必要な部分だけをOSがメモリに読み込みます。更新のたびに大きなファイル全体を書き直すと、その利点がほとんどなくなってしまいます。</p>
-      <p>そこで、元の索引は変更せず、書き込み用の層を重ねました。検索は両方をまとめるので、整理の前でも、新しい値が古い値より優先されます。書き込み待ちの変更を見るには、この層を通して読む必要があります。</p>
+      <p>そこで、元の索引は変更せず、書き込み用の層を重ねました。検索は両方をまとめるので、整理の前でも、新しい値が古い値より優先されます。未反映の更新がしきい値（標準2,048件）を超えると、元ファイルを書き直さずに差分をSQ8またはSAH-SQ4セグメントへ自動昇格します。</p>
       <p>Proには、<a href="/ja/work/epzero#built">Epzero 1.4</a>のグラフ修復も入っています。つながりの弱いベクトルを見つけ、グラフ全体を作り直さずにつなぎ直せます。</p>
     </div>
   </section>

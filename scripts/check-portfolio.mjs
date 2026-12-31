@@ -1,9 +1,11 @@
 // Run after the static build. Keep browser checks local, including the Epzero search engine.
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { preview } from 'astro';
 import { chromium } from 'playwright-core';
 import { appendBlock, vectorBuffer } from '../src/scripts/exhibits/vector-blocks.ts';
+import { canonicalStringify, parseLossless } from '../src/scripts/exhibits/lossless-json.ts';
 
 // Compare every intermediate search matrix with its full-width reference,
 // including non-doubling prefixes and browsers with fixed-size ArrayBuffers.
@@ -80,7 +82,7 @@ try {
     assert.equal(meta.h1, 1);
     assert.equal(new Set(meta.ids).size, meta.ids.length, url.pathname);
     assert(fs.existsSync('dist' + new URL(meta.image).pathname));
-    if (url.pathname === '/ja/resume' || url.pathname === '/ja/colophon') {
+    if (url.pathname === '/ja/resume' || url.pathname === '/ja/colophon' || url.pathname === '/ja/research') {
       assert.equal(new URL(meta.image).pathname, '/og/ja/home.png', url.pathname + ' should use Japanese OG image');
     }
     if (url.pathname.includes('/work/')) {
@@ -216,7 +218,7 @@ try {
     }
     for (const narrow of width === 375 ? [320, 360, 375, 700] : []) {
       await page.setViewportSize({ width: narrow, height: 850 });
-      for (const path of ['/', '/ja', '/work/maat', '/ja/work/maat', '/work/cali', '/ja/work/cali', '/ja/resume']) {
+      for (const path of ['/', '/ja', '/work/maat', '/ja/work/maat', '/work/cali', '/ja/work/cali', '/work/kairo', '/ja/work/kairo', '/work/epzero-pro', '/ja/work/epzero-pro', '/research', '/ja/research', '/ja/resume']) {
         await open(path);
         const fit = await page.evaluate(() => [document.documentElement.scrollWidth - innerWidth, Math.round(document.querySelector('.site-header nav').getBoundingClientRect().right - innerWidth), document.querySelector('.site-header nav').getBoundingClientRect().bottom <= 54]);
         assert(fit[0] <= 0 && fit[1] <= 0 && fit[2], `${path} at ${narrow}: ${fit}`);
@@ -249,26 +251,81 @@ try {
         await page.waitForSelector('[data-exhibit="cali"] [data-sha-badge][data-sha-state="verified"]');
         assert.equal((await countEl.textContent()).trim(), originalCount);
         assert(!(await countEl.evaluate(el => el.classList.contains('is-tampered'))));
+
+        // Client-side upload of a real Ed25519-signed certificate + tampered signature check.
+        const rawSample = fs.readFileSync('public/data/cali/sample.calidiff.json', 'utf8').trimEnd();
+        const canonical = canonicalStringify(parseLossless(rawSample), ['certificate_sha256', 'signature']);
+        const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
+        const rawPub = publicKey.export({ format: 'der', type: 'spki' }).subarray(-32);
+        const sig = crypto.sign(null, Buffer.from(canonical, 'utf8'), privateKey);
+        const withSig = (sigBuf) => {
+          const sigJson = JSON.stringify({
+            algorithm: 'ed25519',
+            public_key_b64: rawPub.toString('base64'),
+            sig_b64: sigBuf.toString('base64'),
+          });
+          return rawSample.slice(0, -1) + `,\n  "signature": ${sigJson}\n}\n`;
+        };
+        const fileInput = page.locator('[data-cali-file]');
+        await fileInput.setInputFiles({
+          name: 'signed.calidiff.json',
+          mimeType: 'application/json',
+          buffer: Buffer.from(withSig(sig)),
+        });
+        await page.waitForSelector('[data-exhibit="cali"] [data-sha-badge][data-sha-state="verified"][data-sig-state="verified"]');
+        const badSig = Buffer.from(sig);
+        badSig[0] ^= 0xff;
+        await fileInput.setInputFiles({
+          name: 'tampered-sig.calidiff.json',
+          mimeType: 'application/json',
+          buffer: Buffer.from(withSig(badSig)),
+        });
+        await page.waitForSelector('[data-exhibit="cali"] [data-sha-badge][data-sha-state="tampered"][data-sig-state="invalid"]');
+        await page.locator('[data-act="reset-sample"]').click();
+        await page.waitForSelector('[data-exhibit="cali"] [data-sha-badge][data-sha-state="verified"]');
       } else {
-        const choices = await page.locator('.choices label').all();
-        assert(choices.length > 0, slug + ' should render StudyDemo choices');
-        for (const choice of choices) {
-          await choice.click();
-          const id = await choice.locator('input').getAttribute('aria-controls');
-          assert(await page.locator('#' + id).isVisible());
-          assert.equal(await page.locator('.reading:visible').count(), 1);
-        }
+        await page.waitForSelector('[data-exhibit="kairo"] [data-kairo-rank][data-kairo-hit="hit"]');
+        assert.equal((await page.locator('[data-kairo-kpi="r5"]').textContent()).trim(), '100.0%');
+        await page.locator('[data-kairo-mode="dense"]').click();
+        assert.equal((await page.locator('[data-kairo-kpi="r5"]').textContent()).trim(), '93.8%');
+        assert.equal(await page.locator('[data-kairo-rank]').getAttribute('data-kairo-hit'), 'miss');
+        await page.locator('[data-kairo-query="q11_ja_to_en_wasapi"]').click();
+        assert.equal(await page.locator('[data-kairo-rank]').getAttribute('data-kairo-hit'), 'hit');
+        await page.locator('[data-kairo-mode="hybrid"]').click();
+        assert.equal((await page.locator('[data-kairo-kpi="r5"]').textContent()).trim(), '100.0%');
       }
       await page.waitForSelector('#how [data-next]');
       // The walkthrough's script loads as it nears the screen.
       await page.locator('#how').scrollIntoViewIfNeeded();
-      await page.waitForLoadState('networkidle');
+      await page.waitForSelector('#how [data-exhibit="flow"][data-ready="1"]');
       await page.click('#how [data-next]');
       await page.waitForSelector('#how [data-text="s-0-0"].on');
     }
-    await open('/work/epzero-pro#live');
-    await page.click('[data-sample]:nth-child(2)');
-    assert.deepEqual(await page.locator('[data-comparison] dd b').allTextContents(), ['656', '1,073', '1,282']);
+    for (const path of ['/work/epzero-pro#live', '/ja/work/epzero-pro#live']) {
+      await open(path);
+      await page.waitForSelector('[data-exhibit="epzero-pro"] [data-ep-out="ram"]');
+      await page.click('[data-sample]:nth-child(2)');
+      assert.deepEqual(await page.locator('[data-comparison] dd b').allTextContents(), ['656', '1,073', '1,282']);
+      await page.locator('[data-ep-scale="50000000"]').click();
+      await page.locator('[data-ep-dim="1536"]').click();
+      await page.locator('[data-ep-mode="fp32"]').click();
+      assert.equal((await page.locator('[data-ep-out="savings"]').textContent()).trim(), '0.0%');
+      await page.locator('[data-ep-mode="mmap"]').click();
+      const savings = parseFloat(await page.locator('[data-ep-out="savings"]').textContent());
+      assert(savings > 95, `${path} mmap savings expected >95%, got ${savings}`);
+    }
+    for (const path of ['/research', '/ja/research']) {
+      await open(path);
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await page.waitForSelector('[data-exhibit="research"] [data-res-bars]');
+      await page.locator('[data-res-dataset="x1"]').click();
+      assert.equal(await page.locator('[data-res-bars] .res-row').count(), 3);
+      await page.locator('[data-res-order="reversed"]').click();
+      const reversedVals = (await page.locator('[data-res-bars] .res-val').allTextContents()).map(v => parseFloat(v));
+      assert(reversedVals.every(v => v < 0.85), `${path} reversed ratios expected <0.85, got ${reversedVals}`);
+      assert.equal(await page.locator('.stack-card').count(), slugs.length);
+      assert.equal(await page.locator('.paper-card [data-copy]').count(), 3);
+    }
     // Addresses shared before the walkthroughs moved still work, preserving locale.
     await open('/#tour-khonsu');
     await page.waitForURL('**/work/khonsu#how');
@@ -323,7 +380,7 @@ try {
   assert(idx146 < idx85 && idx85 < idx134 && idx134 < idx2 && idx2 < idx13, `Duration sort order wrong: ${JSON.stringify(engDesc)}`);
 
   // With motion on, parts of the page wait below the screen, settle in once and shift nothing.
-  const scrolled = ['/', '/work/epzero', '/work/allfather', '/work/khonsu', '/work/maat', '/work/kairo', '/work/cali', '/ja', '/ja/work/epzero', '/ja/work/allfather', '/ja/work/khonsu', '/ja/work/maat', '/ja/work/kairo', '/ja/work/cali', '/ja/work/epzero-pro'];
+  const scrolled = ['/', '/work/epzero', '/work/allfather', '/work/khonsu', '/work/maat', '/work/kairo', '/work/cali', '/work/epzero-pro', '/research', '/ja', '/ja/work/epzero', '/ja/work/allfather', '/ja/work/khonsu', '/ja/work/maat', '/ja/work/kairo', '/ja/work/cali', '/ja/work/epzero-pro', '/ja/research'];
   await Promise.all([0, 1, 2].map(async (tab) => {
   const paths = scrolled.filter((_, i) => i % 3 === tab);
   const motion = await browser.newPage({ viewport: { width: 1440, height: 850 } });

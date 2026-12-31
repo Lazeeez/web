@@ -1,15 +1,17 @@
 ---
 import Study from '../../layouts/Study.astro';
+import Kairo from '../../components/exhibits/Kairo.astro';
 import { kairo } from '../../data/portfolio';
 ---
 <Study
   project={kairo}
   introduction="I built a Windows command bar that can translate a screen selection, transcribe a meeting and answer questions about local files. After setup, the default path runs entirely on the laptop, from OCR and speech recognition to answer generation."
-  prompt="Which work belongs on the GPU? I profiled the same Qwen2.5-1.5B INT4 model on an RTX 4050 Laptop GPU and a Core i5-13420H under Windows 11. Compare a summary on both devices, then see what happens when the CPU reuses a conversation."
+  prompt="Inspect Kairo’s real 16-query English and Japanese workspace evaluation running in-process on epzero_c.dll with multilingual-e5-small INT8. Switch between Hybrid (BM25 + Vector) and Dense-only to watch hybrid search rescue cross-lingual filename lookups from rank #6 to #2."
   report="docs/BENCHMARKS.md"
   reportLabel="Read the hardware report"
   sections={[['runtime', 'Sharing the GPU'], ['retrieval', 'Search'], ['privacy', 'Privacy'], ['tradeoff', 'CPU or GPU'], ['limits', 'Limits']]}
 >
+  <Kairo slot="demo" />
   <section id="runtime">
     <h2>Sharing the GPU with other apps</h2>
     <div>
@@ -22,14 +24,14 @@ import { kairo } from '../../data/portfolio';
     <h2>From a meeting to a searchable answer</h2>
     <div>
       <p>I captured microphone and system audio separately so a transcript can distinguish the user from the meeting. Silero detects speech and Whisper transcribes it. The user can then add the transcript to the same index as PDFs, notes and code.</p>
-      <p>I connected <a href="/work/epzero">Epzero</a>, my C++ search engine, over a local process pipe. Keyword matching preserves identifiers and semantic search finds related passages in English and Japanese. Content hashes let the index skip unchanged files.</p>
-      <p>On 25,000 random vectors, the search alone took 2.9 ms at p95 with 99% recall@10. An exact scan is quicker at that size. I use Epzero here for its crash-safe storage, keyword search and live updates. Transcription, embedding and answer generation are separate costs.</p>
+      <p>I load <a href="/work/epzero">Epzero</a>’s C11 shared library (<code>epzero_c.dll</code>) directly in-process via C# P/Invoke, with automatic fallback to a Python worker and a DPAPI-encrypted local SIMD store. Keyword matching preserves identifiers and semantic search finds related passages across English and Japanese. Content hashes skip unchanged files.</p>
+      <p>On a 12-file bilingual workspace corpus (16 EN/JA queries with <code>multilingual_e5_small_uint8.onnx</code>), hybrid search reached 100.0% recall@5 and 0.969 MRR@10 at 0.100 ms p95, beating dense-only (93.8% recall@5). At 25,000 random vectors, Epzero HNSW alone ran in 2.9 ms p95 at 99% recall@10 with crash-safe WAL durability.</p>
     </div>
   </section>
   <section id="privacy">
     <h2>What can leave the device?</h2>
     <div>
-      <p>I separated model installation from inference. The model manager checks a signed catalog of 18 models and verifies file hashes before use. The user can run a query over a private transcript without connecting to a remote model.</p>
+      <p>I separated model installation from inference. The model manager checks a signed catalog of 18 models and verifies file hashes before use. Fallback index snapshots are encrypted at rest with Windows DPAPI scoped to the current user, so private transcripts never sit on disk in plaintext.</p>
       <p>Remote inference requires the user to turn off strict local mode and configure an endpoint. I added <a href="https://github.com/Lazeeez/kairo/blob/main/docs/PRIVACY_SECURITY.md" target="_blank" rel="noopener">local routing checks</a> for identifiers, credentials and confidential text. A multilingual entity detector can catch names in English and Japanese that fixed patterns miss. Detection can still miss sensitive data, so local mode remains the default.</p>
     </div>
   </section>
@@ -43,7 +45,7 @@ import { kairo } from '../../data/portfolio';
   <section id="limits">
     <h2>Limits</h2>
     <div>
-      <p>Every number here comes from one run on one laptop. I haven’t measured search quality on real documents. On 80 held-out prompts, Kairo recognized the intent of 80%.</p>
+      <p>Hardware throughput numbers come from one laptop (RTX 4050 + Core i5-13420H), and the bilingual RAG evaluation covers 12 files and 16 queries rather than a multi-gigabyte enterprise drive. On 80 held-out prompts, Kairo recognized the intent of 80%.</p>
       <p>DirectML can’t reuse the conversation cache, so on the GPU every turn is processed again from the start. NPUs aren’t supported yet.</p>
     </div>
   </section>

@@ -1,0 +1,516 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from './Icon.astro';
+import { isJa, words } from '../i18n';
+import { profile } from '../data/profile';
+import { me } from '../data/ja/profile';
+
+const t = words(Astro.url);
+const ja = isJa(Astro.url);
+const base = t('', '/ja');
+
+const title = t(`Research & Architecture · ${profile.name}`, `研究・システム構成｜${me.name}`);
+const description = t(
+  'Published and submitted systems research on graph ANN arrival-order sensitivity, LongEval reproducibility, 4-bit vector search, and how my open-source stack connects.',
+  'グラフANNの挿入順バイアス、LongEval再現性研究、4bitベクトル検索に関する論文・検証成果と、各システムのアーキテクチャ連携を紹介します。',
+);
+
+const bibtexA = `@article{manekar2026arrival,
+  title={Arrival-Order Sensitivity and In-Degree Collapse in Graph-Based ANN Indexes},
+  author={Manekar, Lajat},
+  journal={PVLDB / SIGMOD Submission},
+  year={2026},
+  url={https://github.com/Lazeeez/ann-longeval-research}
+}`;
+
+const bibtexB = `@inproceedings{manekar2027longeval,
+  title={Reproducing Temporal Drift and Vector-Search Fairness Across LongEval Snapshots},
+  author={Manekar, Lajat},
+  booktitle={SIGIR 2027 Reproducibility Track Submission},
+  year={2027},
+  url={https://github.com/Lazeeez/ann-longeval-research}
+}`;
+
+const bibtexC = `@inproceedings{manekar2028sahsq4,
+  title={SAH-SQ4 and Auto-Promoting Memory-Mapped Overlays for Live Vector Indexes},
+  author={Manekar, Lajat},
+  booktitle={SIGMOD 2028 Target Manuscript},
+  year={2028},
+  url={https://epzero.dev/download#editions}
+}`;
+
+const papers = [
+  {
+    id: 'paper-a',
+    venue: t('PVLDB Vol. 20 / SIGMOD · Georgia Tech', 'PVLDB Vol. 20 / SIGMOD投稿・ジョージア工科大学'),
+    titleEn: 'Arrival-Order Sensitivity & In-Degree Collapse in Graph ANN',
+    titleJa: 'グラフ型ANN索引における挿入順依存と入次数崩壊',
+    summaryEn: 'Across 1.66M LongEval-Sci vectors and 3 libraries (FAISS HNSW, hnswlib, Epzero), late-arriving documents suffer 1.27×–1.42× higher miss rates than early arrivals. Reversing insertion order flips the ratio below 0.83×, proving structural bias from greedy pruning rather than document quality.',
+    summaryJa: 'LongEval-Sci 166万件と3実装（FAISS HNSW・hnswlib・Epzero）の検証で、後から挿入された文書は初期文書より1.27倍〜1.42倍見落とされやすいことを示しました。挿入順を逆転すると比率が0.83倍未満へ反転し、貪欲剪定による構造的偏りを実証しました。',
+    metrics: t('1.66M vectors · 3 libraries · 4 vector PDF figures · 733 tests', '166万ベクトル・3実装・ベクターPDF図4点・733件の検証'),
+    href: 'https://github.com/Lazeeez/ann-longeval-research',
+    linkLabel: t('Repository & artifact', 'リポジトリと再現環境'),
+    bibtex: bibtexA,
+  },
+  {
+    id: 'paper-b',
+    venue: t('SIGIR 2027 Reproducibility Track', 'SIGIR 2027 再現性トラック'),
+    titleEn: 'LongEval Multi-Snapshot Vector Retrieval & Fairness Package',
+    titleJa: 'LongEval時系列スナップショット検索の再現性と公平性評価パッケージ',
+    summaryEn: 'Double-blind reproducible artifact (106 audited files, 0 leaks) with a 1-command Table 4 reproducer and the reusable ann-longeval-fairness CLI so any team can audit arrival-order miss-rate ratios on their own HNSW index.',
+    summaryJa: '二重盲検対応の再現パッケージ（監査済106ファイル・情報漏洩0件）、Table 4の1コマンド再現スクリプト、任意のHNSW索引で挿入順バイアスを測れる ann-longeval-fairness CLIを公開しています。',
+    metrics: t('106 audited files · 55+22 frozen hashes · ann-longeval CLI', '監査済106ファイル・55＋22凍結ハッシュ・ann-longeval CLI'),
+    href: 'https://github.com/Lazeeez/ann-longeval-research',
+    linkLabel: t('Artifact & CLI', '再現環境とCLI'),
+    bibtex: bibtexB,
+  },
+  {
+    id: 'paper-c',
+    venue: t('Systems Manuscript · SIGMOD 2028 Target', 'システム論文・SIGMOD 2028目標'),
+    titleEn: 'SAH-SQ4 4-Bit Search & Auto-Promoting Memory-Mapped Overlays',
+    titleJa: 'SAH-SQ4 4bit検索と自動昇格メモリマップ・オーバーレイ',
+    summaryEn: 'Combines split-width 4-bit asymmetric distance computation (SAH-SQ4 / SPB-4) with a writable overlay over immutable mmap segments that auto-promotes pending writes past 2,048 deltas without rewriting the base graph.',
+    summaryJa: '4bit非対称距離計算（SAH-SQ4 / SPB-4）と、不変mmap基盤に重ねる書き込み層を組み合わせ、未反映更新が2,048件を超えると基盤を書き直さず自動量子化昇格する構成を設計しました。',
+    metrics: t('1,560 QPS on GIST (k=100, 95% recall) · 208 C++ + 307 Python tests', 'GIST 1,560 QPS（k=100・再現率95%）・C++208＋Python307試験'),
+    href: `${base}/work/epzero-pro`,
+    linkLabel: t('Epzero Pro case study', 'Epzero Pro事例へ'),
+    bibtex: bibtexC,
+  },
+];
+
+const stackNodes = [
+  {
+    slug: 'epzero',
+    name: 'Epzero',
+    roleEn: 'Core C++20 SIMD HNSW + BM25 + C11 ABI (epzero_c)',
+    roleJa: '中核C++20 SIMD HNSW＋BM25＋C11 ABI（epzero_c）',
+    feeds: ['Epzero Pro', 'Kairo', 'Allfather'],
+  },
+  {
+    slug: 'epzero-pro',
+    name: 'Epzero Pro',
+    roleEn: '4-bit SAH-SQ4 quantization + auto-promoting MmapOverlay',
+    roleJa: '4bit SAH-SQ4量子化＋自動昇格MmapOverlay',
+    feeds: ['SIGMOD 2028'],
+  },
+  {
+    slug: 'kairo',
+    name: 'Kairo',
+    roleEn: 'Windows 11 local AI + in-process epzero_c.dll P/Invoke RAG',
+    roleJa: 'Windows 11ローカルAI＋epzero_c.dllプロセス内RAG',
+    feeds: ['Local MCP'],
+  },
+  {
+    slug: 'allfather',
+    name: 'Allfather',
+    roleEn: '50+ lang code search + Epzero multi-vector + pre-turn hook',
+    roleJa: '50言語超コード検索＋Epzeroマルチベクトル＋フック',
+    feeds: ['allfather.dev'],
+  },
+  {
+    slug: 'cali',
+    name: 'Cali',
+    roleEn: 'Differential LLM migration fuzzer + SHA-256 / Ed25519 certs',
+    roleJa: 'LLM移行差分ファザー＋SHA-256 / Ed25519証明書',
+    feeds: ['Cali Studio'],
+  },
+  {
+    slug: 'khonsu',
+    name: 'Khonsu',
+    roleEn: 'Deterministic agent replay kernel in Rust + WASM',
+    roleJa: 'Rust＋WASMによる決定的エージェント再生カーネル',
+    feeds: ['Browser WASM'],
+  },
+  {
+    slug: 'maat',
+    name: 'Maat',
+    roleEn: 'Double-entry payment ledger + chaos audit harness',
+    roleJa: '複式簿記決済台帳＋障害注入監査ハーネス',
+    feeds: ['Audit Receipts'],
+  },
+];
+
+const sliceRows = [
+  { name: 'FAISS HNSW (M=16)', arrived: 1.28, shuffled: 1.03, reversed: 0.82 },
+  { name: 'Epzero (M=16)', arrived: 1.42, shuffled: 1.0, reversed: 0.82 },
+];
+---
+
+<Base title={title} description={description}>
+  <section class="wrap res-hero" id="research-intro">
+    <p class="kicker">{t('Research & Systems Architecture', '研究・システム設計')}</p>
+    <h1>{t('Measured research, built into real engines.', '実測に基づく研究を、動くエンジンへ。')}</h1>
+    <p class="lead">
+      {t(
+        'Every paper comes straight out of production systems I built and profiled—from HNSW arrival-order bias in 1.66M-vector graphs to 4-bit memory-mapped storage and differential LLM testing.',
+        'すべての研究は自ら構築・計測した基盤から生まれています。166万件規模のHNSW挿入順バイアス、4bitメモリマップ索引、LLM移行の差分検証まで一貫して実装と検証を行っています。',
+      )}
+    </p>
+  </section>
+
+  <section class="wrap res-band" id="arrival-explorer">
+    <div class="res-head">
+      <h2>{t('Interactive Paper A findings', 'Paper A 実測データ探索')}</h2>
+      <p>
+        {t(
+          'Within-query Mantel–Haenszel miss-rate ratio (Cohort 3 late arrivals vs. Cohort 1 early arrivals; 1.00× = fair). Switch datasets and insertion orders to see the bias vanish under shuffling and invert under reversal.',
+          '同一クエリ内のMantel–Haenszel見落とし率比（後期挿入群 対 初期挿入群・1.00倍が公平）。データと挿入順を切り替えると、シャッフルで偏りが消え、逆順で反転する様子を確認できます。',
+        )}
+      </p>
+    </div>
+
+    <div class="res-panel" data-exhibit="research">
+      <div class="res-bar">
+        <div class="res-group" role="group" aria-label={t('Dataset', 'データセット')}>
+          <button type="button" class="chip" data-res-dataset="full" aria-pressed="true">
+            {t('LongEval-Sci 1.66M', 'LongEval-Sci 166万件')}
+          </button>
+          <button type="button" class="chip" data-res-dataset="x1" aria-pressed="false">
+            {t('Cross-library 300k', '3実装比較 30万件')}
+          </button>
+        </div>
+        <div class="res-group" role="group" aria-label={t('Insertion order', '挿入順序')}>
+          <button type="button" class="chip" data-res-order="arrived" aria-pressed="true">
+            {t('As arrived', '到着順')}
+          </button>
+          <button type="button" class="chip" data-res-order="shuffled" aria-pressed="false">
+            {t('Shuffled', 'ランダム順')}
+          </button>
+          <button type="button" class="chip" data-res-order="reversed" aria-pressed="false">
+            {t('Reversed', '逆順')}
+          </button>
+        </div>
+      </div>
+
+      <div class="res-bars" data-res-bars>
+        {sliceRows.map((row) => (
+          <div class="res-row">
+            <span class="res-name"><code>{row.name}</code></span>
+            <div class="res-track">
+              <span class="res-fair" style="left:62.5%" aria-hidden="true"></span>
+              <span class="res-fill bad" style={`--w:${((row.arrived / 1.6) * 100).toFixed(1)}%`}></span>
+            </div>
+            <b class="res-val">{`${row.arrived.toFixed(2)}×`}</b>
+          </div>
+        ))}
+      </div>
+
+      <p class="res-note" data-res-note>
+        {t(
+          'As arrived (chronological): late-arriving vectors miss 1.28×–1.42× more often than early arrivals across FAISS HNSW and Epzero (dashed line = 1.00× parity).',
+          '到着順（時系列）：FAISS HNSWとEpzeroの両方で、後期挿入ベクトルは初期より1.28倍〜1.42倍多く見落とされます（破線が1.00倍の公平線）。',
+        )}
+      </p>
+    </div>
+  </section>
+
+  <section class="wrap res-band" id="papers">
+    <div class="res-head">
+      <h2>{t('Manuscripts & artifacts', '論文・再現アーティファクト')}</h2>
+      <p>{t('All reported figures regenerate directly from committed JSONs and pass strict freeze checks.', 'すべての図表はリポジトリ内の監査済JSONから再生成でき、ハッシュ凍結検査を通過しています。')}</p>
+    </div>
+
+    <div class="paper-grid">
+      {papers.map((paper) => (
+        <article class="paper-card" id={paper.id}>
+          <p class="paper-venue">{paper.venue}</p>
+          <h3>{ja ? paper.titleJa : paper.titleEn}</h3>
+          <p class="paper-body">{ja ? paper.summaryJa : paper.summaryEn}</p>
+          <p class="paper-metrics"><code>{paper.metrics}</code></p>
+          <div class="paper-actions">
+            <a
+              class="text-link"
+              href={paper.href}
+              target={paper.href.startsWith('http') ? '_blank' : undefined}
+              rel={paper.href.startsWith('http') ? 'noopener' : undefined}
+            >
+              {paper.linkLabel} <Icon name={paper.href.startsWith('http') ? 'external' : 'arrow'} />
+            </a>
+            <button type="button" class="chip" data-copy={paper.bibtex}>
+              {t('Copy BibTeX', 'BibTeXをコピー')}
+            </button>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap res-band" id="stack">
+    <div class="res-head">
+      <h2>{t('How the ecosystem connects', 'システム全体の連携構成')}</h2>
+      <p>
+        {t(
+          'Epzero’s C++20 SIMD core and C11 ABI sit underneath the commercial 4-bit engine, the Windows desktop assistant, and the multi-vector code search engine.',
+          'EpzeroのC++20 SIMD中核とC11 ABIを土台に、商用4bit版、WindowsローカルAI、マルチベクトルコード検索が連携しています。',
+        )}
+      </p>
+    </div>
+
+    <div class="stack-grid">
+      {stackNodes.map((node) => (
+        <a class="stack-card" href={`${base}/work/${node.slug}`}>
+          <div class="stack-top">
+            <b>{node.name}</b>
+            <span class="stack-arrow" aria-hidden="true">→</span>
+          </div>
+          <p>{ja ? node.roleJa : node.roleEn}</p>
+          <div class="stack-tags">
+            {node.feeds.map((tag) => <code>{tag}</code>)}
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .res-hero {
+    padding-block: 7rem 3.5rem;
+  }
+  .kicker {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  h1 {
+    margin-top: 0.75rem;
+    font-size: clamp(2.15rem, 7.5vw, 6.2rem);
+    line-height: 0.98;
+    max-width: 15ch;
+    overflow-wrap: anywhere;
+  }
+  .lead {
+    max-width: 48rem;
+    margin-top: 1.4rem;
+    font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .res-band {
+    border-top: 1px solid var(--line-strong);
+    padding-block: clamp(2.25rem, 4.5vw, 3.75rem);
+  }
+  .res-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.65rem;
+    margin-bottom: 1.65rem;
+  }
+  .res-head h2 {
+    font: clamp(1.75rem, 3.5vw, 3rem)/1.08 var(--serif);
+    overflow-wrap: anywhere;
+  }
+  .res-head p {
+    max-width: 58ch;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+
+  .res-panel {
+    background: var(--panel);
+    color: var(--panel-fg);
+    border: 1px solid rgb(255 255 255 / 0.24);
+    border-top: 2px solid var(--accent);
+  }
+  .res-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.65rem 1rem;
+    padding: 0.9rem 1.15rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.14);
+  }
+  .res-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .res-panel .chip {
+    border-color: rgb(255 255 255 / 0.28);
+    color: var(--panel-fg);
+  }
+  .res-panel .chip[aria-pressed='true'] {
+    background: var(--panel-fg);
+    border-color: var(--panel-fg);
+    color: var(--panel);
+  }
+  .res-bars {
+    display: grid;
+    gap: 0.85rem;
+    padding: 1.15rem;
+    min-height: 7.75rem;
+    align-content: center;
+  }
+  .res-row {
+    display: grid;
+    grid-template-columns: 11.5rem minmax(0, 1fr) 4.2rem;
+    align-items: center;
+    gap: 0.85rem;
+  }
+  .res-name code {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--panel-fg);
+  }
+  .res-track {
+    position: relative;
+    height: 0.65rem;
+    background: rgb(255 255 255 / 0.1);
+  }
+  .res-fair {
+    position: absolute;
+    top: -0.25rem;
+    bottom: -0.25rem;
+    width: 1px;
+    border-left: 1px dashed rgb(255 255 255 / 0.55);
+    z-index: 2;
+  }
+  .res-fill {
+    display: block;
+    height: 100%;
+    width: var(--w);
+    transition: width 0.2s var(--ease);
+  }
+  .res-fill.bad { background: #ff6a47; }
+  .res-fill.ok { background: #8fd19e; }
+  .res-fill.inv { background: #6cb8ff; }
+  .res-val {
+    font-family: var(--mono);
+    font-size: 0.84rem;
+    font-weight: 500;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .res-note {
+    min-height: 2.8rem;
+    padding: 0.75rem 1.15rem;
+    border-top: 1px solid rgb(255 255 255 / 0.14);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--panel-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .paper-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .paper-card {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+    padding: 1.25rem;
+    border: 1px solid var(--line-strong);
+    background: var(--paper-2);
+    min-width: 0;
+  }
+  .paper-venue {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--accent);
+    overflow-wrap: anywhere;
+  }
+  .paper-card h3 {
+    font: 1.45rem/1.2 var(--serif);
+    overflow-wrap: anywhere;
+  }
+  .paper-body {
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+  .paper-metrics {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    color: var(--ink);
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--line);
+    overflow-wrap: anywhere;
+  }
+  .paper-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-top: 0.35rem;
+  }
+
+  .stack-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+    gap: 1rem;
+  }
+  .stack-card {
+    display: grid;
+    gap: 0.55rem;
+    padding: 1.05rem 1.15rem;
+    border: 1px solid var(--line-strong);
+    background: var(--paper-2);
+    min-width: 0;
+    overflow-wrap: anywhere;
+    transition: border-color 0.16s ease, transform 0.16s var(--ease);
+  }
+  .stack-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .stack-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .stack-top b {
+    font: 1.35rem/1.1 var(--serif);
+    font-weight: 400;
+    color: var(--ink);
+  }
+  .stack-arrow {
+    color: var(--accent);
+    font-family: var(--mono);
+  }
+  .stack-card p {
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .stack-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.15rem;
+  }
+  .stack-tags code {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    padding: 0.14rem 0.42rem;
+    border: 1px solid var(--line-strong);
+    color: var(--ink);
+  }
+
+  @media (max-width: 960px) {
+    .paper-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 600px) {
+    .res-bar,
+    .res-bars,
+    .res-note,
+    .paper-card,
+    .stack-card {
+      padding-inline: 0.85rem;
+    }
+    .res-row {
+      grid-template-columns: minmax(0, 1fr) 3.8rem;
+    }
+    .res-name {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

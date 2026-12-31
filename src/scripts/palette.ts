@@ -80,6 +80,7 @@ function commands(toggleTheme: () => void): Command[] {
     route('/work/khonsu', 'Khonsu, the agent debugger', 'Khonsu：AIエージェントのデバッガー', project),
     route('/work/maat', 'Maat, the payment platform', 'Maat：QRコード決済基盤', project),
     route('/resume', 'Résumé', '職務経歴書', t('Page', 'ページ'), ['cv', '履歴書']),
+    route('/research', 'Research & architecture', '研究・システム構成', t('Page', 'ページ'), ['papers', 'sigmod', 'sigir', '論文']),
     route('/colophon', 'How this site is built', 'このサイトについて'),
     { label: t('日本語版 (Japanese version)', 'English version'), hint: t('Language', '言語'), run: switchLanguage },
     { label: t('Switch between dark and light', '明るい表示と暗い表示を切り替える'), aliases: ['theme', 'テーマ'], hint: t('Action', '操作'), run: toggleTheme },

@@ -133,6 +133,11 @@ function formatResponse(resp: ModelResponse): string {
       <div class="cali-actions">
         <button class="chip danger" type="button" data-act="tamper" disabled>{t('Tamper one field', '1か所改ざんする')}</button>
         <button class="chip" type="button" data-act="restore" disabled>{t('Restore', '元に戻す')}</button>
+        <label class="chip cali-upload">
+          <input type="file" accept=".json,.calidiff.json" data-cali-file hidden />
+          <span>{t('Load .calidiff.json', '証明書JSONを読込')}</span>
+        </label>
+        <button class="chip" type="button" data-act="reset-sample" hidden>{t('Sample', 'サンプルへ戻す')}</button>
       </div>
     </div>
   </div>
@@ -444,6 +449,22 @@ function formatResponse(resp: ModelResponse): string {
     opacity: 0.38;
     cursor: not-allowed;
     transform: none;
+  }
+
+  .cali.is-dragover {
+    outline: 2px dashed var(--c-ok);
+    outline-offset: -4px;
+  }
+
+  .cali-upload {
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  .cali-upload:focus-within {
+    outline: 2px solid var(--c-ink);
+    outline-offset: 2px;
   }
 
   .cali-summary {

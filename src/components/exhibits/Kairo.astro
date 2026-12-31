@@ -1,0 +1,425 @@
+---
+import ragEval from '../../../public/data/kairo/rag-eval.json';
+import { isJa, words } from '../../i18n';
+
+const t = words(Astro.url);
+const ja = isJa(Astro.url);
+const initialMode = 'hybrid';
+const initialQuery = ragEval.showcase[0];
+const initialStats = ragEval.modes[initialMode];
+---
+
+<div class="kairo-ex" data-exhibit="kairo" data-eval-url="/data/kairo/rag-eval.json">
+  <div class="k-head">
+    <div class="k-meta">
+      <p class="k-eyebrow"><code>epzero_c.dll</code> · <code>{ragEval.encoder}</code></p>
+      <p class="k-sub">
+        {t(
+          `In-process C11 P/Invoke · ${ragEval.corpus_files} workspace files (${ragEval.total_chunks} chunks) · ${ragEval.query_count} EN/JA queries`,
+          `プロセス内C11 P/Invoke · ${ragEval.corpus_files}件の業務ファイル（${ragEval.total_chunks}チャンク）· 日英${ragEval.query_count}問で計測`,
+        )}
+      </p>
+    </div>
+    <div class="k-modes" role="group" aria-label={t('Retrieval mode', '検索方式')}>
+      <button type="button" class="chip" data-kairo-mode="hybrid" aria-pressed="true">
+        {t('Hybrid (BM25 + Vector)', 'ハイブリッド（BM25＋ベクトル）')}
+      </button>
+      <button type="button" class="chip" data-kairo-mode="dense" aria-pressed="false">
+        {t('Dense-only', 'ベクトル単体')}
+      </button>
+    </div>
+  </div>
+
+  <dl class="k-kpis">
+    <div>
+      <dt>{t('Recall@5 (16 queries)', 'Recall@5（16問）')}</dt>
+      <dd data-kairo-kpi="r5">{`${(initialStats.recall_at_5 * 100).toFixed(1)}%`}</dd>
+    </div>
+    <div>
+      <dt>{t('MRR@10', 'MRR@10')}</dt>
+      <dd data-kairo-kpi="mrr">{initialStats.mrr_at_10.toFixed(3)}</dd>
+    </div>
+    <div>
+      <dt>{t('Query p95', '検索 p95')}</dt>
+      <dd data-kairo-kpi="p95">{`${initialStats.p95_ms.toFixed(3)} ms`}</dd>
+    </div>
+    <div>
+      <dt>{t('RTX 4050 INT4', 'RTX 4050 INT4')}</dt>
+      <dd>{t('98.9 tok/s · 187 ms TTFT', '98.9 tok/s・初回187 ms')}</dd>
+    </div>
+  </dl>
+
+  <div class="k-tabs" role="tablist" aria-label={t('Evaluation queries', '評価クエリ')}>
+    {ragEval.showcase.map((item, idx) => (
+      <button
+        type="button"
+        role="tab"
+        class="chip k-tab"
+        id={`kairo-tab-${item.id}`}
+        aria-selected={idx === 0 ? 'true' : 'false'}
+        tabindex={idx === 0 ? 0 : -1}
+        data-kairo-query={item.id}
+      >
+        <span>{ja ? item.label_ja : item.label_en}</span>
+        <em class="k-lang"><code>{item.lang}</code></em>
+      </button>
+    ))}
+  </div>
+
+  <div class="k-body">
+    <div class="k-query-box">
+      <div class="k-query-head">
+        <span class="k-label">{t('Query', '検索クエリ')}</span>
+        <span class="k-rank ok" data-kairo-rank>
+          {t(`Expected hit at rank #${initialQuery.hybrid.rank} · ${initialQuery.hybrid.latency_ms.toFixed(3)} ms`, `正解ファイルは${initialQuery.hybrid.rank}位 · ${initialQuery.hybrid.latency_ms.toFixed(3)} ms`)}
+        </span>
+      </div>
+      <pre><code data-kairo-query-text>{initialQuery.query}</code></pre>
+      <p class="k-note" data-kairo-note>{ja ? initialQuery.note_ja : initialQuery.note_en}</p>
+    </div>
+
+    <div class="k-results">
+      <div class="k-results-head">
+        <span class="k-label">{t('Top-5 retrieved sources', '上位5件の検索結果')}</span>
+        <span class="k-label">{t('Expected:', '正解:')} <code data-kairo-expected>{initialQuery.expected}</code></span>
+      </div>
+      <ol class="k-list" data-kairo-list>
+        {initialQuery.hybrid.top5.map((src, i) => {
+          const hit = src === initialQuery.expected;
+          return (
+            <li class:list={{ hit }}>
+              <span class="k-pos">{`#${i + 1}`}</span>
+              <code>{src}</code>
+              <span class="k-badge">{hit ? t('Expected', '正解') : t('Context', '候補')}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  </div>
+
+  <div class="k-hw">
+    <div class="k-hw-item">
+      <span class="k-label">{t('GPU vs CPU decode (Qwen2.5-1.5B)', 'GPU対CPU生成速度（Qwen2.5-1.5B）')}</span>
+      <p><b>98.9</b> {t('vs', '対')} <b>7.9 tok/s</b> · {t('187 ms vs 710 ms first token', '初回トークン 187 ms 対 710 ms')}</p>
+    </div>
+    <div class="k-hw-item">
+      <span class="k-label">{t('CPU follow-up (KV cache reuse)', 'CPUの連続会話（KVキャッシュ再利用）')}</span>
+      <p><b>424 ms</b> {t('vs', '対')} <b>3,396 ms</b> · {t('8× faster prefill (317 → 18 tokens)', '前処理が8倍高速（317 → 18トークン）')}</p>
+    </div>
+    <div class="k-hw-item">
+      <span class="k-label">{t('Auxiliary ONNX classifier', '補助ONNX分類器')}</span>
+      <p><b>0.41 ms</b> {t('CPU vs', 'CPU 対')} <b>1.81 ms</b> DirectML · {t('keeps VRAM free', 'VRAMを温存')}</p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .kairo-ex {
+    --k-ink: var(--panel-fg);
+    --k-muted: var(--panel-muted);
+    --k-faint: #8f8a80;
+    --k-line: rgb(255 255 255 / 0.14);
+    --k-line-strong: rgb(255 255 255 / 0.28);
+    --k-ok: #8fd19e;
+    --k-ok-bg: rgb(143 209 158 / 0.12);
+    --k-bad: #ff6a47;
+    --k-bad-bg: rgb(255 106 71 / 0.14);
+    background: var(--panel);
+    color: var(--k-ink);
+    border: 1px solid var(--k-line-strong);
+    border-top: 2px solid var(--k-bad);
+    font-family: var(--sans);
+    min-width: 0;
+  }
+
+  .kairo-ex code,
+  .kairo-ex pre {
+    font-family: var(--mono);
+  }
+
+  .k-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+    padding: 0.95rem 1.15rem;
+    border-bottom: 1px solid var(--k-line);
+  }
+
+  .k-meta {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .k-eyebrow {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--k-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .k-sub {
+    font-size: 0.8rem;
+    color: var(--k-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .k-modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .kairo-ex .chip {
+    border-color: var(--k-line-strong);
+    color: var(--k-ink);
+  }
+
+  .kairo-ex .chip[aria-pressed='true'],
+  .k-tab[aria-selected='true'] {
+    background: var(--k-ink);
+    border-color: var(--k-ink);
+    color: var(--panel);
+  }
+
+  .k-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-bottom: 1px solid var(--k-line);
+  }
+
+  .k-kpis > div {
+    padding: 0.75rem 1.15rem;
+    min-width: 0;
+  }
+
+  .k-kpis > div + div {
+    border-left: 1px solid var(--k-line);
+  }
+
+  .k-kpis dt {
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    color: var(--k-faint);
+  }
+
+  .k-kpis dd {
+    margin-top: 0.2rem;
+    font-family: var(--mono);
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--k-ink);
+  }
+
+  .k-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0.75rem 1.15rem;
+    border-bottom: 1px solid var(--k-line);
+    background: rgb(255 255 255 / 0.02);
+  }
+
+  .k-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .k-lang {
+    font-style: normal;
+    font-size: 0.6875rem;
+    padding: 0.05rem 0.3rem;
+    border: 1px solid currentColor;
+    opacity: 0.85;
+  }
+
+  .k-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1.15rem;
+    min-width: 0;
+  }
+
+  .k-query-box,
+  .k-results {
+    display: grid;
+    align-content: start;
+    gap: 0.65rem;
+    padding: 0.95rem 1rem;
+    border: 1px solid var(--k-line);
+    background: rgb(255 255 255 / 0.025);
+    min-width: 0;
+  }
+
+  .k-query-head,
+  .k-results-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 0.65rem;
+  }
+
+  .k-label {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--k-faint);
+    overflow-wrap: anywhere;
+  }
+
+  .k-label code {
+    color: var(--k-ink);
+  }
+
+  .k-rank {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.16rem 0.5rem;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    border: 1px solid transparent;
+  }
+
+  .k-rank.ok {
+    color: var(--k-ok);
+    background: var(--k-ok-bg);
+    border-color: rgb(143 209 158 / 0.38);
+  }
+
+  .k-rank.bad {
+    color: var(--k-bad);
+    background: var(--k-bad-bg);
+    border-color: rgb(255 106 71 / 0.42);
+  }
+
+  .k-query-box pre {
+    margin: 0;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--k-line);
+    background: rgb(0 0 0 / 0.28);
+    font-size: 0.8rem;
+    line-height: 1.55;
+    color: var(--k-ink);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    min-height: 4.5rem;
+  }
+
+  .k-note {
+    font-size: 0.84rem;
+    line-height: 1.55;
+    color: var(--k-muted);
+    min-height: 3.1rem;
+  }
+
+  .k-list {
+    list-style: none;
+    display: grid;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0;
+  }
+
+  .k-list li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.48rem 0.65rem;
+    border: 1px solid var(--k-line);
+    background: rgb(0 0 0 / 0.2);
+    font-size: 0.78rem;
+  }
+
+  .k-list li.hit {
+    border-color: rgb(143 209 158 / 0.45);
+    background: var(--k-ok-bg);
+  }
+
+  .k-list li code {
+    color: var(--k-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .k-pos {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--k-faint);
+  }
+
+  .k-badge {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--k-faint);
+  }
+
+  .k-list li.hit .k-badge,
+  .k-list li.hit .k-pos {
+    color: var(--k-ok);
+  }
+
+  .k-hw {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--k-line);
+    background: rgb(255 255 255 / 0.02);
+  }
+
+  .k-hw-item {
+    padding: 0.75rem 1.15rem;
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .k-hw-item + .k-hw-item {
+    border-left: 1px solid var(--k-line);
+  }
+
+  .k-hw-item p {
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    color: var(--k-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .k-hw-item b {
+    color: var(--k-ink);
+    font-weight: 500;
+  }
+
+  @media (max-width: 900px) {
+    .k-kpis {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .k-kpis > div:nth-child(3) {
+      border-left: 0;
+    }
+    .k-kpis > div:nth-child(n + 3) {
+      border-top: 1px solid var(--k-line);
+    }
+    .k-body,
+    .k-hw {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .k-hw-item + .k-hw-item {
+      border-left: 0;
+      border-top: 1px solid var(--k-line);
+    }
+  }
+
+  @media (max-width: 520px) {
+    .k-head,
+    .k-kpis > div,
+    .k-tabs,
+    .k-body,
+    .k-hw-item {
+      padding-inline: 0.85rem;
+    }
+  }
+</style>

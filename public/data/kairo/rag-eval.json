@@ -1,0 +1,155 @@
+{
+  "dataset": "kairo_bilingual_workspace_rag_v1",
+  "encoder": "multilingual_e5_small_uint8.onnx",
+  "embedding_dim": 384,
+  "backend": "epzero_c.dll (C11 ABI 1.4.0)",
+  "corpus_files": 12,
+  "total_chunks": 29,
+  "query_count": 16,
+  "modes": {
+    "hybrid": {
+      "recall_at_1": 0.9375,
+      "recall_at_5": 1.0,
+      "mrr_at_10": 0.9688,
+      "p50_ms": 0.069,
+      "p95_ms": 0.1
+    },
+    "dense": {
+      "recall_at_1": 0.9375,
+      "recall_at_5": 0.9375,
+      "mrr_at_10": 0.9479,
+      "p50_ms": 0.064,
+      "p95_ms": 0.139
+    }
+  },
+  "showcase": [
+    {
+      "id": "q14_en_to_ja_dpapi_meeting",
+      "lang": "EN → JA",
+      "label_en": "Cross-lingual EN → JA",
+      "label_ja": "日英横断（英語→日本語議事録）",
+      "query": "Tokyo security meeting decision on DPAPI CurrentUser encryption for rag_index_fallback.dat and corrupt file archiving",
+      "expected": "meeting_tokyo_2026_10_privacy.md",
+      "note_en": "Dense misses the Japanese meeting note at rank #6; BM25 matches rag_index_fallback.dat and rescues it to rank #2.",
+      "note_ja": "ベクトル検索単体では日本語議事録が6位に沈みますが、BM25がファイル名 rag_index_fallback.dat を捉えて2位へ引き上げます。",
+      "dense": {
+        "rank": 6,
+        "latency_ms": 0.05,
+        "top5": [
+          "privacy_compliance_jp.md",
+          "architecture_overview.md",
+          "incident_2026_10_wal_recovery.md",
+          "api_contract_v4.yaml",
+          "incident_2026_09_wasapi_clipping.md"
+        ]
+      },
+      "hybrid": {
+        "rank": 2,
+        "latency_ms": 0.083,
+        "top5": [
+          "architecture_overview.md",
+          "meeting_tokyo_2026_10_privacy.md",
+          "privacy_compliance_jp.md",
+          "deployment_runbook.md",
+          "api_contract_v4.yaml"
+        ]
+      }
+    },
+    {
+      "id": "q11_ja_to_en_wasapi",
+      "lang": "JA → EN",
+      "label_en": "Cross-lingual JA → EN",
+      "label_ja": "日英横断（日本語→英語障害報告）",
+      "query": "Windows 11のWASAPIループバック録音が無音になった障害の根本原因と修正内容",
+      "expected": "incident_2026_09_wasapi_clipping.md",
+      "note_en": "Japanese query retrieves the English WASAPI postmortem at rank #1 in 0.065 ms via multilingual-e5 + Epzero.",
+      "note_ja": "日本語の質問から英語のWASAPI障害報告書を0.065 msで1位に特定します。",
+      "dense": {
+        "rank": 1,
+        "latency_ms": 0.058,
+        "top5": [
+          "incident_2026_09_wasapi_clipping.md",
+          "meeting_tokyo_2026_11_localization.md",
+          "VramBudgetRouter.cs",
+          "incident_2026_10_wal_recovery.md",
+          "architecture_overview.md"
+        ]
+      },
+      "hybrid": {
+        "rank": 1,
+        "latency_ms": 0.065,
+        "top5": [
+          "incident_2026_09_wasapi_clipping.md",
+          "meeting_tokyo_2026_11_localization.md",
+          "meeting_tokyo_2026_10_privacy.md",
+          "architecture_overview.md",
+          "NamedPipeSecurity.cs"
+        ]
+      }
+    },
+    {
+      "id": "q01_en_vram_code",
+      "lang": "EN Code",
+      "label_en": "Exact C# symbol",
+      "label_ja": "C#エラーコード特定",
+      "query": "ERR_DML_OOM_4096 resident model VRAM credit calculation on 6 GB laptops",
+      "expected": "VramBudgetRouter.cs",
+      "note_en": "Exact identifier matching locates the DirectML VRAM budget router at rank #1.",
+      "note_ja": "エラーコードの厳密一致と意味検索でVRAM制御モジュールを1位で特定します。",
+      "dense": {
+        "rank": 1,
+        "latency_ms": 0.153,
+        "top5": [
+          "VramBudgetRouter.cs",
+          "architecture_overview.md",
+          "incident_2026_10_wal_recovery.md",
+          "incident_2026_09_wasapi_clipping.md",
+          "privacy_compliance_jp.md"
+        ]
+      },
+      "hybrid": {
+        "rank": 1,
+        "latency_ms": 0.134,
+        "top5": [
+          "VramBudgetRouter.cs",
+          "deployment_runbook.md",
+          "incident_2026_10_wal_recovery.md",
+          "architecture_overview.md",
+          "privacy_compliance_jp.md"
+        ]
+      }
+    },
+    {
+      "id": "q09_ja_privacy_meeting",
+      "lang": "JA Notes",
+      "label_en": "Japanese meeting note",
+      "label_ja": "日本語セキュリティ定例",
+      "query": "東京セキュリティ定例で決まったマイナンバー検証とrag_index_fallback.datのDPAPI暗号化マイグレーション方針は？",
+      "expected": "meeting_tokyo_2026_10_privacy.md",
+      "note_en": "Native Japanese query retrieves the Tokyo security meeting record at rank #1.",
+      "note_ja": "日本語の質問から東京セキュリティ定例議事録を1位で取得します。",
+      "dense": {
+        "rank": 1,
+        "latency_ms": 0.079,
+        "top5": [
+          "meeting_tokyo_2026_10_privacy.md",
+          "privacy_compliance_jp.md",
+          "release_checklist_v4_2.md",
+          "api_contract_v4.yaml",
+          "VramBudgetRouter.cs"
+        ]
+      },
+      "hybrid": {
+        "rank": 1,
+        "latency_ms": 0.089,
+        "top5": [
+          "meeting_tokyo_2026_10_privacy.md",
+          "privacy_compliance_jp.md",
+          "release_checklist_v4_2.md",
+          "api_contract_v4.yaml",
+          "meeting_tokyo_2026_11_localization.md"
+        ]
+      }
+    }
+  ]
+}
