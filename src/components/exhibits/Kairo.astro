@@ -179,10 +179,15 @@ const initialStats = ragEval.modes[initialMode];
   }
 
   .kairo-ex .chip[aria-pressed='true'],
-  .k-tab[aria-selected='true'] {
-    background: var(--k-ink);
-    border-color: var(--k-ink);
-    color: var(--panel);
+  .kairo-ex .k-tab[aria-selected='true'] {
+    background: #f1ece2;
+    border-color: #f1ece2;
+    color: #0d0c0a;
+  }
+
+  .kairo-ex .chip[aria-pressed='true'] *,
+  .kairo-ex .k-tab[aria-selected='true'] * {
+    color: inherit;
   }
 
   .k-kpis {
@@ -325,41 +330,42 @@ const initialStats = ragEval.modes[initialMode];
     padding: 0;
   }
 
-  .k-list li {
+  .k-list :global(li) {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: 0.6rem;
-    padding: 0.48rem 0.65rem;
+    gap: 0.65rem;
+    padding: 0.5rem 0.7rem;
     border: 1px solid var(--k-line);
-    background: rgb(0 0 0 / 0.2);
+    background: rgb(0 0 0 / 0.22);
     font-size: 0.78rem;
   }
 
-  .k-list li.hit {
-    border-color: rgb(143 209 158 / 0.45);
+  .k-list :global(li.hit) {
+    border-color: rgb(143 209 158 / 0.5);
     background: var(--k-ok-bg);
   }
 
-  .k-list li code {
+  .k-list :global(li code) {
     color: var(--k-ink);
     overflow-wrap: anywhere;
   }
 
-  .k-pos {
+  .k-list :global(.k-pos) {
     font-family: var(--mono);
     font-size: 0.72rem;
     color: var(--k-faint);
   }
 
-  .k-badge {
+  .k-list :global(.k-badge) {
     font-family: var(--mono);
     font-size: 0.68rem;
     color: var(--k-faint);
+    white-space: nowrap;
   }
 
-  .k-list li.hit .k-badge,
-  .k-list li.hit .k-pos {
+  .k-list :global(li.hit .k-badge),
+  .k-list :global(li.hit .k-pos) {
     color: var(--k-ok);
   }
 

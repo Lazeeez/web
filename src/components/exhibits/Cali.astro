@@ -561,10 +561,14 @@ function formatResponse(resp: ModelResponse): string {
     gap: 0.45rem;
   }
 
-  .cali-tab[aria-selected='true'] {
-    background: var(--c-ink);
-    border-color: var(--c-ink);
-    color: var(--panel);
+  .cali .cali-tab[aria-selected='true'] {
+    background: #f1ece2;
+    border-color: #f1ece2;
+    color: #0d0c0a;
+  }
+
+  .cali .cali-tab[aria-selected='true'] * {
+    color: inherit;
   }
 
   .cali-tab-tag {

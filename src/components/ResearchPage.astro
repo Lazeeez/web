@@ -134,9 +134,10 @@ const sliceRows = [
   { name: 'FAISS HNSW (M=16)', arrived: 1.28, shuffled: 1.03, reversed: 0.82 },
   { name: 'Epzero (M=16)', arrived: 1.42, shuffled: 1.0, reversed: 0.82 },
 ];
+const image = isJa(Astro.url) ? '/og/ja/research.png' : '/og/research.png';
 ---
 
-<Base title={title} description={description}>
+<Base title={title} description={description} image={image}>
   <section class="wrap res-hero" id="research-intro">
     <p class="kicker">{t('Research & Systems Architecture', '研究・システム設計')}</p>
     <h1>{t('Measured research, built into real engines.', '実測に基づく研究を、動くエンジンへ。')}</h1>
@@ -332,9 +333,9 @@ const sliceRows = [
     color: var(--panel-fg);
   }
   .res-panel .chip[aria-pressed='true'] {
-    background: var(--panel-fg);
-    border-color: var(--panel-fg);
-    color: var(--panel);
+    background: #f1ece2;
+    border-color: #f1ece2;
+    color: #0d0c0a;
   }
   .res-bars {
     display: grid;
@@ -343,45 +344,46 @@ const sliceRows = [
     min-height: 7.75rem;
     align-content: center;
   }
-  .res-row {
+  .res-bars :global(.res-row) {
     display: grid;
     grid-template-columns: 11.5rem minmax(0, 1fr) 4.2rem;
     align-items: center;
     gap: 0.85rem;
   }
-  .res-name code {
+  .res-bars :global(.res-name code) {
     font-family: var(--mono);
     font-size: 0.78rem;
     color: var(--panel-fg);
   }
-  .res-track {
+  .res-bars :global(.res-track) {
     position: relative;
     height: 0.65rem;
-    background: rgb(255 255 255 / 0.1);
+    background: rgb(255 255 255 / 0.12);
   }
-  .res-fair {
+  .res-bars :global(.res-fair) {
     position: absolute;
     top: -0.25rem;
     bottom: -0.25rem;
     width: 1px;
-    border-left: 1px dashed rgb(255 255 255 / 0.55);
+    border-left: 1px dashed rgb(255 255 255 / 0.58);
     z-index: 2;
   }
-  .res-fill {
+  .res-bars :global(.res-fill) {
     display: block;
     height: 100%;
     width: var(--w);
     transition: width 0.2s var(--ease);
   }
-  .res-fill.bad { background: #ff6a47; }
-  .res-fill.ok { background: #8fd19e; }
-  .res-fill.inv { background: #6cb8ff; }
-  .res-val {
+  .res-bars :global(.res-fill.bad) { background: #ff6a47; }
+  .res-bars :global(.res-fill.ok) { background: #8fd19e; }
+  .res-bars :global(.res-fill.inv) { background: #6cb8ff; }
+  .res-bars :global(.res-val) {
     font-family: var(--mono);
     font-size: 0.84rem;
     font-weight: 500;
     text-align: right;
     font-variant-numeric: tabular-nums;
+    color: var(--panel-fg);
   }
   .res-note {
     min-height: 2.8rem;
@@ -506,10 +508,10 @@ const sliceRows = [
     .stack-card {
       padding-inline: 0.85rem;
     }
-    .res-row {
+    .res-bars :global(.res-row) {
       grid-template-columns: minmax(0, 1fr) 3.8rem;
     }
-    .res-name {
+    .res-bars :global(.res-name) {
       grid-column: 1 / -1;
     }
   }

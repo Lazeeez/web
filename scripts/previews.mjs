@@ -10,6 +10,7 @@ try {
     const title = doc.querySelector('h1').textContent;
     return [
       { title, label: 'Tokyo, Japan', subtitle: doc.querySelector('.role').textContent, path: 'og.png' },
+      { title: 'Research', label: title + '   /   PVLDB · SIGIR · SIGMOD', subtitle: 'Measured systems research, built into real engines.', path: 'og/research.png' },
       ...[...doc.querySelectorAll('[data-project]')].map(card => ({
         title: card.querySelector('h3').textContent.trim(),
         label: title + '   /   ' + card.querySelector('.eyebrow').textContent,
@@ -24,6 +25,7 @@ try {
     const title = doc.querySelector('h1').textContent.trim();
     return [
       { ja: true, title, label: '東京', subtitle: doc.querySelector('.role').textContent, path: 'og/ja/home.png' },
+      { ja: true, title: '研究・論文', label: title + ' ／ PVLDB・SIGIR・SIGMOD', subtitle: '実測に基づく研究を、動くエンジンへ。', path: 'og/ja/research.png' },
       ...[...doc.querySelectorAll('[data-project]')].map(card => ({
         ja: true,
         title: card.querySelector('h3').textContent.trim(),

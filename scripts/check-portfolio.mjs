@@ -82,8 +82,11 @@ try {
     assert.equal(meta.h1, 1);
     assert.equal(new Set(meta.ids).size, meta.ids.length, url.pathname);
     assert(fs.existsSync('dist' + new URL(meta.image).pathname));
-    if (url.pathname === '/ja/resume' || url.pathname === '/ja/colophon' || url.pathname === '/ja/research') {
+    if (url.pathname === '/ja/resume' || url.pathname === '/ja/colophon') {
       assert.equal(new URL(meta.image).pathname, '/og/ja/home.png', url.pathname + ' should use Japanese OG image');
+    }
+    if (url.pathname === '/ja/research') {
+      assert.equal(new URL(meta.image).pathname, '/og/ja/research.png', url.pathname + ' should use Japanese research OG image');
     }
     if (url.pathname.includes('/work/')) {
       if (url.pathname.endsWith('/work/maat')) {
