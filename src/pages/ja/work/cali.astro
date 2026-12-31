@@ -1,15 +1,17 @@
 ---
 import Study from '../../../layouts/Study.astro';
+import Cali from '../../../components/exhibits/Cali.astro';
 import { studiesJa } from '../../../data/ja/portfolio';
 ---
 <Study
   project={studiesJa.cali}
   introduction="2つの言語モデルに同じツールを呼び出させて比べる、テストツールを開発しました。新しいモデルや安いモデルに切り替えたとき、エージェントの動作が気づかないうちに変わらないかを確かめます。v0.2.1はPyPI（cali-fuzz）で公開しており、ブラウザ版のStudioでも試せます。"
-  prompt="search-indexerの応答が遅くなり、エンジニアが重要度sev3の障害を報告しました。担当者を呼び出さずに、INC-2091の連絡用チャンネルを作ります。応答の例を切り替え、障害対応の規則に合うかを確かめてください。この例は端末の中だけで動き、メッセージは送りません。"
+  prompt="Stripe決済の業務ルールで、基準モデルのgpt-6.2-solと安価な2つの候補を比べた実際のcalidiff/v1証明書です。確認済みの不具合と合格した候補を切り替えたり、1か所を改ざんしてブラウザ内のWebCrypto SHA-256検証が不一致を検出する様子を試せます。"
   report="docs/research_findings.md"
   reportLabel="検証結果の詳細（英語）"
   sections={[['contract', '業務ルール'], ['confirmation', '不具合の確定'], ['results', '結果'], ['limits', '現在の限界']]}
 >
+  <Cali slot="demo" />
   <section id="contract">
     <h2>まず、正しい動作を決める</h2>
     <div>

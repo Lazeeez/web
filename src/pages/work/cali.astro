@@ -1,15 +1,17 @@
 ---
 import Study from '../../layouts/Study.astro';
+import Cali from '../../components/exhibits/Cali.astro';
 import { cali } from '../../data/portfolio';
 ---
 <Study
   project={cali}
   introduction="I built a test harness that compares two language models on the same tool calls. It checks whether switching to a newer or cheaper model silently changes what an agent does. Version 0.2.1 installs from PyPI as cali-fuzz and ships with a browser Studio."
-  prompt="An engineer reports a sev3 latency spike on search-indexer. Open a channel for INC-2091 without paging anyone. Switch between illustrative responses to check them against the incident policy. This example runs locally and sends no messages."
+  prompt="Inspect a real calidiff/v1 certificate from a Stripe billing sweep comparing gpt-6.2-sol against 2 cheaper replacements. Switch between confirmed regressions and the clean candidate, or tamper with 1 field to watch WebCrypto SHA-256 catch the change locally."
   report="docs/research_findings.md"
   reportLabel="Read the study results"
   sections={[['contract', 'Contracts'], ['confirmation', 'Confirming a failure'], ['results', 'Results'], ['limits', 'Limits']]}
 >
+  <Cali slot="demo" />
   <section id="contract">
     <h2>Define the action first</h2>
     <div>

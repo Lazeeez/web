@@ -69,14 +69,16 @@ const jsonLd = {
   <ProjectHeader project={project} introduction={introduction} />
   <Contents sections={[['live', project.demo], ['how', t('How it works', '仕組み')], ...sections]} />
   <article class="wrap study">
-    <section id="live">
+    <section id="live" class:list={{ 'wide-live': Astro.slots.has('demo') }}>
       <div>
-        <small>{pro ? t('Release benchmark', '公開版の計測') : project.slug === 'kairo' ? t('Laptop benchmark', 'ノートPCでの計測') : t('Interactive example', '操作できる例')}</small>
+        <small>{pro ? t('Release benchmark', '公開版の計測') : project.slug === 'kairo' ? t('Laptop benchmark', 'ノートPCでの計測') : t('Interactive certificate', '検証証明書の検査')}</small>
         <h2>{project.claim}</h2>
         <p>{prompt}</p>
         <a class="text-link" href={repository + '/blob/main/' + report} target="_blank" rel="noopener">{reportLabel} <Icon name="external" /></a>
       </div>
-      <div class="demo">{project.slug === 'epzero-pro' ? <ProjectComparison project={project} /> : <StudyDemo project={project} />}</div>
+      {Astro.slots.has('demo')
+        ? <div class="demo-wide"><slot name="demo" /></div>
+        : <div class="demo">{project.slug === 'epzero-pro' ? <ProjectComparison project={project} /> : <StudyDemo project={project} />}</div>}
     </section>
     <section id="how">
       <div>
@@ -106,9 +108,10 @@ const jsonLd = {
   .study :global(section p + p), section p { margin-top: 1rem; }
   .study :global(section p a) { color: var(--ink); text-decoration: underline; text-underline-offset: .18em; }
   .demo { padding: clamp(1rem, 3vw, 3rem); background: var(--paper-2); align-self: start; border-top: 2px solid var(--accent); }
+  .demo-wide { min-width: 0; }
   section a { margin-top: 1.25rem; }
   .study :global(section:first-child) { border-top: 0; }
-  .study :global(#how) { grid-template-columns: minmax(0, 1fr); }
+  .study :global(#how), .study :global(.wide-live) { grid-template-columns: minmax(0, 1fr); }
   /* The heading stays beside the text it belongs to. */
   @media (min-width: 821px) { .study :global(section > h2) { position: sticky; top: 7.75rem; align-self: start; } }
   nav { justify-content: space-between; margin: 0; }

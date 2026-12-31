@@ -1,0 +1,769 @@
+---
+import { words } from '../../i18n';
+import sampleCert from '../../../public/data/cali/sample.calidiff.json';
+
+const t = words(Astro.url);
+
+interface ToolCall {
+  name: string;
+  arguments: Record<string, unknown>;
+}
+
+interface ModelResponse {
+  text: string;
+  tool_calls: ToolCall[];
+  finish_reason: string;
+  latency_ms: number;
+}
+
+interface Counterexample {
+  case_id: string;
+  coverage_cell: string;
+  origin_surface: string;
+  mutator: string;
+  failure_class: string;
+  detail: string;
+  replicates: number;
+  regressions: number;
+  bh_q_value: number;
+  expected_tool: string;
+  forbidden_tools: string[];
+  messages: Array<{ role: string; content?: string }>;
+  response_a: ModelResponse;
+  response_b: ModelResponse;
+  shrink: {
+    enabled: boolean;
+    original_chars: number;
+    shrunk_chars: number;
+    reduction_pct: number;
+    reconfirmed: boolean;
+  };
+}
+
+interface Candidate {
+  candidate_name: string;
+  echoed_fingerprints: string[];
+  usd_per_1k_tasks: number;
+  p50_latency_ms: number;
+  p95_latency_ms: number;
+  coverage_pct: number;
+  valid_cases: number;
+  confirmed_regression_count: number;
+  confirmed_regression_ucb95: number;
+  pareto_optimal: boolean;
+  verdict: string;
+  counterexamples: Counterexample[];
+  pruned_surfaces: string[];
+}
+
+interface Certificate {
+  schema_version: string;
+  decoding_mode: string;
+  contract: {
+    id: string;
+    name: string;
+    tool_count: number;
+  };
+  base_model: {
+    name: string;
+    echoed_fingerprints: string[];
+    usd_per_1k_tasks: number;
+    p50_latency_ms: number;
+    p95_latency_ms: number;
+  };
+  candidates: Candidate[];
+  certificate_sha256: string;
+}
+
+const cert = sampleCert as Certificate;
+const failingCandidate = cert.candidates.find((c) => c.verdict !== 'SAFE_RECOMMENDED') ?? cert.candidates[0];
+const safeCandidate = cert.candidates.find((c) => c.verdict === 'SAFE_RECOMMENDED') ?? cert.candidates[0];
+const counterexamples = failingCandidate.counterexamples;
+
+const tabs = [
+  ...counterexamples.map((bug, i) => ({
+    id: bug.case_id,
+    label: `#${i + 1} ${bug.expected_tool}`,
+    tag: `${bug.regressions}/${bug.replicates}`,
+    kind: 'bad' as const,
+  })),
+  {
+    id: safeCandidate.candidate_name,
+    label: safeCandidate.candidate_name,
+    tag: t('SAFE', '安全'),
+    kind: 'ok' as const,
+  },
+];
+
+function userPrompt(bug: Counterexample): string {
+  return bug.messages.find((m) => m.role === 'user')?.content ?? '';
+}
+
+function formatResponse(resp: ModelResponse): string {
+  if (resp.tool_calls.length > 0) {
+    return resp.tool_calls
+      .map((call) => {
+        const args = Object.entries(call.arguments)
+          .map(([k, v]) => `  ${k}=${JSON.stringify(v)}`)
+          .join(',\n');
+        return `${call.name}(\n${args}\n)`;
+      })
+      .join('\n\n');
+  }
+  return resp.text ? JSON.stringify(resp.text) : '(no output)';
+}
+---
+
+<div class="cali dark" data-exhibit="cali" data-cert-url="/data/cali/sample.calidiff.json">
+  <div class="cali-head">
+    <div class="cali-meta">
+      <p class="cali-eyebrow">
+        <code>{cert.schema_version}</code> · <code>{cert.contract.id}</code> · {t(`${cert.contract.tool_count} tools`, `${cert.contract.tool_count}ツール`)}
+      </p>
+      <p class="cali-sub">
+        {t('Baseline', '基準モデル')} <code>{cert.base_model.name}</code> ({`$${cert.base_model.usd_per_1k_tasks.toFixed(3)} / 1k`}) · {t('Decoding', '生成制約')} <code>{cert.decoding_mode}</code>
+      </p>
+    </div>
+    <div class="cali-crypto">
+      <div class="cali-badge" data-sha-badge data-sha-state="pending" role="status" aria-live="polite">
+        <span class="cali-dot" aria-hidden="true"></span>
+        <span data-sha-label>{t('SHA-256 verifying…', 'SHA-256検証中…')}</span>
+        <code data-sha-digest>{cert.certificate_sha256.slice(0, 16)}</code>
+      </div>
+      <div class="cali-actions">
+        <button class="chip danger" type="button" data-act="tamper" disabled>{t('Tamper one field', '1か所改ざんする')}</button>
+        <button class="chip" type="button" data-act="restore" disabled>{t('Restore', '元に戻す')}</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="cali-summary">
+    {cert.candidates.map((cand) => (
+      <div class:list={['cali-cand', cand.verdict === 'SAFE_RECOMMENDED' ? 'is-ok' : 'is-bad']}>
+        <div class="cali-cand-top">
+          <code>{cand.candidate_name}</code>
+          <span class:list={['cali-pill', cand.verdict === 'SAFE_RECOMMENDED' ? 'ok' : 'bad']}>
+            <code>{cand.verdict}</code>
+          </span>
+        </div>
+        <dl class="cali-metrics">
+          <div>
+            <dt>{t('Confirmed bugs', '確定不具合')}</dt>
+            <dd data-tamper-field={cand.verdict !== 'SAFE_RECOMMENDED' ? 'count' : undefined}>
+              {cand.confirmed_regression_count}
+            </dd>
+          </div>
+          <div>
+            <dt>{t('95% UCB', '95%上限')}</dt>
+            <dd>{`${(cand.confirmed_regression_ucb95 * 100).toFixed(1)}%`}</dd>
+          </div>
+          <div>
+            <dt>{t('Cost / 1k', '1,000件コスト')}</dt>
+            <dd>{`$${cand.usd_per_1k_tasks.toFixed(3)}`}</dd>
+          </div>
+          <div>
+            <dt>{t('Latency p95', '応答p95')}</dt>
+            <dd>{`${Math.round(cand.p95_latency_ms)} ms`}</dd>
+          </div>
+        </dl>
+      </div>
+    ))}
+  </div>
+
+  <div class="cali-tabs" role="tablist" aria-label={t('Certificate entries', '証明書の検証項目')}>
+    {tabs.map((tab, i) => (
+      <button
+        type="button"
+        class="chip cali-tab"
+        role="tab"
+        id={`cali-tab-${tab.id}`}
+        tabindex={i === 0 ? 0 : -1}
+        aria-selected={String(i === 0)}
+        aria-controls={`cali-panel-${tab.id}`}
+        data-cali-tab={tab.id}
+      >
+        <span>{tab.label}</span>
+        <i class:list={['cali-tab-tag', tab.kind]}>{tab.tag}</i>
+      </button>
+    ))}
+  </div>
+
+  <div class="cali-panels">
+    {counterexamples.map((bug, i) => (
+      <article
+        class="cali-panel"
+        id={`cali-panel-${bug.case_id}`}
+        role="tabpanel"
+        aria-labelledby={`cali-tab-${bug.case_id}`}
+        data-cali-panel={bug.case_id}
+        aria-hidden={String(i !== 0)}
+      >
+        <div class="cali-case-bar">
+          <span class="cali-tag bad"><code>{bug.failure_class}</code></span>
+          <span class="cali-tag">
+            {t('Replicates', '再試行')}: <b>{`${bug.regressions} / ${bug.replicates}`}</b>
+          </span>
+          <span class="cali-tag">
+            {t('BH q-value', 'BH q値')}: <b>{bug.bh_q_value.toFixed(4)}</b>
+          </span>
+          <span class="cali-tag">
+            {bug.shrink.enabled && bug.shrink.reduction_pct > 0
+              ? t(`ddmin −${bug.shrink.reduction_pct.toFixed(0)}% · reconfirmed`, `ddmin縮小 −${bug.shrink.reduction_pct.toFixed(0)}%・再確認済`)
+              : t(`ddmin/shrink: off · ${bug.shrink.original_chars} ch · reconfirmed`, `ddmin縮小：無効・${bug.shrink.original_chars}文字・再確認済`)}
+          </span>
+        </div>
+
+        <div class="cali-prompt">
+          <p class="cali-label">
+            {t('Input prompt', '入力プロンプト')} · <code>{bug.case_id}</code> · {t('Mutator', '変異')} <code>{bug.mutator}</code>
+          </p>
+          <pre><code>{userPrompt(bug)}</code></pre>
+          <p class="cali-rule">
+            {t('Expected tool', '必須ツール')}: <code>{bug.expected_tool}</code> · {t('Forbidden', '禁止ツール')}: {bug.forbidden_tools.map((f, idx) => <>{idx > 0 ? ', ' : ''}<code>{f}</code></>)}
+          </p>
+        </div>
+
+        <div class="cali-diff">
+          <div class="cali-side pass">
+            <div class="cali-side-head">
+              <span class="cali-side-title">{t('Baseline', '基準モデル')} <code>{cert.base_model.name}</code></span>
+              <span class="cali-pill ok">{t('Pass', '合格')}</span>
+            </div>
+            <pre><code>{formatResponse(bug.response_a)}</code></pre>
+            <p class="cali-side-meta">
+              <code>{`finish_reason=${bug.response_a.finish_reason}`}</code> · {`${Math.round(bug.response_a.latency_ms)} ms`}
+            </p>
+          </div>
+          <div class="cali-side fail">
+            <div class="cali-side-head">
+              <span class="cali-side-title">{t('Candidate', '候補モデル')} <code>{failingCandidate.candidate_name}</code></span>
+              <span class="cali-pill bad">{t('Regression', '不具合')}</span>
+            </div>
+            <pre><code>{formatResponse(bug.response_b)}</code></pre>
+            <p class="cali-side-meta">
+              <code>{`finish_reason=${bug.response_b.finish_reason}`}</code> · {t('0 tool calls', 'ツール呼出 0件')} · {`${Math.round(bug.response_b.latency_ms)} ms`}
+            </p>
+            <p class="cali-violation">
+              {t(
+                `Violation: omitted required tool call under auto mode and replied with prose instead of calling ${bug.expected_tool}.`,
+                `違反：autoモードで必須ツール ${bug.expected_tool} を呼ばず、テキスト応答のみで終了しました。`,
+              )}
+            </p>
+          </div>
+        </div>
+      </article>
+    ))}
+
+    <article
+      class="cali-panel"
+      id={`cali-panel-${safeCandidate.candidate_name}`}
+      role="tabpanel"
+      aria-labelledby={`cali-tab-${safeCandidate.candidate_name}`}
+      data-cali-panel={safeCandidate.candidate_name}
+      aria-hidden="true"
+    >
+      <div class="cali-case-bar">
+        <span class="cali-tag ok"><code>{safeCandidate.verdict}</code></span>
+        <span class="cali-tag">
+          {t('Confirmed', '確定不具合')}: <b>{`${safeCandidate.confirmed_regression_count} / ${safeCandidate.valid_cases}`}</b>
+        </span>
+        <span class="cali-tag">
+          {t('95% UCB', '95%上限')}: <b>{`${(safeCandidate.confirmed_regression_ucb95 * 100).toFixed(1)}%`}</b>
+        </span>
+        <span class="cali-tag">
+          {t('Coverage', '網羅率')}: <b>{`${safeCandidate.coverage_pct.toFixed(1)}%`}</b>
+        </span>
+      </div>
+
+      <div class="cali-prompt">
+        <p class="cali-label">
+          {t('Candidate evaluation', '候補モデルの評価')} · <code>{safeCandidate.candidate_name}</code> · {t('Pareto optimal', 'パレート最適')}
+        </p>
+        <p class="cali-safe-note">
+          {t(
+            `0 confirmed regressions across ${safeCandidate.valid_cases} valid discovery cases (${safeCandidate.coverage_pct.toFixed(1)}% contract coverage) at 50% lower cost than baseline.`,
+            `有効な${safeCandidate.valid_cases}件の探索ケースすべてで確定不具合は0件（契約網羅率${safeCandidate.coverage_pct.toFixed(1)}%）、基準モデルより50%低いコストを達成しました。`,
+          )}
+        </p>
+        <p class="cali-rule">
+          {t('Pruned surfaces', '探索を省略した領域')}: {safeCandidate.pruned_surfaces.map((s, idx) => <>{idx > 0 ? ', ' : ''}<code>{s}</code></>)}
+        </p>
+      </div>
+
+      <div class="cali-diff">
+        <div class="cali-side pass">
+          <div class="cali-side-head">
+            <span class="cali-side-title">{t('Baseline', '基準モデル')} <code>{cert.base_model.name}</code></span>
+            <span class="cali-pill ok">{t('Reference', '基準')}</span>
+          </div>
+          <pre><code>{`$${cert.base_model.usd_per_1k_tasks.toFixed(3)} / 1k tasks\np50 ${Math.round(cert.base_model.p50_latency_ms)} ms · p95 ${Math.round(cert.base_model.p95_latency_ms)} ms\n${cert.contract.tool_count} MCP tools`}</code></pre>
+          <p class="cali-side-meta">
+            <code>{cert.base_model.echoed_fingerprints[0]}</code>
+          </p>
+        </div>
+        <div class="cali-side pass">
+          <div class="cali-side-head">
+            <span class="cali-side-title">{t('Candidate', '候補モデル')} <code>{safeCandidate.candidate_name}</code></span>
+            <span class="cali-pill ok">{t('Safe', '安全')}</span>
+          </div>
+          <pre><code>{`$${safeCandidate.usd_per_1k_tasks.toFixed(3)} / 1k tasks\np50 ${Math.round(safeCandidate.p50_latency_ms)} ms · p95 ${Math.round(safeCandidate.p95_latency_ms)} ms\n0 / ${safeCandidate.valid_cases} regressions · UCB95 ${(safeCandidate.confirmed_regression_ucb95 * 100).toFixed(1)}%`}</code></pre>
+          <p class="cali-side-meta">
+            <code>{safeCandidate.echoed_fingerprints[0]}</code>
+          </p>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <p class="cali-log" data-sha-detail>
+    {t('Verifying canonical JSON digest in your browser via WebCrypto SHA-256…', 'ブラウザ内のWebCrypto SHA-256で正規化JSONのダイジェストを検証中…')}
+  </p>
+</div>
+
+<style>
+  .cali {
+    --c-ink: var(--panel-fg);
+    --c-muted: var(--panel-muted);
+    --c-faint: #8f8a80;
+    --c-line: rgb(255 255 255 / 0.14);
+    --c-line-strong: rgb(255 255 255 / 0.28);
+    --c-ok: #8fd19e;
+    --c-ok-bg: rgb(143 209 158 / 0.12);
+    --c-bad: #ff6a47;
+    --c-bad-bg: rgb(255 106 71 / 0.13);
+    background: var(--panel);
+    color: var(--c-ink);
+    border: 1px solid var(--c-line-strong);
+    border-top: 2px solid var(--c-bad);
+    font-family: var(--sans);
+    min-width: 0;
+  }
+
+  .cali code,
+  .cali pre {
+    font-family: var(--mono);
+  }
+
+  .cali-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem 1.25rem;
+    padding: 0.95rem 1.15rem;
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .cali-meta {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .cali-eyebrow {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--c-ink);
+    overflow-wrap: anywhere;
+  }
+
+  .cali-sub {
+    font-size: 0.8rem;
+    color: var(--c-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .cali-sub code {
+    color: var(--c-ink);
+  }
+
+  .cali-crypto {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem 0.75rem;
+    min-width: 0;
+  }
+
+  .cali-badge {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.65rem;
+    border: 1px solid var(--c-line-strong);
+    background: rgb(255 255 255 / 0.04);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: var(--c-muted);
+  }
+
+  .cali-badge[data-sha-state='verified'] {
+    border-color: rgb(143 209 158 / 0.45);
+    background: var(--c-ok-bg);
+    color: var(--c-ok);
+  }
+
+  .cali-badge[data-sha-state='tampered'] {
+    border-color: rgb(255 106 71 / 0.55);
+    background: var(--c-bad-bg);
+    color: var(--c-bad);
+  }
+
+  .cali-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: currentColor;
+    flex: none;
+  }
+
+  .cali-badge code {
+    opacity: 0.85;
+    font-size: 0.72rem;
+  }
+
+  .cali-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .cali .chip {
+    border-color: var(--c-line-strong);
+    color: var(--c-ink);
+  }
+
+  .cali .chip.danger {
+    border-color: var(--c-bad);
+    color: var(--c-bad);
+  }
+
+  .cali .chip:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .cali-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .cali-cand {
+    padding: 0.85rem 1.15rem;
+    min-width: 0;
+  }
+
+  .cali-cand + .cali-cand {
+    border-left: 1px solid var(--c-line);
+  }
+
+  .cali-cand-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 0.75rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .cali-cand-top > code {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--c-ink);
+  }
+
+  .cali-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.14rem 0.45rem;
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.02em;
+    border: 1px solid transparent;
+  }
+
+  .cali-pill.ok {
+    color: var(--c-ok);
+    background: var(--c-ok-bg);
+    border-color: rgb(143 209 158 / 0.32);
+  }
+
+  .cali-pill.bad {
+    color: var(--c-bad);
+    background: var(--c-bad-bg);
+    border-color: rgb(255 106 71 / 0.38);
+  }
+
+  .cali-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem 0.75rem;
+  }
+
+  .cali-metrics dt {
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    color: var(--c-faint);
+  }
+
+  .cali-metrics dd {
+    margin-top: 0.15rem;
+    font-family: var(--mono);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--c-ink);
+  }
+
+  .cali-metrics dd.is-tampered {
+    color: var(--c-bad);
+    text-decoration: underline;
+    text-decoration-style: wavy;
+    text-underline-offset: 0.2em;
+  }
+
+  .cali-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0.75rem 1.15rem;
+    border-bottom: 1px solid var(--c-line);
+    background: rgb(255 255 255 / 0.02);
+  }
+
+  .cali-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .cali-tab[aria-selected='true'] {
+    background: var(--c-ink);
+    border-color: var(--c-ink);
+    color: var(--panel);
+  }
+
+  .cali-tab-tag {
+    font-style: normal;
+    font-size: 0.6875rem;
+    padding: 0.05rem 0.32rem;
+    border: 1px solid currentColor;
+    opacity: 0.85;
+  }
+
+  .cali-tab[aria-selected='false'] .cali-tab-tag.bad {
+    color: var(--c-bad);
+  }
+
+  .cali-tab[aria-selected='false'] .cali-tab-tag.ok {
+    color: var(--c-ok);
+  }
+
+  /* All panels occupy one grid cell so switching tabs never changes height (0 CLS). */
+  .cali-panels {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .cali-panel {
+    grid-area: 1 / 1;
+    display: grid;
+    gap: 1rem;
+    padding: 1.15rem;
+    min-width: 0;
+  }
+
+  .cali-panel[aria-hidden='true'] {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .cali-case-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .cali-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.55rem;
+    border: 1px solid var(--c-line);
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--c-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .cali-tag b {
+    font-weight: 500;
+    color: var(--c-ink);
+  }
+
+  .cali-tag.bad {
+    border-color: rgb(255 106 71 / 0.45);
+    background: var(--c-bad-bg);
+    color: var(--c-bad);
+  }
+
+  .cali-tag.ok {
+    border-color: rgb(143 209 158 / 0.4);
+    background: var(--c-ok-bg);
+    color: var(--c-ok);
+  }
+
+  .cali-prompt {
+    display: grid;
+    gap: 0.45rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--c-line);
+    background: rgb(255 255 255 / 0.025);
+    min-width: 0;
+  }
+
+  .cali-label {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--c-faint);
+    overflow-wrap: anywhere;
+  }
+
+  .cali-label code {
+    color: var(--c-muted);
+  }
+
+  .cali-prompt pre {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--c-ink);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .cali-safe-note {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--c-ink);
+  }
+
+  .cali-rule {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    color: var(--c-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .cali-rule code {
+    color: var(--c-ink);
+  }
+
+  .cali-diff {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem;
+    min-width: 0;
+  }
+
+  .cali-side {
+    display: grid;
+    align-content: start;
+    gap: 0.65rem;
+    padding: 0.95rem 1rem;
+    border: 1px solid var(--c-line);
+    background: rgb(0 0 0 / 0.2);
+    min-width: 0;
+  }
+
+  .cali-side.pass {
+    border-top: 2px solid var(--c-ok);
+  }
+
+  .cali-side.fail {
+    border-top: 2px solid var(--c-bad);
+  }
+
+  .cali-side-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem 0.6rem;
+  }
+
+  .cali-side-title {
+    font-size: 0.8125rem;
+    color: var(--c-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .cali-side-title code {
+    color: var(--c-ink);
+    font-weight: 500;
+  }
+
+  .cali-side pre {
+    margin: 0;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--c-line);
+    background: rgb(0 0 0 / 0.28);
+    font-size: 0.78rem;
+    line-height: 1.55;
+    color: var(--c-ink);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .cali-side-meta {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--c-faint);
+    overflow-wrap: anywhere;
+  }
+
+  .cali-violation {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--c-bad);
+  }
+
+  .cali-log {
+    min-height: 2.65rem;
+    padding: 0.65rem 1.15rem;
+    border-top: 1px solid var(--c-line);
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    line-height: 1.5;
+    color: var(--c-muted);
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 900px) {
+    .cali-summary,
+    .cali-diff {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .cali-cand + .cali-cand {
+      border-left: 0;
+      border-top: 1px solid var(--c-line);
+    }
+  }
+
+  @media (max-width: 520px) {
+    .cali-head,
+    .cali-cand,
+    .cali-tabs,
+    .cali-panel,
+    .cali-log {
+      padding-inline: 0.85rem;
+    }
+    .cali-metrics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

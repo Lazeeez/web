@@ -216,7 +216,7 @@ try {
     }
     for (const narrow of width === 375 ? [320, 360, 375, 700] : []) {
       await page.setViewportSize({ width: narrow, height: 850 });
-      for (const path of ['/', '/ja', '/work/maat', '/ja/work/maat', '/ja/resume']) {
+      for (const path of ['/', '/ja', '/work/maat', '/ja/work/maat', '/work/cali', '/ja/work/cali', '/ja/resume']) {
         await open(path);
         const fit = await page.evaluate(() => [document.documentElement.scrollWidth - innerWidth, Math.round(document.querySelector('.site-header nav').getBoundingClientRect().right - innerWidth), document.querySelector('.site-header nav').getBoundingClientRect().bottom <= 54]);
         assert(fit[0] <= 0 && fit[1] <= 0 && fit[2], `${path} at ${narrow}: ${fit}`);
@@ -226,11 +226,38 @@ try {
     for (const slug of ['kairo', 'cali', '../ja/work/kairo', '../ja/work/cali']) {
       await open('/work/' + slug + '#live');
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-      for (const choice of await page.locator('.choices label').all()) {
-        await choice.click();
-        const id = await choice.locator('input').getAttribute('aria-controls');
-        assert(await page.locator('#' + id).isVisible());
-        assert.equal(await page.locator('.reading:visible').count(), 1);
+      if (slug.endsWith('cali')) {
+        await page.waitForSelector('[data-exhibit="cali"] [data-sha-badge][data-sha-state="verified"]');
+        const panelsHeight = await page.locator('.cali-panels').evaluate(el => el.offsetHeight);
+        const tabs = await page.locator('[data-cali-tab]').all();
+        assert(tabs.length >= 3, slug + ' should have at least 3 diff tabs');
+        for (const tab of tabs) {
+          const id = await tab.getAttribute('data-cali-tab');
+          await tab.click();
+          assert.equal(await tab.getAttribute('aria-selected'), 'true');
+          assert.equal(await page.locator(`[data-cali-panel="${id}"]`).getAttribute('aria-hidden'), 'false');
+          assert.equal(await page.locator('.cali-panels').evaluate(el => el.offsetHeight), panelsHeight, slug + ' tab switch shifted height');
+        }
+        const countEl = page.locator('[data-tamper-field="count"]');
+        const originalCount = (await countEl.textContent()).trim();
+        assert(originalCount !== '0', slug + ' failing candidate should have non-zero regression count');
+        await page.locator('[data-act="tamper"]').click();
+        await page.waitForSelector('[data-exhibit="cali"] [data-sha-badge][data-sha-state="tampered"]');
+        assert.equal((await countEl.textContent()).trim(), '0');
+        assert(await countEl.evaluate(el => el.classList.contains('is-tampered')));
+        await page.locator('[data-act="restore"]').click();
+        await page.waitForSelector('[data-exhibit="cali"] [data-sha-badge][data-sha-state="verified"]');
+        assert.equal((await countEl.textContent()).trim(), originalCount);
+        assert(!(await countEl.evaluate(el => el.classList.contains('is-tampered'))));
+      } else {
+        const choices = await page.locator('.choices label').all();
+        assert(choices.length > 0, slug + ' should render StudyDemo choices');
+        for (const choice of choices) {
+          await choice.click();
+          const id = await choice.locator('input').getAttribute('aria-controls');
+          assert(await page.locator('#' + id).isVisible());
+          assert.equal(await page.locator('.reading:visible').count(), 1);
+        }
       }
       await page.waitForSelector('#how [data-next]');
       // The walkthrough's script loads as it nears the screen.

@@ -20,6 +20,7 @@ const loaders: Record<string, () => Promise<{ mount: (root: HTMLElement) => Prom
   allfather: () => import('./exhibits/allfather'),
   khonsu: () => import('./exhibits/khonsu'),
   maat: () => import('./exhibits/maat'),
+  cali: () => import('./exhibits/cali'),
   flow: () => import('./exhibits/flow'),
 };
 
