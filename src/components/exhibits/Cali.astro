@@ -354,26 +354,27 @@ function formatResponse(resp: ModelResponse): string {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.85rem 1.25rem;
-    padding: 0.95rem 1.15rem;
+    gap: 1rem 1.5rem;
+    padding: 1.25rem 1.5rem;
     border-bottom: 1px solid var(--c-line);
   }
 
   .cali-meta {
     display: grid;
-    gap: 0.25rem;
+    gap: 0.35rem;
     min-width: 0;
   }
 
   .cali-eyebrow {
     font-family: var(--mono);
-    font-size: 0.78rem;
+    font-size: 0.84rem;
     color: var(--c-ink);
     overflow-wrap: anywhere;
   }
 
   .cali-sub {
-    font-size: 0.8rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
     color: var(--c-muted);
     overflow-wrap: anywhere;
   }
@@ -386,7 +387,7 @@ function formatResponse(resp: ModelResponse): string {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.55rem 0.75rem;
+    gap: 0.75rem 0.9rem;
     min-width: 0;
   }
 
@@ -394,13 +395,13 @@ function formatResponse(resp: ModelResponse): string {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.45rem;
-    padding: 0.35rem 0.65rem;
+    gap: 0.5rem;
+    padding: 0.45rem 0.8rem;
     border: 1px solid var(--c-line-strong);
     background: rgb(255 255 255 / 0.04);
     font-family: var(--mono);
-    font-size: 0.75rem;
-    line-height: 1.3;
+    font-size: 0.78rem;
+    line-height: 1.4;
     color: var(--c-muted);
   }
 
@@ -432,7 +433,7 @@ function formatResponse(resp: ModelResponse): string {
   .cali-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: 0.6rem;
   }
 
   .cali .chip {
@@ -474,7 +475,7 @@ function formatResponse(resp: ModelResponse): string {
   }
 
   .cali-cand {
-    padding: 0.85rem 1.15rem;
+    padding: 1.15rem 1.5rem;
     min-width: 0;
   }
 
@@ -487,12 +488,12 @@ function formatResponse(resp: ModelResponse): string {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.4rem 0.75rem;
-    margin-bottom: 0.65rem;
+    gap: 0.5rem 0.85rem;
+    margin-bottom: 0.85rem;
   }
 
   .cali-cand-top > code {
-    font-size: 0.875rem;
+    font-size: 0.92rem;
     font-weight: 600;
     color: var(--c-ink);
   }
@@ -500,9 +501,9 @@ function formatResponse(resp: ModelResponse): string {
   .cali-pill {
     display: inline-flex;
     align-items: center;
-    padding: 0.14rem 0.45rem;
+    padding: 0.2rem 0.55rem;
     font-family: var(--mono);
-    font-size: 0.6875rem;
+    font-size: 0.72rem;
     letter-spacing: 0.02em;
     border: 1px solid transparent;
   }
@@ -549,8 +550,8 @@ function formatResponse(resp: ModelResponse): string {
   .cali-tabs {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
-    padding: 0.75rem 1.15rem;
+    gap: 0.65rem;
+    padding: 1rem 1.5rem;
     border-bottom: 1px solid var(--c-line);
     background: rgb(255 255 255 / 0.02);
   }
@@ -558,7 +559,7 @@ function formatResponse(resp: ModelResponse): string {
   .cali-tab {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.55rem;
   }
 
   .cali .cali-tab[aria-selected='true'] {
@@ -597,8 +598,8 @@ function formatResponse(resp: ModelResponse): string {
   .cali-panel {
     grid-area: 1 / 1;
     display: grid;
-    gap: 1rem;
-    padding: 1.15rem;
+    gap: 1.35rem;
+    padding: 1.5rem;
     min-width: 0;
   }
 
@@ -610,14 +611,14 @@ function formatResponse(resp: ModelResponse): string {
   .cali-case-bar {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.45rem;
+    gap: 0.6rem;
   }
 
   .cali-tag {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
-    padding: 0.2rem 0.55rem;
+    gap: 0.38rem;
+    padding: 0.3rem 0.68rem;
     border: 1px solid var(--c-line);
     font-family: var(--mono);
     font-size: 0.72rem;
@@ -644,8 +645,8 @@ function formatResponse(resp: ModelResponse): string {
 
   .cali-prompt {
     display: grid;
-    gap: 0.45rem;
-    padding: 0.85rem 1rem;
+    gap: 0.7rem;
+    padding: 1.15rem 1.35rem;
     border: 1px solid var(--c-line);
     background: rgb(255 255 255 / 0.025);
     min-width: 0;
@@ -653,7 +654,7 @@ function formatResponse(resp: ModelResponse): string {
 
   .cali-label {
     font-family: var(--mono);
-    font-size: 0.72rem;
+    font-size: 0.78rem;
     color: var(--c-faint);
     overflow-wrap: anywhere;
   }
@@ -664,22 +665,23 @@ function formatResponse(resp: ModelResponse): string {
 
   .cali-prompt pre {
     margin: 0;
-    font-size: 0.8125rem;
-    line-height: 1.55;
+    font-size: 0.875rem;
+    line-height: 1.65;
     color: var(--c-ink);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
 
   .cali-safe-note {
-    font-size: 0.9375rem;
-    line-height: 1.55;
+    font-size: 0.96rem;
+    line-height: 1.65;
     color: var(--c-ink);
   }
 
   .cali-rule {
     font-family: var(--mono);
-    font-size: 0.74rem;
+    font-size: 0.78rem;
+    line-height: 1.55;
     color: var(--c-muted);
     overflow-wrap: anywhere;
   }
@@ -691,15 +693,15 @@ function formatResponse(resp: ModelResponse): string {
   .cali-diff {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.9rem;
+    gap: 1.25rem;
     min-width: 0;
   }
 
   .cali-side {
     display: grid;
     align-content: start;
-    gap: 0.65rem;
-    padding: 0.95rem 1rem;
+    gap: 0.85rem;
+    padding: 1.25rem 1.35rem;
     border: 1px solid var(--c-line);
     background: rgb(0 0 0 / 0.2);
     min-width: 0;
@@ -734,11 +736,11 @@ function formatResponse(resp: ModelResponse): string {
 
   .cali-side pre {
     margin: 0;
-    padding: 0.7rem 0.8rem;
+    padding: 0.9rem 1.05rem;
     border: 1px solid var(--c-line);
     background: rgb(0 0 0 / 0.28);
-    font-size: 0.78rem;
-    line-height: 1.55;
+    font-size: 0.82rem;
+    line-height: 1.65;
     color: var(--c-ink);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -746,24 +748,24 @@ function formatResponse(resp: ModelResponse): string {
 
   .cali-side-meta {
     font-family: var(--mono);
-    font-size: 0.72rem;
+    font-size: 0.78rem;
     color: var(--c-faint);
     overflow-wrap: anywhere;
   }
 
   .cali-violation {
-    font-size: 0.8125rem;
-    line-height: 1.5;
+    font-size: 0.875rem;
+    line-height: 1.6;
     color: var(--c-bad);
   }
 
   .cali-log {
-    min-height: 2.65rem;
-    padding: 0.65rem 1.15rem;
+    min-height: 2.9rem;
+    padding: 0.85rem 1.5rem;
     border-top: 1px solid var(--c-line);
     font-family: var(--mono);
-    font-size: 0.74rem;
-    line-height: 1.5;
+    font-size: 0.78rem;
+    line-height: 1.6;
     color: var(--c-muted);
     overflow-wrap: anywhere;
   }
