@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "releases:sync": "node scripts/sync-releases.mjs",
+    "releases:check": "node scripts/sync-releases.mjs --check",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",

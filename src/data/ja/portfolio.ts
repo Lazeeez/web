@@ -1,4 +1,5 @@
 // Project cards and headers for the Japanese site. Every number comes from the English data.
+import releases from '../releases.json';
 import { audit, lite } from '../evidence';
 import { briefs, type Brief } from '../briefs';
 import { allfatherLive } from '../live';
@@ -29,7 +30,7 @@ const words: Record<Slug, Words> = {
     field: 'オンデバイスAI',
     method: 'DirectMLで文章の要約、C#のコード生成、英語から日本語への翻訳を行い、生成速度の平均を取りました。',
     limit: '生成速度は回答が始まってからの速さです。回答が始まるまでの待ち時間は、会話のキャッシュを再利用してCPUで追加の質問をしたときの値です。',
-    edition: 'Windows 11・v4.1.1・公開中',
+    edition: `Windows 11・v${releases.kairo}・公開中`,
     proof: [
       'トークン／秒。RTX 4050搭載ノートPCでの実測（Qwen2.5-1.5B、3種類の作業の平均）',
       'CPUだけの環境で、続きの質問に答え始めるまでの時間。改善前は3,396ミリ秒',
@@ -45,7 +46,7 @@ const words: Record<Slug, Words> = {
     field: 'ベクトル検索エンジン',
     method: 'CPUの1スレッドで1,000件のクエリをまとめて処理し、ビルドごとに再現率の基準を満たす最速の設定を選びました。',
     limit: '設定の選択と速度の計測には同じクエリを使いました。複数の利用者が同時に検索する場合の性能は、別途負荷試験が必要です。',
-    edition: 'オープンソース・v1.4.0・公開中',
+    edition: `オープンソース・v${releases.epzero}・公開中`,
     proof: [
       '件／秒。公開データGISTを1スレッドで検索（上位10件、再現率95%以上、v1.3）',
       'データが26.2万件に増えた索引の再現率。自動調整の前は85.3%',
@@ -61,7 +62,7 @@ const words: Record<Slug, Words> = {
     field: 'AIコード検索',
     method: '修正前のコードを検索し、上位10件に修正対象の関数が1つでも含まれれば成功としました。',
     limit: '複数の関数にまたがる修正でも、1つ見つかれば成功です。調査の糸口が得られても、修正箇所をすべて特定できるとは限りません。',
-    edition: 'オープンソース・v0.2.0・公開中',
+    edition: `オープンソース・v${releases.allfather}・公開中`,
     proof: [
       '最近のバグ580件のうち、修正された関数を上位10件に示せた割合（GPU使用時）',
       '別の5言語、95件のバグで測った同じ指標',
@@ -117,7 +118,7 @@ const words: Record<Slug, Words> = {
     ],
   },
   cali: {
-    kicker: 'AIの品質評価・v0.2.1',
+    kicker: `AIの品質評価・v${releases.cali}`,
     claim: 'AIモデルを替えても、動作は変わらないか',
     evidence: '新しいモデルに切り替えたとき、正しいツールを正しい値で呼べるかを調べるテストツールです。偶然の失敗と、繰り返し起きる不具合を統計で見分けます。',
     result: '件の不具合を確認。GPT-4.1からGPT-6 Lunaへの切り替えを、30種類の業務ルールで試験',
@@ -125,7 +126,7 @@ const words: Record<Slug, Words> = {
     field: 'モデルの評価',
     method: 'ツールの仕様を固定して依頼文を言い換え、確認できた不具合を固定のテストと比較しました。対照試験では比較の両側に同じモデルを使いました。',
     limit: '対照試験の結果は今回の仕様の範囲に限られます。別のシミュレーションでは、ツールの呼び出し率の小さな低下は見逃しやすいことが分かりました。',
-    edition: 'オープンソース・v0.2.1・公開中',
+    edition: `オープンソース・v${releases.cali}・公開中`,
     proof: [
       '件。質問の言い換えで見つけた不具合の数（30種類のルール）。固定のテストでは4件',
       '同じモデル同士を比べた試験で、誤って不具合と判定した数',

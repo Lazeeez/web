@@ -20,6 +20,11 @@ jobs:
           node-version: "24"
           cache: npm
       - run: npm ci
+      - name: Check published editions against GitHub releases
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: npm run releases:check
       - name: Build, type-check and exercise the demos in Chrome
         run: npm test
       - name: Check internal links, assets and anchors

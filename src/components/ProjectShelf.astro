@@ -76,7 +76,8 @@ const compactResults = {
   .heading, .links { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1.4rem; }
   .heading { justify-content: space-between; align-items: baseline; border-top: 1px solid var(--line-strong); padding-top: 2rem; }
   h2 { font: clamp(2.65rem, 4.8vw, 4.75rem)/1 var(--serif); letter-spacing: -.025em; }
-  .connect { max-width: 70ch; margin-block: 1.1rem 1.9rem; font-size: clamp(1rem, 1.3vw, 1.18rem); color: var(--muted); text-wrap: pretty; }
+  /* The fallback and Geist have different digit widths. Keep the measure stable during font swap. */
+  .connect { max-width: 39em; margin-block: 1.1rem 1.9rem; font-size: clamp(1rem, 1.3vw, 1.18rem); color: var(--muted); text-wrap: pretty; }
   .connect a, .result:hover span { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: .22em; }
   .connect a:hover, h3 a:hover { color: var(--accent); }
   .shelf { position: relative; border-block: 1px solid var(--line-strong); }

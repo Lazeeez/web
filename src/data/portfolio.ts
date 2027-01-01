@@ -1,4 +1,5 @@
 import { projects, type Project } from './projects';
+import releases from './releases.json';
 
 interface Entry<Slug extends string> {
   slug: Slug;
@@ -39,21 +40,21 @@ export const kairo: Entry<'kairo'> = {
   demo: 'Compare runtimes',
   title: 'Kairo · On-device AI for Windows',
   description: 'Explore a Windows AI assistant built with ONNX Runtime, DirectML and Epzero. Compare CPU and GPU inference and see how caching changes follow-up latency.',
-  status: 'v4.1.1',
+  status: `v${releases.kairo}`,
   stack: ['C#', '.NET 8', 'WPF', 'ONNX Runtime', 'DirectML', 'C++20'],
 };
 
 export const cali: Entry<'cali'> = {
   slug: 'cali',
   name: 'Cali',
-  kicker: 'LLM evaluation · v0.2.1',
+  kicker: `LLM evaluation · v${releases.cali}`,
   claim: 'Will a model upgrade break a tool call?',
   evidence: 'I built a harness that checks whether a replacement model still calls the right tools with the right arguments. Paired trials on real models separate repeatable failures from sampling noise.',
   result: { value: '21', label: 'regressions confirmed by rephrasing requests on 30 held-out contracts, moving from GPT-4.1 to GPT-6 Luna' },
   demo: 'Check a tool call',
   title: 'Cali · Testing LLM migrations',
   description: 'Try an incident response example and see what Cali found when it compared real models on 30 held-out tool contracts.',
-  status: 'v0.2.1',
+  status: `v${releases.cali}`,
   live: { label: 'Cali Studio', url: 'https://lazeeez.github.io/cali/' },
   stack: ['Python', 'MCP', 'JSON Schema', 'Differential testing', 'Slurm'],
 };

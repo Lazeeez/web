@@ -1,0 +1,152 @@
+{
+  "run_date": "2027-01-01",
+  "platform": "WSL Ubuntu x86_64",
+  "revision": "15d6fde with local changes",
+  "source_sha256": {
+    "src/mmap_overlay.cpp": "4a7406188e14d76879b0b15ac00553e9ab9f2795dcf30ba53d62ec6528190e12",
+    "bench/bench_overlay.cpp": "13fbb7cebdcea62d86346ae682491bc435f986e99d1926a969aff158447f5d4c"
+  },
+  "protocol": "One run per size and initial Linux file cache state. Synthetic Gaussian FP32 vectors, 32 dimensions, L2, M=8, ef_construction=32. Seeds 42 (base), 43 (queries), 44 (writes). The reader waits 2 ms and the writer 20 ms between operations. Initial residency was measured before open. Host caches were not controlled. Other local test suites overlapped the timing runs. After reopen, an exhaustive scan over all live vectors provided exact top 10 labels for 50 independent queries and warmed the index. Search depth was then varied in ascending order. Mean times exclude the exact scan. Results do not measure semantic relevance.",
+  "runs": [
+    {
+      "n": 100000,
+      "dim": 32,
+      "capture_ms": 0.00581,
+      "build_ms": 1793.43,
+      "cutover_ms": 10.0636,
+      "queued": 81,
+      "writes_verified": 86,
+      "max_write_ms": 17.0552,
+      "reads": 848,
+      "p999_read_ms": 9.31385,
+      "exact_distance_hits_of_100": 74,
+      "cache_request": "warm",
+      "resident_fraction_before_open": 1,
+      "open_ms": 13.6088,
+      "held_out_queries": 50,
+      "after_reopen": [
+        {
+          "ef": 64,
+          "recall_at_10": 0.49,
+          "mean_us": 37.8316
+        },
+        {
+          "ef": 256,
+          "recall_at_10": 0.798,
+          "mean_us": 91.6114
+        },
+        {
+          "ef": 1024,
+          "recall_at_10": 0.942,
+          "mean_us": 367.012
+        }
+      ],
+      "process_peak_kib": 218836
+    },
+    {
+      "n": 100000,
+      "dim": 32,
+      "capture_ms": 0.004628,
+      "build_ms": 1849.43,
+      "cutover_ms": 10.2066,
+      "queued": 79,
+      "writes_verified": 84,
+      "max_write_ms": 61.5922,
+      "reads": 826,
+      "p999_read_ms": 29.4749,
+      "exact_distance_hits_of_100": 74,
+      "cache_request": "cold",
+      "resident_fraction_before_open": 0,
+      "open_ms": 527.106,
+      "held_out_queries": 50,
+      "after_reopen": [
+        {
+          "ef": 64,
+          "recall_at_10": 0.49,
+          "mean_us": 29.4264
+        },
+        {
+          "ef": 256,
+          "recall_at_10": 0.798,
+          "mean_us": 92.497
+        },
+        {
+          "ef": 1024,
+          "recall_at_10": 0.942,
+          "mean_us": 384.799
+        }
+      ],
+      "process_peak_kib": 218588
+    },
+    {
+      "n": 1000000,
+      "dim": 32,
+      "capture_ms": 0.004753,
+      "build_ms": 32692.2,
+      "cutover_ms": 93.0513,
+      "queued": 1307,
+      "writes_verified": 1314,
+      "max_write_ms": 753.663,
+      "reads": 12371,
+      "p999_read_ms": 29.3411,
+      "exact_distance_hits_of_100": 53,
+      "cache_request": "warm",
+      "resident_fraction_before_open": 1,
+      "open_ms": 121.297,
+      "held_out_queries": 50,
+      "after_reopen": [
+        {
+          "ef": 64,
+          "recall_at_10": 0.286,
+          "mean_us": 67.2113
+        },
+        {
+          "ef": 256,
+          "recall_at_10": 0.512,
+          "mean_us": 209.89
+        },
+        {
+          "ef": 1024,
+          "recall_at_10": 0.74,
+          "mean_us": 713.424
+        }
+      ],
+      "process_peak_kib": 1261416
+    },
+    {
+      "n": 1000000,
+      "dim": 32,
+      "capture_ms": 0.008834,
+      "build_ms": 35318.4,
+      "cutover_ms": 148.353,
+      "queued": 1441,
+      "writes_verified": 1447,
+      "max_write_ms": 110.273,
+      "reads": 13502,
+      "p999_read_ms": 46.7542,
+      "exact_distance_hits_of_100": 53,
+      "cache_request": "cold",
+      "resident_fraction_before_open": 0,
+      "open_ms": 11509.7,
+      "held_out_queries": 50,
+      "after_reopen": [
+        {
+          "ef": 64,
+          "recall_at_10": 0.286,
+          "mean_us": 104.46
+        },
+        {
+          "ef": 256,
+          "recall_at_10": 0.512,
+          "mean_us": 224.414
+        },
+        {
+          "ef": 1024,
+          "recall_at_10": 0.74,
+          "mean_us": 786.708
+        }
+      ],
+      "process_peak_kib": 1260780
+    }
+  ]
+}

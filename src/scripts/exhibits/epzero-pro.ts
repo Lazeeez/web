@@ -41,6 +41,10 @@ export async function mount(root: HTMLElement) {
   const outSavings = root.querySelector<HTMLElement>('[data-ep-out="savings"]')!;
   const outBpv = root.querySelector<HTMLElement>('[data-ep-out="bpv"]')!;
   const noteEl = root.querySelector<HTMLElement>('[data-ep-note]')!;
+  const working = root.querySelector<HTMLElement>('[data-ep-working]')!;
+  const resident = root.querySelector<HTMLInputElement>('[data-ep-resident]')!;
+  const percent = root.querySelector<HTMLOutputElement>('[data-ep-percent]')!;
+  const rebuild = root.querySelector<HTMLElement>('[data-ep-rebuild]')!;
 
   let count = 10_000_000;
   let dim = 768;
@@ -81,10 +85,10 @@ export async function mount(root: HTMLElement) {
       );
     } else {
       vecBytes = Math.ceil(dim / 2) + 16;
-      ramFactor = 0.2;
+      ramFactor = resident.valueAsNumber / 100;
       note = t(
-        'MmapOverlay keeps the base SAH-SQ4 graph on disk via mmap (~20% hot working set in RAM) and auto-promotes pending overlay deltas once writes exceed 2,048.',
-        'MmapOverlayはSAH-SQ4基盤をmmapでディスク配置（ホット領域約20%のみRAM常駐）し、更新が2,048件を超えると差分を自動で量子化昇格します。',
+        'The resident fraction depends on how much of the index queries touch. Promotion uses the configured live vector threshold.',
+        '常駐率は検索が参照する範囲によって変わります。自動昇格は設定した有効ベクトル数のしきい値に基づきます。',
       );
     }
 
@@ -95,11 +99,15 @@ export async function mount(root: HTMLElement) {
 
     outTotal.textContent = formatBytes(total);
     outRam.textContent = formatBytes(ram);
+    working.hidden = mode !== 'mmap';
+    percent.value = resident.value + '%';
+    rebuild.textContent = formatBytes(ram + total);
     outSavings.textContent = `${savings.toFixed(1)}%`;
     outBpv.textContent = `${bpv.toLocaleString('en-US')} B`;
     noteEl.textContent = note;
   }
 
+  resident.addEventListener('input', renderCalc);
   for (const b of scaleBtns) {
     b.addEventListener('click', () => {
       count = Number(b.dataset.epScale);

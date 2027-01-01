@@ -58,6 +58,7 @@ try {
   await page.route('**/*', route => route.request().url().startsWith(origin + '/') ? route.continue() : route.abort());
   const open = path => page.goto(origin + path);
   const sitemap = fs.readFileSync('dist/sitemap.xml', 'utf8');
+  const releases = JSON.parse(fs.readFileSync('src/data/releases.json', 'utf8'));
   const pages = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => new URL(m[1]));
   const targets = new Map();
   const descriptions = new Set();
@@ -67,6 +68,12 @@ try {
   for (const slug of slugs) for (const prefix of ['', '/ja']) assert(pages.some(url => url.pathname === prefix + '/work/' + slug));
   for (const url of pages) {
     assert.equal((await open(url.pathname)).status(), 200);
+    const slug = url.pathname.match(/^\/(?:ja\/)?work\/([^/]+)$/)?.[1];
+    if (slug && releases[slug]) {
+      const text = await page.locator('body').textContent();
+      assert(text.includes('v' + releases[slug]), url.pathname + ' has stale release metadata');
+      if (slug === 'kairo') assert(text.includes('Python ctypes'), 'missing Kairo benchmark provenance');
+    }
     const meta = await page.evaluate(() => ({
       canonical: document.querySelector('link[rel=canonical]').href,
       description: document.querySelector('meta[name=description]').content,
@@ -316,6 +323,34 @@ try {
       await page.locator('[data-ep-mode="mmap"]').click();
       const savings = parseFloat(await page.locator('[data-ep-out="savings"]').textContent());
       assert(savings > 95, `${path} mmap savings expected >95%, got ${savings}`);
+      const slider = page.locator('[data-ep-resident]');
+      const peak = page.locator('[data-ep-rebuild]');
+      const before = await peak.textContent();
+      await slider.focus();
+      await slider.press('End');
+      assert.equal(await page.locator('[data-ep-percent]').textContent(), '100%');
+      assert.equal(await page.locator('[data-ep-out="ram"]').textContent(), await page.locator('[data-ep-out="total"]').textContent());
+      assert.notEqual(await peak.textContent(), before);
+      await page.locator('[data-ep-mode="fp32"]').click();
+      assert(await slider.isHidden());
+      const measurements = page.locator('.ep-measured');
+      await measurements.locator('summary').click();
+      const raw = JSON.parse(fs.readFileSync('public/data/epzero-pro/overlay-compaction.json', 'utf8'));
+      for (const run of raw.runs) {
+        assert((await measurements.innerText()).includes(run.cutover_ms.toFixed(1) + ' ms'));
+      }
+      assert.equal(await measurements.locator('a[download][href="/data/epzero-pro/overlay-compaction.json"]').count(), 1);
+      assert.equal(await measurements.locator('a[download][href="/data/epzero-pro/overlay-recall.json"]').count(), 1);
+      const sweep = JSON.parse(fs.readFileSync('public/data/epzero-pro/overlay-recall.json', 'utf8'));
+      const tables = measurements.locator('[data-recall]');
+      const warm = sweep.runs.filter(r => r.cache_request === 'warm');
+      assert.equal(await tables.count(), warm.length);
+      for (const [i, run] of warm.entries()) {
+        for (const [j, metric] of run.after_reopen.entries()) {
+          const cells = tables.nth(i).locator('tbody tr').nth(j).locator('td');
+          assert.deepEqual(await cells.allTextContents(), [(metric.recall_at_10 * 100).toFixed(1) + '%', metric.mean_us.toFixed(1) + ' µs']);
+        }
+      }
     }
     for (const path of ['/research', '/ja/research']) {
       await open(path);
@@ -393,7 +428,17 @@ try {
     new PerformanceObserver(list => list.getEntries().forEach(e => { if (!e.hadRecentInput) window.shift += e.value; })).observe({ type: 'layout-shift', buffered: true });
   });
   for (const path of paths) {
+    if (path === '/') {
+      await motion.route('**/*.woff2', async route => {
+        await new Promise(resolve => setTimeout(resolve, 600));
+        await route.continue();
+      });
+    }
     await motion.goto(origin + path);
+    if (path === '/') {
+      await motion.evaluate(() => document.fonts.ready.then(() => undefined));
+      await motion.unroute('**/*.woff2');
+    }
     if (path === '/' || path === '/ja') {
       await motion.waitForSelector('.reveal.wait', { state: 'attached' });
       const progress = await motion.locator('.progress').evaluate(el => el.getBoundingClientRect().width);

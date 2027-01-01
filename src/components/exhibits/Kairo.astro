@@ -15,8 +15,8 @@ const initialStats = ragEval.modes[initialMode];
       <p class="k-eyebrow"><code>epzero_c.dll</code> · <code>{ragEval.encoder}</code></p>
       <p class="k-sub">
         {t(
-          `In-process C11 P/Invoke · ${ragEval.corpus_files} workspace files (${ragEval.total_chunks} chunks) · ${ragEval.query_count} EN/JA queries`,
-          `プロセス内C11 P/Invoke · ${ragEval.corpus_files}件の業務ファイル（${ragEval.total_chunks}チャンク）· 日英${ragEval.query_count}問で計測`,
+          `Recorded via Python ctypes · ${ragEval.backend} · ${ragEval.corpus_files} files (${ragEval.total_chunks} chunks) · ${ragEval.query_count} EN/JA queries · Search time excludes embedding`,
+          `Python ctypesで計測 · ${ragEval.backend} · ${ragEval.corpus_files}ファイル（${ragEval.total_chunks}チャンク）· 日英${ragEval.query_count}問 · 検索時間に埋め込み処理は含みません`,
         )}
       </p>
     </div>

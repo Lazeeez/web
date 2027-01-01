@@ -1,0 +1,48 @@
+{
+  "run_date": "2026-12-31",
+  "platform": "WSL Ubuntu x86_64",
+  "revision": "15d6fde + local phase 2 and 3 changes",
+  "source_sha256": {
+    "src/mmap_overlay.cpp": "4a7406188e14d76879b0b15ac00553e9ab9f2795dcf30ba53d62ec6528190e12",
+    "bench/bench_overlay.cpp": "fc7e52e2a919b23a43af4083e39d4ae044447288f324dff73e430f936ccef4ab"
+  },
+  "index": {
+    "mode": "unquantized FP32 mmap",
+    "metric": "L2",
+    "M": 8,
+    "ef_construction": 32,
+    "search_ef": 64,
+    "seed": 42
+  },
+  "protocol": "One run per size. A reader waits 2 ms and a writer waits 20 ms between operations. Sync on every write. Process peak includes initial index build, compaction and reopen. Repeated query vectors are also inserted. Exact-distance hits are a self-query check, not recall on held-out data.",
+  "runs": [
+    {
+      "n": 100000,
+      "dim": 32,
+      "capture_ms": 0.003993,
+      "build_ms": 1758.72,
+      "cutover_ms": 9.33805,
+      "queued": 80,
+      "writes_verified": 85,
+      "max_write_ms": 12.3649,
+      "reads": 824,
+      "p999_read_ms": 10.8915,
+      "exact_distance_hits_of_100": 92,
+      "process_peak_kib": 218540
+    },
+    {
+      "n": 1000000,
+      "dim": 32,
+      "capture_ms": 0.004337,
+      "build_ms": 22356.1,
+      "cutover_ms": 82.1521,
+      "queued": 1017,
+      "writes_verified": 1024,
+      "max_write_ms": 43.5876,
+      "reads": 9958,
+      "p999_read_ms": 11.7072,
+      "exact_distance_hits_of_100": 99,
+      "process_peak_kib": 1260836
+    }
+  ]
+}

@@ -1,5 +1,11 @@
 # lajatbeinga.dev
 
+Both languages use `src/data/releases.json` for current product editions.
+Run `npm run releases:sync` with GitHub CLI to refresh it from stable releases.
+Use `npm run releases:check -- --local` to compare sibling repository tags
+offline. Manual and scheduled CI builds check published versions. Recorded
+measurements retain their own revision and run settings.
+
 The source of [Lajat Manekar's portfolio](https://lajatbeinga.dev). It is a static [Astro](https://astro.build) site with no client-side framework, served by a Cloudflare Worker.
 
 ## Run it

@@ -1,11 +1,12 @@
 ---
+import releases from '../../../data/releases.json';
 import Study from '../../../layouts/Study.astro';
 import Cali from '../../../components/exhibits/Cali.astro';
 import { studiesJa } from '../../../data/ja/portfolio';
 ---
 <Study
   project={studiesJa.cali}
-  introduction="2つの言語モデルに同じツールを呼び出させて比べる、テストツールを開発しました。新しいモデルや安いモデルに切り替えたとき、エージェントの動作が気づかないうちに変わらないかを確かめます。v0.2.1はPyPI（cali-fuzz）で公開しており、ブラウザ版のStudioでも試せます。"
+  introduction={`2つの言語モデルに同じツールを呼び出させて比べる、テストツールを開発しました。新しいモデルや安いモデルに切り替えたとき、エージェントの動作が気づかないうちに変わらないかを確かめます。v${releases.cali}はPyPI（cali-fuzz）で公開しており、ブラウザ版のStudioでも試せます。`}
   prompt="Stripe決済の業務ルールで、基準モデルのgpt-6.2-solと安価な2つの候補を比べた実際のcalidiff/v1証明書です。確認済みの不具合と合格した候補を切り替えたり、1か所を改ざんしてブラウザ内のWebCrypto SHA-256検証が不一致を検出する様子を試せます。"
   report="docs/research_findings.md"
   reportLabel="検証結果の詳細（英語）"

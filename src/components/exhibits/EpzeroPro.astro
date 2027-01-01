@@ -1,5 +1,7 @@
 ---
 import { pro } from '../../data/portfolio';
+import compaction from '../../../public/data/epzero-pro/overlay-compaction.json';
+import recall from '../../../public/data/epzero-pro/overlay-recall.json';
 import { comparison } from '../../data/comparisons';
 import { words } from '../../i18n';
 
@@ -130,35 +132,82 @@ const modes = [
       </div>
     </div>
 
+    <label class="ep-working" data-ep-working>
+      <span>{t('Mapped index resident in RAM', 'メモリに常駐する割合')}</span>
+      <input type="range" min="1" max="100" step="1" value="20" data-ep-resident
+        aria-label={t('Mapped index resident in RAM', 'メモリに常駐する割合')} />
+      <output data-ep-percent>20%</output>
+    </label>
     <dl class="ep-kpis">
       <div>
         <dt>{t('Total index size', '索引の総容量')}</dt>
-        <dd data-ep-out="total">4.84 GiB</dd>
+        <dd data-ep-out="total">4.99 GiB</dd>
       </div>
       <div>
-        <dt>{t('Active RAM (RSS)', '常駐RAM（RSS）')}</dt>
-        <dd data-ep-out="ram">0.97 GiB</dd>
+        <dt>{t('Estimated resident RAM', '推定常駐メモリ')}</dt>
+        <dd data-ep-out="ram">1.00 GiB</dd>
       </div>
       <div>
         <dt>{t('Savings vs FP32', 'FP32比の削減')}</dt>
-        <dd data-ep-out="savings">96.8%</dd>
+        <dd data-ep-out="savings">96.7%</dd>
       </div>
       <div>
         <dt>{t('Bytes / vector', '1件あたり容量')}</dt>
-        <dd data-ep-out="bpv">520 B</dd>
+        <dd data-ep-out="bpv">536 B</dd>
       </div>
     </dl>
 
+    <p class="ep-note">
+      {t('Base plus a second in-memory index during rebuild', '再構築時の常駐分と新規インデックスの合計')}
+      <strong data-ep-rebuild>5.99 GiB</strong>.
+      {t('Assumes 136 bytes of graph overhead per vector. Excludes retained originals, training buffers and queued writes.',
+         'グラフは1件あたり136バイトと仮定。元ベクトルの保存分、学習バッファ、保留中の書き込みは含みません。')}
+    </p>
     <p class="ep-note" data-ep-note>
       {t(
-        'MmapOverlay keeps the base SAH-SQ4 graph on disk via mmap (~20% hot working set in RAM) and auto-promotes pending overlay deltas once writes exceed 2,048.',
-        'MmapOverlayはSAH-SQ4基盤をmmapでディスク配置（ホット領域約20%のみRAM常駐）し、更新が2,048件を超えると差分を自動で量子化昇格します。',
+        'The initial estimate assumes a 20% resident working set. Promotion uses the configured live vector threshold.',
+        '初期値は常駐率20%を想定しています。自動昇格は設定した有効ベクトル数のしきい値に基づきます。',
       )}
     </p>
+    <details class="ep-note ep-measured">
+      <summary>{t('Recorded compaction runs · 32 dimensions', '圧縮再構築の実測結果 · 32次元')}</summary>
+      <p>{t('Local FP32 runs with M=8, a concurrent reader and a writer. Peak RAM covers the entire process, including the initial build.',
+        'ローカルでFP32、M=8を使用し、読み取りと書き込みを並行実行。ピークメモリには初期構築も含みます。')}</p>
+      {compaction.runs.map(r => (
+        <p><strong>{r.n.toLocaleString('en-US')}</strong> · {t('build', '構築')} {(r.build_ms / 1000).toFixed(2)} s
+          · {t('cutover', '切り替え')} {r.cutover_ms.toFixed(1)} ms
+          · {t('peak RAM', 'ピークメモリ')} {Math.round(r.process_peak_kib / 1024)} MiB</p>
+      ))}
+      <a href="/data/epzero-pro/overlay-compaction.json" download>{t('Download measurements and test settings', '測定値と実験条件を取得')}</a>
+      <h4>{t('How much does a deeper search find?', '探索範囲を広げると何が変わるか')}</h4>
+      <p>{t('A separate run compared 50 unseen queries with exhaustive search after reopening the index. Recall@10 measures how many of the true ten nearest neighbors were returned. Times are warm averages on synthetic data.',
+        '別の実験で、再起動後に未使用のクエリ50件を全件探索と比較。Recall@10 は真の最近傍10件のうち取得できた割合です。時間は合成データを使ったキャッシュ温存時の平均値です。')}</p>
+      {recall.runs.filter(r => r.cache_request === 'warm').map(r => (
+        <table data-recall>
+          <caption>{r.n.toLocaleString('en-US')} {t('vectors', 'ベクトル')}</caption>
+          <thead><tr><th scope="col">ef</th><th scope="col">Recall@10</th><th scope="col">{t('Mean', '平均')}</th></tr></thead>
+          <tbody>{r.after_reopen.map(m => (
+            <tr><th scope="row">{m.ef}</th><td>{(m.recall_at_10 * 100).toFixed(1)}%</td><td>{m.mean_us.toFixed(1)} µs</td></tr>
+          ))}</tbody>
+        </table>
+      ))}
+      <a href="/data/epzero-pro/overlay-recall.json" download>{t('Download recall, latency and initial cache measurements', '再現率・遅延・初期キャッシュの測定値を取得')}</a>
+    </details>
   </div>
 </div>
-
 <style>
+  .ep-working { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; font-size: .9rem; }
+  .ep-working[hidden] { display: none; }
+  .ep-working input { flex: 1 1 8rem; accent-color: currentColor; }
+  .ep-working output { font-variant-numeric: tabular-nums; min-width: 4ch; }
+  .ep-measured { border-top: 1px solid var(--e-line); }
+  .ep-measured summary { cursor: pointer; color: var(--e-ink); }
+  .ep-measured table { width: 100%; max-width: 32rem; margin: 1rem 0; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .ep-measured caption { text-align: start; font-weight: 600; }
+  .ep-measured :is(th, td) { text-align: end; padding: .3rem; border-bottom: 1px solid var(--e-line); }
+  .ep-measured th:first-child { text-align: start; }
+  .ep-measured p { margin-block: .7rem; }
+  .ep-measured a { color: var(--e-accent); }
   .eppro-ex {
     --e-ink: var(--panel-fg);
     --e-muted: var(--panel-muted);

@@ -1,4 +1,5 @@
 import { audit } from './evidence';
+import releases from './releases.json';
 import { allfatherLive } from './live';
 import { profile } from './profile';
 import type { PortfolioProject } from './portfolio';
@@ -25,7 +26,7 @@ const cali = github + 'cali/blob/main/';
 export const briefs = {
   epzero: {
     field: 'Vector database',
-    edition: 'Open source · v1.4.0',
+    edition: `Open source · v${releases.epzero}`,
     source: github + 'Epzero',
     method: 'I timed batches of 1,000 queries on a single CPU thread. For each build, I took the fastest configuration that met the recall target.',
     limit: 'I used the same queries to choose settings and measure speed. A service handling concurrent requests needs a separate load test.',
@@ -37,7 +38,7 @@ export const briefs = {
   },
   allfather: {
     field: 'Code intelligence',
-    edition: 'Open source · v0.2.0',
+    edition: `Open source · v${releases.allfather}`,
     source: github + 'Allfather',
     method: 'For each bug, I searched the code as it stood before the fix. A hit means at least one of the first 10 functions appeared in the patch.',
     limit: 'A patch can touch several functions. Finding one tells us where to start reading, but the rest of the fix may still be missing.',
@@ -49,7 +50,7 @@ export const briefs = {
   },
   kairo: {
     field: 'On-device inference',
-    edition: 'Windows 11 · v4.1.1',
+    edition: `Windows 11 · v${releases.kairo}`,
     source: github + 'kairo',
     method: 'I averaged generation speeds for summarizing text, writing C# and translating English to Japanese with DirectML.',
     limit: 'Generation speed measures how fast the answer appears once it starts. The CPU follow-up test measures the wait before it starts, with the conversation already cached.',
@@ -97,7 +98,7 @@ export const briefs = {
   },
   cali: {
     field: 'Model evaluation',
-    edition: 'Open source · v0.2.1',
+    edition: `Open source · v${releases.cali}`,
     source: github + 'cali',
     method: 'I kept the tool contracts fixed and rephrased the requests. I compared confirmed failures with static tests and ran the same model on both sides as a control.',
     limit: 'The control covers this sample of contracts. The separate simulation shows how easily a small drop in tool use can go undetected.',
